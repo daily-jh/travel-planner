@@ -103,12 +103,12 @@
     var ref=nearRef||(area&&AR[area])||null;
     nearWhere.textContent=(nearRef?'내 위치 기준':area?area+(nearArea?'':' (지금 일정)')+' 기준':'권역별')+' · 지금 '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+(swapFor?' · 고른 곳으로 일정 한 줄을 바꿔요':'');
     var list=(C.near||[]).filter(function(x){ return nf==='all'||kind(x)===nf; }).map(function(x){
-      var st=openState(x.o,m), xa=areaOf(x), d=ref&&AR[xa]?km(ref,AR[xa]):null;
+      var states=(x.ow||[]).map(function(w){return openState(w,m);}); var st=states.length?(states.indexOf('open')>=0?'open':states.indexOf('closing')>=0?'closing':states.indexOf('soon')>=0?'soon':'closed'):openState(x.o,m), xa=areaOf(x), d=ref&&AR[xa]?km(ref,AR[xa]):null;
       return {x:x,st:st,d:d,score:(st==='open'||st==='closing'?0:st==='soon'?1:2)*1000+(d===null?500:d)}; });
     list.sort(function(a,b){ return a.score-b.score; });
     nearUl.innerHTML=list.slice(0,60).map(function(r,i){ var x=r.x, s=ST[r.st], on=nearPick&&!nearPick.kw&&nearPick.n===x.n;
       return '<li class="'+s[0]+(on?' on':'')+'"><div class="nr-b"><b>'+esc(x.n)+'</b><small>'+esc([x.c,x.r&&'★ '+x.r,x.m].filter(Boolean).join(' · '))+'</small>'
-        +'<span class="nr-m"><i class="nst '+s[0]+'">'+s[1]+'</i>'+(x.o?esc(x.o.replace('-','~'))+' 어림':esc(x.h||'영업시간 확인 필요'))+(areaOf(x)?' · '+esc(areaOf(x))+(x.a?'':' <button type="button" class="nr-ar" data-nar="'+i+'">바꾸기</button>')+(r.d===null?'':(' · 동네 중심까지 직선 '+(r.d<0.3?'300m 이내':r.d<1?Math.round(r.d*10)*100+'m':r.d.toFixed(1)+'km'))):' · <label class="nr-ar">동네 정하기 <select data-nsel="'+i+'"><option value="">모름</option>'+Object.keys(AR).map(function(k){return '<option>'+esc(k)+'</option>'}).join('')+'</select></label>')+'</span></div>'
+        +'<span class="nr-m"><i class="nst '+s[0]+'">'+s[1]+'</i>'+(x.h?esc(x.h):x.o?esc(x.o.replace('-','~'))+' 어림':'영업시간 확인 필요')+(x.vw?' · 추천 방문 '+esc(x.vw):'')+(areaOf(x)?' · '+esc(areaOf(x))+(x.a?'':' <button type="button" class="nr-ar" data-nar="'+i+'">바꾸기</button>')+(r.d===null?'':(' · 동네 중심까지 직선 '+(r.d<0.3?'300m 이내':r.d<1?Math.round(r.d*10)*100+'m':r.d.toFixed(1)+'km'))):' · <label class="nr-ar">동네 정하기 <select data-nsel="'+i+'"><option value="">모름</option>'+Object.keys(AR).map(function(k){return '<option>'+esc(k)+'</option>'}).join('')+'</select></label>')+'</span></div>'
         +'<div class="nr-a">'+(nearRef?'<button type="button" class="btn'+(on?' primary':'')+'" data-nshow="'+i+'">지도에서 보기</button>':'')+'<a class="btn" href="'+walkTo(x.q)+'" target="_blank" rel="noopener">길찾기</a>'+(swapFor?'<button type="button" class="btn primary" data-swapto="'+esc(x.n)+'">이걸로 바꾸기</button>':'')+'</div></li>'; }).join('')
       ||'<li class="empty">고른 종류의 후보가 없어요.</li>';
     nearUl._list=list; paintMap();

@@ -112,7 +112,7 @@ def cfg_extra(t):
     for c in t.get("candidates", []):
         if c["status"] in ("off", "alt") and (c.get("open") or t.get("include_unknown_hours")):
             near.append({"n": c["name"], "c": c.get("category", ""), "g": c["group"], "a": c.get("area", ""), "o": c.get("open", ""),
-                         "r": c.get("rating", ""), "m": c.get("memo", ""), "q": c.get("query") or c["name"], "s": c["status"], "k": c.get("near_kind", ""), "h": c.get("hours", "")})
+                         "r": c.get("rating", ""), "m": c.get("memo", ""), "q": c.get("query") or c["name"], "s": c["status"], "k": c.get("near_kind", ""), "h": c.get("hours", ""), "vw": c.get("visit_window", ""), "ow": c.get("open_windows", [])})
     return {"areas": t.get("areas", {}), "near": near,
             "vouchers": [{k: v["id"] if k == "id" else B.plain(v.get(k, "")) for k in ("id", "label", "hint", "when")} for v in t.get("vouchers", [])]}
 
