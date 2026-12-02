@@ -112,7 +112,7 @@ def cfg_extra(t):
     for c in t.get("candidates", []):
         if c["status"] in ("off", "alt") and (c.get("open") or t.get("include_unknown_hours")):
             near.append({"n": c["name"], "c": c.get("category", ""), "g": c["group"], "a": c.get("area", ""), "o": c.get("open", ""),
-                         "r": c.get("rating", ""), "m": c.get("memo", ""), "q": c.get("query") or c["name"], "s": c["status"]})
+                         "r": c.get("rating", ""), "m": c.get("memo", ""), "q": c.get("query") or c["name"], "s": c["status"], "k": c.get("near_kind", ""), "h": c.get("hours", "")})
     return {"areas": t.get("areas", {}), "near": near,
             "vouchers": [{k: v["id"] if k == "id" else B.plain(v.get(k, "")) for k in ("id", "label", "hint", "when")} for v in t.get("vouchers", [])]}
 
@@ -151,7 +151,8 @@ def sheets(t):
     if t.get("areas"):
         kws = NEAR_KW["ko-KR" if B.domestic(t) else B.lang(t)["code"]] if (B.domestic(t) or B.lang(t)["code"] in NEAR_KW) else []
         chips = "".join(f'<button type="button" data-nkw="{e(q)}" aria-pressed="false">{e(k)}</button>' for k, q in kws)
-        out.append(B.sheet("tool-near", "주변 대안", "줄이 너무 길거나 문을 닫았을 때", f'''<div class="near-top"><div class="seg near-f" role="group" aria-label="종류"><button type="button" data-nf="all" aria-pressed="true">전체</button><button type="button" data-nf="eat" aria-pressed="false">식사</button><button type="button" data-nf="cafe" aria-pressed="false">카페</button><button type="button" data-nf="shop" aria-pressed="false">쇼핑</button></div>
+        visit_filter = '<button type="button" data-nf="visit" aria-pressed="false">관광·핫플</button>' if any(c.get("near_kind") == "visit" for c in t.get("candidates", [])) else ""
+        out.append(B.sheet("tool-near", "주변 대안", "줄이 너무 길거나 문을 닫았을 때", f'''<div class="near-top"><div class="seg near-f" role="group" aria-label="종류"><button type="button" data-nf="all" aria-pressed="true">전체</button><button type="button" data-nf="eat" aria-pressed="false">식사</button><button type="button" data-nf="cafe" aria-pressed="false">카페</button><button type="button" data-nf="shop" aria-pressed="false">쇼핑</button>{visit_filter}</div>
 <button type="button" class="btn near-gps">◎ 내 위치로 찾기</button></div>
 <div class="near-map" hidden><div class="nm-frame"><iframe title="내 위치 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
 <div class="nm-bar"><span class="nm-cap"></span><button type="button" class="nm-me">내 위치만</button><a class="nm-open" href="#" target="_blank" rel="noopener">{B.MAP["name"]} 앱 ↗</a></div>

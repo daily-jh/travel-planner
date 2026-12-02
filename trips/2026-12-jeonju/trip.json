@@ -321,7 +321,8 @@
       "reason": "기상·시간·컨디션에 따른 대안",
       "query": "전주 오브젝트 전주점",
       "area": "객리단길",
-      "hours": "{영업 여부 및 시간 확인 필요}"
+      "hours": "{영업 여부 및 시간 확인 필요}",
+      "near_kind": "shop"
     },
     {
       "group": "도서관·사진",
@@ -345,7 +346,9 @@
       "query": "전주 한국도로공사 전주수목원",
       "area": "혁신도시",
       "hours": "동절기 09:00~18:00 · 17:00 입장마감 · 월요일 휴무",
-      "source_url": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000003&contentsSid=1&dataSid=523&paging=ok&startPage=2"
+      "source_url": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000003&contentsSid=1&dataSid=523&paging=ok&startPage=2",
+      "near_kind": "visit",
+      "open": "09:00-17:00"
     },
     {
       "group": "시장·먹거리",
@@ -357,7 +360,8 @@
       "query": "전주 전주 남부시장 야시장",
       "area": "한옥마을",
       "hours": "금·토 저녁~23:00 · 시작 17시/18시 안내가 섞여 있음 {확인 필요}",
-      "source_url": "https://tour.jb.go.kr/index.do?menuCd=DOM_000000109003015000"
+      "source_url": "https://tour.jb.go.kr/index.do?menuCd=DOM_000000109003015000",
+      "near_kind": "eat"
     },
     {
       "group": "전망·사진",
@@ -369,7 +373,8 @@
       "query": "전주 오목대",
       "area": "한옥마을",
       "hours": "야외 · 일몰 전 권장",
-      "source_url": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000011&dataSid=450&menuCd=DOM_000000105004000000&paging=ok&startPage=6"
+      "source_url": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000011&dataSid=450&menuCd=DOM_000000105004000000&paging=ok&startPage=6",
+      "near_kind": "visit"
     },
     {
       "group": "실내 체험",
@@ -380,7 +385,8 @@
       "reason": "기상·시간·컨디션에 따른 대안",
       "query": "전주 전주난장",
       "area": "한옥마을",
-      "hours": "{확인 필요}"
+      "hours": "{확인 필요}",
+      "near_kind": "visit"
     },
     {
       "group": "카페",
@@ -391,7 +397,8 @@
       "reason": "기상·시간·컨디션에 따른 대안",
       "query": "전주 더마시랑게",
       "area": "한옥마을",
-      "hours": "{확인 필요}"
+      "hours": "{확인 필요}",
+      "near_kind": "cafe"
     },
     {
       "group": "골목·사진",
@@ -402,7 +409,8 @@
       "reason": "기상·시간·컨디션에 따른 대안",
       "query": "전주 서학동 예술마을",
       "area": "서학동",
-      "hours": "거리 상시 · 개별 공간 {확인 필요}"
+      "hours": "거리 상시 · 개별 공간 {확인 필요}",
+      "near_kind": "visit"
     },
     {
       "group": "사진 전시",
@@ -413,7 +421,8 @@
       "reason": "기상·시간·컨디션에 따른 대안",
       "query": "전주 서학동사진미술관",
       "area": "서학동",
-      "hours": "{개관 및 전시 확인 필요}"
+      "hours": "{개관 및 전시 확인 필요}",
+      "near_kind": "visit"
     },
     {
       "group": "맛집",
@@ -424,7 +433,8 @@
       "reason": "기상·시간·컨디션에 따른 대안",
       "query": "전주 메이웨이",
       "area": "혁신도시",
-      "hours": "{영업시간 및 브레이크타임 확인 필요}"
+      "hours": "{영업시간 및 브레이크타임 확인 필요}",
+      "near_kind": "eat"
     },
     {
       "group": "문화유산·야경",
@@ -435,7 +445,8 @@
       "reason": "기상·시간·컨디션에 따른 대안",
       "query": "전주 풍남문",
       "area": "한옥마을",
-      "hours": "외관 관람"
+      "hours": "외관 관람",
+      "near_kind": "visit"
     },
     {
       "group": "소품·카페",
@@ -447,7 +458,8 @@
       "query": "전주 남부시장 청년몰",
       "area": "한옥마을",
       "hours": "점포별 영업시간 {확인 필요}",
-      "source_url": "https://hanok.jeonju.go.kr/contents/special"
+      "source_url": "https://hanok.jeonju.go.kr/contents/special",
+      "near_kind": "shop"
     },
     {
       "group": "주차",
@@ -482,7 +494,8 @@
       "reason": "30~45분 · 경기전 대신 또는 추가 · 월요일 휴관 안내, 관람시간 확인",
       "query": "전주 전주향교",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009004000&paging=ok&startPage=2"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009004000&paging=ok&startPage=2",
+      "near_kind": "visit"
     },
     {
       "name": "자만벽화마을",
@@ -494,7 +507,8 @@
       "reason": "30~40분 · 눈·결빙 시 생략 · 주민 배려",
       "query": "전주 자만벽화마을",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009004000&paging=ok&startPage=2"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009004000&paging=ok&startPage=2",
+      "near_kind": "visit"
     },
     {
       "name": "이목대",
@@ -506,7 +520,8 @@
       "reason": "15~20분 · 계단 결빙 주의",
       "query": "전주 이목대",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/index.do"
+      "source_url": "https://tour.jeonju.go.kr/index.do",
+      "near_kind": "visit"
     },
     {
       "name": "한벽당",
@@ -518,7 +533,8 @@
       "reason": "20~30분 · 향교와 묶기 · 결빙 주의",
       "query": "전주 한벽당",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009004000&paging=ok&startPage=2"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009004000&paging=ok&startPage=2",
+      "near_kind": "visit"
     },
     {
       "name": "청연루·남천교",
@@ -530,7 +546,8 @@
       "reason": "15~25분 · 해질녘 또는 저녁 · 강풍 주의",
       "query": "전주 청연루·남천교",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/index.do"
+      "source_url": "https://tour.jeonju.go.kr/index.do",
+      "near_kind": "visit"
     },
     {
       "name": "전주공예품전시관",
@@ -542,7 +559,8 @@
       "reason": "30~45분 · 운영시간 및 체험 예약 {확인 필요}",
       "query": "전주 전주공예품전시관",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009004000&paging=ok&startPage=2"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009004000&paging=ok&startPage=2",
+      "near_kind": "visit"
     },
     {
       "name": "완판본문화관",
@@ -554,7 +572,8 @@
       "reason": "30~45분 · 월요일 휴관 안내 · 운영시간 {확인 필요}",
       "query": "전주 완판본문화관",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000",
+      "near_kind": "visit"
     },
     {
       "name": "전주전통술박물관",
@@ -566,7 +585,8 @@
       "reason": "25~40분 · 월요일 휴관 안내 · 운전자는 시음 제외",
       "query": "전주 전주전통술박물관",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000",
+      "near_kind": "visit"
     },
     {
       "name": "전주한옥마을역사관",
@@ -578,7 +598,8 @@
       "reason": "25~40분 · 운영시간 {확인 필요}",
       "query": "전주 전주한옥마을역사관",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000",
+      "near_kind": "visit"
     },
     {
       "name": "국립무형유산원",
@@ -590,7 +611,8 @@
       "reason": "45~75분 · 전시 및 공연 일정 {확인 필요}",
       "query": "전주 국립무형유산원",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009004000&paging=ok&startPage=2"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009004000&paging=ok&startPage=2",
+      "near_kind": "visit"
     },
     {
       "name": "전라감영",
@@ -602,7 +624,8 @@
       "reason": "30~45분 · 객리단길 쇼핑과 묶기 · 개방시간 확인",
       "query": "전주 전라감영",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000",
+      "near_kind": "visit"
     },
     {
       "name": "전주 풍패지관",
@@ -614,7 +637,8 @@
       "reason": "15~25분 · 객리단길 인근 · 개방 여부 {확인 필요}",
       "query": "전주 전주 풍패지관",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/index.do"
+      "source_url": "https://tour.jeonju.go.kr/index.do",
+      "near_kind": "visit"
     },
     {
       "name": "동문헌책도서관",
@@ -626,7 +650,8 @@
       "reason": "20~40분 · 조용한 실내 대안 · 운영시간 {확인 필요}",
       "query": "전주 동문헌책도서관",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000",
+      "near_kind": "visit"
     },
     {
       "name": "전주영화의거리",
@@ -638,7 +663,8 @@
       "reason": "30~45분 · 상점별 영업시간 상이",
       "query": "전주 전주영화의거리",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/index.do"
+      "source_url": "https://tour.jeonju.go.kr/index.do",
+      "near_kind": "visit"
     },
     {
       "name": "덕진공원",
@@ -650,7 +676,8 @@
       "reason": "30~45분 · 한파 시 도서관 위주",
       "query": "전주 덕진공원",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/index.do"
+      "source_url": "https://tour.jeonju.go.kr/index.do",
+      "near_kind": "visit"
     },
     {
       "name": "전주동물원",
@@ -662,7 +689,8 @@
       "reason": "90~120분 · 동절기 입장마감·요금 {확인 필요}",
       "query": "전주 전주동물원",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000",
+      "near_kind": "visit"
     },
     {
       "name": "전주한지박물관",
@@ -674,7 +702,8 @@
       "reason": "40~60분 · 소재지와 토요일 개관 여부 {확인 필요}",
       "query": "전주 전주한지박물관",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/index.do"
+      "source_url": "https://tour.jeonju.go.kr/index.do",
+      "near_kind": "visit"
     },
     {
       "name": "이팝나무그림책도서관",
@@ -686,7 +715,8 @@
       "reason": "20~40분 · 개관시간 {확인 필요}",
       "query": "전주 이팝나무그림책도서관",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000",
+      "near_kind": "visit"
     },
     {
       "name": "반룡벽화마을",
@@ -698,7 +728,8 @@
       "reason": "20~30분 · 결빙 및 차량 통행 주의",
       "query": "전주 반룡벽화마을",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/index.do"
+      "source_url": "https://tour.jeonju.go.kr/index.do",
+      "near_kind": "visit"
     },
     {
       "name": "국립전주박물관",
@@ -710,7 +741,8 @@
       "reason": "60~90분 · 상설전 무료 안내 · 특별전 확인",
       "query": "전주 국립전주박물관",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000",
+      "near_kind": "visit"
     },
     {
       "name": "전주역사박물관",
@@ -722,7 +754,8 @@
       "reason": "40~60분 · 월요일 휴관 안내 · 운영시간 {확인 필요}",
       "query": "전주 전주역사박물관",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000",
+      "near_kind": "visit"
     },
     {
       "name": "완산공원",
@@ -734,7 +767,8 @@
       "reason": "40~60분 · 겨울 경사로 결빙 시 제외",
       "query": "전주 완산공원",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009004000&paging=ok&startPage=2"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009004000&paging=ok&startPage=2",
+      "near_kind": "visit"
     },
     {
       "name": "아중호수",
@@ -746,7 +780,8 @@
       "reason": "30~50분 · 강풍·한파 시 생략",
       "query": "전주 아중호수",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000",
+      "near_kind": "visit"
     },
     {
       "name": "삼례문화예술촌",
@@ -758,7 +793,8 @@
       "reason": "45~75분 · 수원 귀가 방향 대체 코스 · 전시시간 확인",
       "query": "완주 삼례문화예술촌",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000",
+      "near_kind": "visit"
     },
     {
       "name": "비비정",
@@ -770,7 +806,8 @@
       "reason": "20~40분 · 삼례문화예술촌과 묶기",
       "query": "완주 비비정",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000",
+      "near_kind": "visit"
     },
     {
       "name": "오성한옥마을",
@@ -782,7 +819,8 @@
       "reason": "40~60분 · 우회 이동 발생, 날씨 좋을 때만",
       "query": "완주 오성한옥마을",
       "hours": "{확인 필요}",
-      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000"
+      "source_url": "https://tour.jeonju.go.kr/board/list.jeonju?boardId=BBS_0000031&menuCd=DOM_000000112009000000",
+      "near_kind": "visit"
     },
     {
       "name": "한국집",
@@ -794,7 +832,8 @@
       "reason": "점심 대안 · 1인 1.5~2.2만원 예상 · 대기·휴무 확인",
       "query": "전주 한국집",
       "hours": "{확인 필요}",
-      "source_url": "https://www.jbfood.go.kr/ai/restaurant/do-1182.html"
+      "source_url": "https://www.jbfood.go.kr/ai/restaurant/do-1182.html",
+      "near_kind": "eat"
     },
     {
       "name": "가족회관",
@@ -806,7 +845,8 @@
       "reason": "한국집과 택1 · 1인 1.5~2.2만원 예상 · 운영시간 확인",
       "query": "전주 가족회관",
       "hours": "{확인 필요}",
-      "source_url": "https://www.jeonbuk.go.kr/index.jeonbuk?menuCd=DOM_000000104008007000"
+      "source_url": "https://www.jeonbuk.go.kr/index.jeonbuk?menuCd=DOM_000000104008007000",
+      "near_kind": "eat"
     },
     {
       "name": "전주왱이콩나물국밥전문점",
@@ -818,7 +858,8 @@
       "reason": "현대옥과 택1 · 1인 0.9~1.2만원 예상",
       "query": "전주 전주왱이콩나물국밥전문점",
       "hours": "{확인 필요}",
-      "source_url": "https://www.jeonbuk.go.kr/index.jeonbuk?menuCd=DOM_000000104008007000"
+      "source_url": "https://www.jeonbuk.go.kr/index.jeonbuk?menuCd=DOM_000000104008007000",
+      "near_kind": "eat"
     },
     {
       "name": "삼백집 전주본점",
@@ -830,7 +871,8 @@
       "reason": "객리단길 식사 대안 · 1인 0.9~1.5만원 예상",
       "query": "전주 삼백집 전주본점",
       "hours": "{확인 필요}",
-      "source_url": "https://www.jeonbuk.go.kr/index.jeonbuk?menuCd=DOM_000000104008007000"
+      "source_url": "https://www.jeonbuk.go.kr/index.jeonbuk?menuCd=DOM_000000104008007000",
+      "near_kind": "eat"
     },
     {
       "name": "조점례남문피순대",
@@ -842,7 +884,8 @@
       "reason": "시장 먹거리 대안 · 1인 1~2만원 예상 · 운영시간 확인",
       "query": "전주 조점례남문피순대",
       "hours": "{확인 필요}",
-      "source_url": "https://www.everytrail.co.kr/curated/jeonju/guides/food"
+      "source_url": "https://www.everytrail.co.kr/curated/jeonju/guides/food",
+      "near_kind": "eat"
     },
     {
       "name": "노벨반점",
@@ -854,7 +897,8 @@
       "reason": "베테랑 대신 선택 · 1인 1~1.5만원 예상 · 브레이크 및 휴무 확인",
       "query": "전주 노벨반점",
       "hours": "{확인 필요}",
-      "source_url": "https://jeonju.webforai.kr/food/"
+      "source_url": "https://jeonju.webforai.kr/food/",
+      "near_kind": "eat"
     },
     {
       "name": "PNB풍년제과 본점",
@@ -866,7 +910,8 @@
       "reason": "포장 추천 · 선택 구매 · 매장 영업시간 확인",
       "query": "전주 PNB풍년제과 본점",
       "hours": "{확인 필요}",
-      "source_url": "https://www.pnb1951.com/"
+      "source_url": "https://www.pnb1951.com/",
+      "near_kind": "cafe"
     },
     {
       "name": "PNB풍년제과 한옥마을점",
@@ -878,7 +923,8 @@
       "reason": "본점과 택1 · 지점 및 영업시간 확인",
       "query": "전주 PNB풍년제과 한옥마을점",
       "hours": "{확인 필요}",
-      "source_url": "https://www.pnb1951.com/"
+      "source_url": "https://www.pnb1951.com/",
+      "near_kind": "cafe"
     },
     {
       "name": "졸리룸",
@@ -890,7 +936,8 @@
       "reason": "다른 소품샵과 도보 묶기 · 최신 영업 여부 확인",
       "query": "전주 졸리룸",
       "hours": "{확인 필요}",
-      "source_url": "https://odigaji.kr/course/223623018285"
+      "source_url": "https://odigaji.kr/course/223623018285",
+      "near_kind": "shop"
     },
     {
       "name": "호양이상점",
@@ -902,7 +949,8 @@
       "reason": "최신 영업 여부 확인",
       "query": "전주 호양이상점",
       "hours": "{확인 필요}",
-      "source_url": "https://odigaji.kr/course/223623018285"
+      "source_url": "https://odigaji.kr/course/223623018285",
+      "near_kind": "shop"
     },
     {
       "name": "쪼끔",
@@ -914,7 +962,8 @@
       "reason": "최신 영업 여부 확인",
       "query": "전주 쪼끔",
       "hours": "{확인 필요}",
-      "source_url": "https://odigaji.kr/course/223623018285"
+      "source_url": "https://odigaji.kr/course/223623018285",
+      "near_kind": "shop"
     },
     {
       "name": "쿠지더쿠",
@@ -926,7 +975,8 @@
       "reason": "최신 영업 여부 확인",
       "query": "전주 쿠지더쿠",
       "hours": "{확인 필요}",
-      "source_url": "https://odigaji.kr/course/223623018285"
+      "source_url": "https://odigaji.kr/course/223623018285",
+      "near_kind": "shop"
     }
   ],
   "budget": {
@@ -2190,5 +2240,6 @@
   },
   "domestic": true,
   "map": "naver",
-  "packing_note": "자가용 겨울 여행용. 기내/위탁 구분은 기존 시스템 형식상 유지."
+  "packing_note": "자가용 겨울 여행용. 기내/위탁 구분은 기존 시스템 형식상 유지.",
+  "include_unknown_hours": true
 }

@@ -79,7 +79,7 @@
   var embedSearch=function(p,kw){ return 'https://maps.google.com/maps?q='+encodeURIComponent(kw)+'&ll='+ll(p)+'&sll='+ll(p)+'&z=16&hl=ko&output=embed'; };
   var gNear=function(p,kw){ return NAV?nmapQ(kw):'https://www.google.com/maps/search/'+encodeURIComponent(kw)+'/@'+ll(p)+',16z'; };
   function setNf(k){ nf=k; document.querySelectorAll('[data-nf]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.nf===k)}); }
-  var kind=function(x){ var s=x.g+' '+x.c; if(/카페|커피|디저트|베이커리|도넛|아이스크림|제과/.test(x.c)||(/카페/.test(x.g)&&!/식당/.test(x.c))) return 'cafe';
+  var kind=function(x){ if(x.k) return x.k; var s=x.g+' '+x.c; if(/카페|커피|디저트|베이커리|도넛|아이스크림|제과/.test(x.c)||(/카페/.test(x.g)&&!/식당/.test(x.c))) return 'cafe';
     if(/관광|쇼핑/.test(x.g)||/잡화|상점|선물|약국|슈퍼|할인점|호텔|판매점/.test(x.c)) return 'shop'; return 'eat'; };
   function openState(o,m){ var p=(o||'').split('-'), a=tm(p[0]), z=tm(p[1]); if(a===null||z===null) return 'unk'; if(z<=a) z+=1440;
     var mm=m<a&&m+1440<z?m+1440:m; if(mm<a) return a-mm<=60?'soon':'closed'; if(mm>=z) return 'closed'; return z-mm<=45?'closing':'open'; }
@@ -108,7 +108,7 @@
     list.sort(function(a,b){ return a.score-b.score; });
     nearUl.innerHTML=list.slice(0,60).map(function(r,i){ var x=r.x, s=ST[r.st], on=nearPick&&!nearPick.kw&&nearPick.n===x.n;
       return '<li class="'+s[0]+(on?' on':'')+'"><div class="nr-b"><b>'+esc(x.n)+'</b><small>'+esc([x.c,x.r&&'★ '+x.r,x.m].filter(Boolean).join(' · '))+'</small>'
-        +'<span class="nr-m"><i class="nst '+s[0]+'">'+s[1]+'</i>'+esc(x.o.replace('-','~'))+' 어림'+(areaOf(x)?' · '+esc(areaOf(x))+(x.a?'':' <button type="button" class="nr-ar" data-nar="'+i+'">바꾸기</button>')+(r.d===null?'':(' · 동네 중심까지 직선 '+(r.d<0.3?'300m 이내':r.d<1?Math.round(r.d*10)*100+'m':r.d.toFixed(1)+'km'))):' · <label class="nr-ar">동네 정하기 <select data-nsel="'+i+'"><option value="">모름</option>'+Object.keys(AR).map(function(k){return '<option>'+esc(k)+'</option>'}).join('')+'</select></label>')+'</span></div>'
+        +'<span class="nr-m"><i class="nst '+s[0]+'">'+s[1]+'</i>'+(x.o?esc(x.o.replace('-','~'))+' 어림':esc(x.h||'영업시간 확인 필요'))+(areaOf(x)?' · '+esc(areaOf(x))+(x.a?'':' <button type="button" class="nr-ar" data-nar="'+i+'">바꾸기</button>')+(r.d===null?'':(' · 동네 중심까지 직선 '+(r.d<0.3?'300m 이내':r.d<1?Math.round(r.d*10)*100+'m':r.d.toFixed(1)+'km'))):' · <label class="nr-ar">동네 정하기 <select data-nsel="'+i+'"><option value="">모름</option>'+Object.keys(AR).map(function(k){return '<option>'+esc(k)+'</option>'}).join('')+'</select></label>')+'</span></div>'
         +'<div class="nr-a">'+(nearRef?'<button type="button" class="btn'+(on?' primary':'')+'" data-nshow="'+i+'">지도에서 보기</button>':'')+'<a class="btn" href="'+walkTo(x.q)+'" target="_blank" rel="noopener">길찾기</a>'+(swapFor?'<button type="button" class="btn primary" data-swapto="'+esc(x.n)+'">이걸로 바꾸기</button>':'')+'</div></li>'; }).join('')
       ||'<li class="empty">고른 종류의 후보가 없어요.</li>';
     nearUl._list=list; paintMap();
