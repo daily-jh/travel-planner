@@ -177,3 +177,13 @@ test('near sheet snaps to closest of three detents',()=>{
  const src=read('live.js');const f=vm.runInNewContext(src.slice(src.indexOf('function tpNearSnap('))+'\ntpNearSnap');
  assert.equal(f(.45),'compact');assert.equal(f(.62),'medium');assert.equal(f(.9),'full');assert.equal(f(.2),'compact');
 });
+
+
+test('candidate coordinate validation and zoom-dependent clustering',()=>{
+ const src=read('live.js');const code=src.slice(src.indexOf('function tpCoordValid('));const f=vm.runInNewContext(code+'\n({valid:tpCoordValid,cluster:tpClusterPoints})');
+ assert.equal(f.valid([37.1,127.1]),true);assert.equal(f.valid([null,127]),false);assert.equal(f.valid(['37',127]),false);assert.equal(f.valid([91,127]),false);assert.equal(f.valid([37,181]),false);assert.equal(f.valid(null),false);assert.equal(f.valid([89,127]),false);
+ const rows=[{id:1,xy:[37,127]},{id:2,xy:[37.1,127.1]},{id:3,xy:[38,128]},{id:4,xy:null}];
+ const project=scale=>p=>[(p.xy[1]-127)*scale,(p.xy[0]-37)*scale];
+ assert.deepEqual(Array.from(f.cluster(rows,project(100),54),g=>Array.from(g,p=>p.id)),[[1,2],[3]]);
+ assert.deepEqual(Array.from(f.cluster(rows,project(1000),54),g=>Array.from(g,p=>p.id)),[[1],[2],[3]]);
+});

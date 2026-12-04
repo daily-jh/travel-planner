@@ -106,12 +106,36 @@ def plan_ctl(bid, area, typ=""):
             '<span class="plan-st"></span></div>')
 
 
+def point_coords(row):
+    """Only explicit bounded WGS84 coordinates, never area centres."""
+    lat, lng = row.get("lat"), row.get("lng")
+    if type(lat) in (int, float) and type(lng) in (int, float) and -85.051129 <= lat <= 85.051129 and -180 <= lng <= 180:
+        return [lat, lng]
+    return None
+
+
+def near_coordinate_index(t):
+    idx = {}
+    for day in t.get("days", []):
+        for row in (day.get("route") or {}).get("stops", []) + day.get("places", []):
+            q, xy = row.get("query"), point_coords(row)
+            if q and xy:
+                idx.setdefault(q, set()).add(tuple(xy))
+    return {q: list(next(iter(values))) for q, values in idx.items() if len(values) == 1}
+
+
 def cfg_extra(t):
     """trip-cfg JSON 에 더할 것: 권역 좌표, 주변 대안 후보, 시간표 줄 권역·마감."""
     near = []
+    indexed = near_coordinate_index(t)
     for c in t.get("candidates", []):
         if c["status"] in ("off", "alt") and (c.get("open") or t.get("include_unknown_hours")):
-            near.append({"n": c["name"], "c": c.get("category", ""), "g": c["group"], "a": c.get("area", ""), "o": c.get("open", ""),
+            q = c.get("query") or c["name"]
+            xy = point_coords(c)
+            origin = "원본 후보 좌표" if xy else ""
+            if not xy and q in indexed:
+                xy, origin = indexed[q], "동일 검색어의 원본 장소 좌표"
+            near.append({"xy": xy, "xy_src": origin, "n": c["name"], "c": c.get("category", ""), "g": c["group"], "a": c.get("area", ""), "o": c.get("open", ""),
                          "r": c.get("rating", ""), "m": c.get("memo", ""), "q": c.get("query") or c["name"], "s": c["status"], "k": c.get("near_kind", ""), "h": c.get("hours", ""), "vw": c.get("visit_window", ""), "ow": c.get("open_windows", [])})
     return {"areas": t.get("areas", {}), "near": near,
             "vouchers": [{k: v["id"] if k == "id" else B.plain(v.get(k, "")) for k in ("id", "label", "hint", "when")} for v in t.get("vouchers", [])]}
@@ -160,6 +184,11 @@ def sheets(t):
 <label class="near-open-filter"><input type="checkbox" class="near-open-only"> 영업 중 추정 후보만</label>
 <button type="button" class="btn near-reset">필터 초기화</button><span class="near-count" role="status"></span></div>
 <div class="near-swap-context" hidden></div>
+<section class="near-coord-panel card" aria-label="좌표 기반 후보 지도"><div class="near-coord-head"><b>후보 위치 지도</b><span class="near-coord-count" role="status"></span></div>
+<p class="near-coord-note">등록된 개별 장소 좌표만 표시합니다. 권역 중심은 핀으로 사용하지 않습니다. 기존 구글 지도 검색·길찾기는 그대로 이용할 수 있어요.</p>
+<div class="row"><button type="button" class="btn" data-ncluster-open aria-expanded="false">좌표 지도 열기</button><button type="button" class="btn" data-ncluster-close hidden>닫기</button></div>
+<div class="near-cluster-view" hidden data-noswipe><p class="near-coord-note">보조 지도: OpenStreetMap · 지도 영역이 외부 서비스에 전달됩니다. 현재 GPS 위치는 이 지도에 사용하지 않습니다.</p><div class="near-cluster-canvas" aria-label="후보 좌표 지도"></div><p class="near-cluster-status" role="status"></p><div class="near-cluster-members"></div></div>
+<form class="near-coord-edit" hidden><b class="near-coord-name"></b><p class="near-coord-note">실제 장소 핀에서 확인한 WGS84 위도·경도를 입력하세요. 지도 화면 중심이나 주소 추정값은 넣지 마세요. 이 기기에만 저장됩니다.</p><div class="near-coord-inputs"><label>위도<input name="lat" inputmode="decimal" type="number" min="-85.051129" max="85.051129" step="any" required></label><label>경도<input name="lng" inputmode="decimal" type="number" min="-180" max="180" step="any" required></label></div><label class="near-coord-check"><input name="verified" type="checkbox" required> 실제 장소 핀 좌표임을 확인했습니다.</label><div class="row"><button type="submit" class="btn primary">좌표 저장</button><button type="button" class="btn" data-ncoord-clear>내 등록 좌표 삭제</button><button type="button" class="btn" data-ncoord-cancel>취소</button></div></form></section>
 <section class="near-compare card" hidden aria-label="후보 비교"><div class="near-compare-head"><b>후보 비교 (최대 3곳)</b><button type="button" class="btn near-clear">비교 비우기</button></div><div class="near-compare-list"></div></section>
 <div class="near-map" hidden><div class="nm-frame"><iframe title="선택 장소 또는 내 위치 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
 <div class="nm-bar"><span class="nm-cap" role="status"></span><button type="button" class="nm-me">내 위치만</button><a class="nm-open" href="#" target="_blank" rel="noopener">{B.MAP["name"]} 앱 ↗</a></div><div class="nm-controls"><button type="button" class="btn" data-nstep="-1">‹ 이전 후보</button><button type="button" class="btn" data-nstep="1">다음 후보 ›</button><button type="button" class="btn" data-nlocate>목록에서 보기</button><button type="button" class="btn" data-nclose>지도 닫기</button></div>
