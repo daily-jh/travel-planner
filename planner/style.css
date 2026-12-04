@@ -1701,3 +1701,30 @@ a.trip[data-trip-next]{box-shadow:0 0 0 2px var(--pri),var(--elev-1)}
 .day .dh:focus-visible,.day-go:focus-visible,.trip-region:focus-visible,.trip-reset:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
 @media(max-width:390px){.topbar{gap:6px;flex-wrap:wrap}.topbar .brand{min-width:0}.trip-controls{padding:10px}.trip-status button{padding-inline:10px}.trip-list-head{gap:6px}.day-summary{gap:4px 8px}}
 @media(prefers-reduced-motion:reduce){a.trip,a.trip .cover{animation:none!important;transition:none!important}a.trip:hover,a.trip.has-cover:hover .cover{transform:none}}
+
+/* Lucian 101/107: route workspace. No additional map requests until a selection. */
+.route-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.route-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.route-heading h3{margin:0}
+.route-heading>span,.route-map-note{color:var(--label2);font-size:var(--fs-foot)}
+.route-list,.route-preview{min-width:0;display:grid;gap:10px;align-content:start}
+.route-workspace .route-list ol{display:grid;gap:0;align-items:stretch}
+.route-workspace .route-list li{position:relative;display:block;min-width:0;padding-bottom:6px}
+.route-workspace .route-list li:not(:last-child)::after{position:absolute;left:21px;top:44px;bottom:0;width:2px;height:auto;margin:0;background:var(--sep)}
+.route-workspace .route-list li a{display:flex;min-height:44px;padding:6px 10px;box-sizing:border-box;gap:10px;border-radius:var(--r-ctl);overflow-wrap:anywhere}
+.route-workspace .route-list li a i{width:24px;height:24px;flex:none;animation:none}
+.route-workspace .route-list li a:focus-visible,.route-step button:focus-visible,.mapopen:focus-visible,.map-load:focus-visible,.route-preview .mapbox:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
+.route-workspace .route-list li a.on:focus-visible{outline-color:var(--on-accent)}
+.route-actions .btn,.route-preview>.mapopen{min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;overflow-wrap:anywhere}
+.route-selection{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.route-position{min-width:0;overflow-wrap:anywhere;font-size:var(--fs-foot);font-weight:700;color:var(--ink)}
+.route-step{display:flex;gap:6px;flex:none}
+.route-step[hidden],.route-workspace .map-load[hidden]{display:none}
+.route-step button{width:44px;height:44px;border:1px solid var(--sep);border-radius:var(--r-ctl);background:var(--fill);color:var(--ink);font:inherit;font-size:22px;cursor:pointer}
+.route-step button:disabled{opacity:.38;cursor:default}
+.route-preview .mapcap b{overflow-wrap:anywhere}
+.route-preview .mapbox{scroll-margin-top:100px}
+.route-preview .mapbox:not(.idle) iframe{height:clamp(240px,46vh,420px)}
+.route-map-note{margin:0;line-height:1.45}
+@media(min-width:760px){.route-workspace{grid-template-columns:minmax(220px,2fr) minmax(0,3fr);align-items:start}.route-heading{grid-column:1/-1}.route-preview{grid-column:2}.route-list{grid-column:1}}
+@media(prefers-reduced-motion:reduce){.route-preview iframe,.route-step button{transition:none!important}}

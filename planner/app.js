@@ -1,26 +1,48 @@
 // 미리보기: 주소 뒤에 ?now=2027-03-01T19:30 을 붙이면 그 시각인 것처럼 보여 준다
 window.TPNow=function(){var q=new URLSearchParams(location.search).get('now'); return q?new Date(q):new Date();};
-// 날짜별 지도: 동선 번호를 누르면 아래 지도가 그 장소로 바뀐다
-document.querySelectorAll('.route').forEach(function(card){
-  var box=card.querySelector('.mapbox'), frame=card.querySelector('iframe'), cap=card.querySelector('.mapcap b');
-  if(!frame) return;
-  frame.addEventListener('load',function(){box.classList.remove('loading')});
-  var lb=box.querySelector('.map-load');
-  if(lb) lb.addEventListener('click',function(){ box.classList.remove('idle'); box.classList.add('loading'); frame.src=frame.dataset.src; lb.remove(); });
-  card.querySelectorAll('li a[data-q]').forEach(function(a){
-    a.addEventListener('click',function(ev){
-      if(ev.metaKey||ev.ctrlKey||ev.shiftKey) return;
-      if(box.classList.contains('idle')) return; // 지도를 아직 안 불러왔으면 구글 지도 앱으로 연다
-      ev.preventDefault();
-      box.classList.add('loading');
-      frame.src='https://maps.google.com/maps?q='+encodeURIComponent(a.dataset.q)+'&z=15&hl=ko&output=embed';
-      cap.textContent=a.dataset.label;
-      var mo=card.querySelector('.mapopen'); if(mo) mo.href=a.href;
-      card.querySelectorAll('li a').forEach(function(x){x.classList.remove('on')});
-      a.classList.add('on');
-    });
+// 날짜별 지도: 외부 링크와 화면 안 선택을 분리한다. 검색 지도는 클릭할 때만 불러온다.
+function tpRouteIndex(queries,query){return queries.indexOf(query);}
+function tpRouteStep(current,delta,count){
+  if(count<=0)return -1;
+  if(current<0)return delta>0?0:count-1;
+  return Math.max(0,Math.min(count-1,current+delta));
+}
+(function(){
+  var controllers={};
+  document.querySelectorAll('.route-workspace').forEach(function(card){
+    var box=card.querySelector('.mapbox'), frame=card.querySelector('iframe'), cap=card.querySelector('.mapcap b'), ext=card.querySelector('.mapopen'), pos=card.querySelector('.route-position'), step=card.querySelector('.route-step');
+    var links=[].slice.call(card.querySelectorAll('li a[data-q]')), queries=links.map(function(a){return a.dataset.q;}), current=0, lb=box&&box.querySelector('.map-load'), requested='';
+    if(!frame||!links.length||!cap||!ext||!pos||!step)return;
+    function mark(i,label){
+      current=i;
+      links.forEach(function(a,j){a.classList.toggle('on',j===i);if(j===i)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+      pos.textContent=(i<0?'별도 장소':(i+1)+' / '+links.length)+' · '+label;
+      step.querySelector('[data-route-step="-1"]').disabled=i===0;
+      step.querySelector('[data-route-step="1"]').disabled=i===links.length-1;
+    }
+    function load(query,label,href,scroll){
+      var i=tpRouteIndex(queries,query);mark(i,label);cap.textContent=label;ext.href=href;
+      box.classList.remove('idle');if(lb)lb.hidden=true;
+      var src='https://maps.google.com/maps?q='+encodeURIComponent(query)+'&z=15&hl=ko&output=embed';
+      if(requested!==src){requested=src;box.classList.add('loading');frame.src=src;}
+      if(scroll){box.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});box.focus({preventScroll:true});}
+    }
+    function choose(i,scroll){var a=links[i];if(a)load(a.dataset.q,a.dataset.label,a.href,scroll);}
+    frame.addEventListener('load',function(){box.classList.remove('loading');});
+    if(lb)lb.addEventListener('click',function(){choose(current<0?0:current,true);});
+    links.forEach(function(a,i){a.addEventListener('click',function(ev){if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;ev.preventDefault();choose(i,true);});});
+    step.addEventListener('click',function(ev){var b=ev.target.closest('[data-route-step]');if(!b)return;choose(tpRouteStep(current,Number(b.dataset.routeStep),links.length),false);});
+    step.hidden=false;mark(0,links[0].dataset.label);
+    var pane=card.closest('.daypane');if(pane)controllers[pane.id]=load;
   });
-});
+  document.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-route-day][data-route-query]');if(!b)return;
+    var load=controllers[b.dataset.routeDay];if(!load)return;
+    var d=b.closest('dialog[open]');if(d)d.close();
+    if(window.TPGo)window.TPGo(b.dataset.routeDay);
+    load(b.dataset.routeQuery,b.dataset.routeLabel,b.dataset.routeHref,true);
+  });
+})();
 
 // 네이버 지도: 휴대폰에서는 네이버 지도 앱으로 연다 (국내 여행). 앱이 없으면 웹 지도로.
 // - map.naver.com/p/search/<검색어> 링크 → nmap://search

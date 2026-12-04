@@ -662,7 +662,7 @@ def render_trip(slug, t):
         w(f'<details class="card adjust-day" data-date="{d["date"]}" data-drive="{int(r.get("mode") == "driving")}"><summary><b>오늘 코스 선택·시간 조정</b></summary><div class="adjust-controls"></div><ol class="adjust-list"></ol><div class="adjust-parking"></div><script type="application/json">{json.dumps(variants, ensure_ascii=False).replace("<", "&lt;")}</script></details>')
         if stops:
             day_fb = fb(t.get("short", "") + f" {i}일차 {md(d['date'])} 동선", "이 날 의견 보내기")
-            w('<div class="card route"><h3>하루 동선</h3><ol>')
+            w(f'<div class="card route route-workspace" id="route-day{i}"><div class="route-heading"><h3>하루 동선</h3><span>{len(stops)}개 경유지 · {e(MODE_KO.get(r["mode"], r["mode"]))}</span></div><div class="route-list"><ol aria-label="방문 순서">')
             for n, s in enumerate(stops, 1):
                 w(f'<li><a href="{gmap(s["query"])}" target="_blank" rel="noopener" data-q="{e(s["query"])}" data-label="{e(s["label"])}"{" class=on" if n == 1 else ""}><i>{n}</i>{e(s["label"])}</a></li>')
             mk = MODE_KO.get(r["mode"], r["mode"])
@@ -676,12 +676,14 @@ def render_trip(slug, t):
             else:
                 rbtn = f'<a class="btn primary" href="{dirurl(r["mode"], stops)}" target="_blank" rel="noopener">구글 지도에서 경로 보기 ({mk})</a>'
                 hint = "장소를 누르면 구글 지도 앱이 열려요. 아래 지도를 불러온 뒤에는 누른 장소로 지도가 바뀌어요."
-            w('</ol><div class="row">' + rbtn + day_fb + f'<span class="hint">{hint}</span></div>'
-              f'<div class="mapbox idle"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="{i}일차 지도" data-src="{embed(stops[0]["query"])}"></iframe>'
-              f'<button type="button" class="map-load"><b>지도 불러오기</b><small>데이터를 아끼려고 누를 때만 불러와요 · 위 장소 이름을 누르면 {MAP["name"]} 앱이 열려요</small></button>'
-              f'<div class="mapcap">지도: <b>{e(stops[0]["label"])}</b>'
-              + (f' <a class="mapopen" href="{gmap(stops[0]["query"])}" target="_blank" rel="noopener">네이버 지도로 열기 ↗</a>' if MAP["kind"] == "naver" else "")
-              + '</div></div></div>')
+            w('</ol><div class="row route-actions">' + rbtn + day_fb + '</div>'
+              '<p class="hint">장소를 선택하면 화면 안 구글 지도에서 위치를 확인할 수 있어요. 외부 지도와 전체 길찾기는 별도 버튼을 이용하세요. 실제 이동시간은 지도 앱에서 확인해 주세요.</p></div>'
+              f'<div class="route-preview"><div class="route-selection"><span class="route-position" role="status">1 / {len(stops)}</span><div class="route-step" hidden><button type="button" data-route-step="-1" aria-label="이전 장소">‹</button><button type="button" data-route-step="1" aria-label="다음 장소">›</button></div></div>'
+              f'<div class="mapbox idle" tabindex="-1"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="{i}일차 지도" data-src="{embed(stops[0]["query"])}"></iframe>'
+              '<button type="button" class="map-load"><b>지도 불러오기</b><small>선택한 장소의 위치를 화면 안에서 확인해요.</small></button>'
+              f'<div class="mapcap">지도: <b>{e(stops[0]["label"])}</b></div></div>'
+              f'<a class="btn mapopen" href="{gmap(stops[0]["query"])}" target="_blank" rel="noopener">{MAP["name"]}에서 선택 장소 열기 ↗</a>'
+              '<p class="route-map-note">지도 미리보기는 구글 검색 지도예요. 경로 안내·교통 상황은 외부 지도에서 확인하세요.</p></div></div>')
         w('<div class="card" style="padding:6px 12px"><table class="blocks"><thead><tr><th>시간</th><th>구분</th><th>장소</th><th>내용</th><th>이동·소요</th><th>비고</th></tr></thead><tbody>')
         pl_ids = {p["name"]: f"pl-{i}-{n}" for n, p in enumerate(d.get("places", []), 1)}
         blk_dlgs = []
@@ -698,6 +700,11 @@ def render_trip(slug, t):
                 btns.append(f'<button type="button" class="btn primary" data-open="{pid}">장소 상세 보기</button>')
             if pname and pname not in ("미정", "-"):
                 btns.append(f'<a class="btn" href="{gmap(pname)}" target="_blank" rel="noopener">{MAP["name"]}</a>')
+            exact_stop = next((s for s in stops if s["label"] == pname), None)
+            exact_place = next((p for p in d.get("places", []) if p["name"] == pname), None)
+            preview_q = b.get("map_query") or (exact_stop or {}).get("query") or (exact_place or {}).get("query")
+            if stops and preview_q and b["type"] != "이동":
+                btns.append(f'<button type="button" class="btn" data-route-day="day{i}" data-route-query="{e(preview_q)}" data-route-label="{e(pname)}" data-route-href="{e(gmap(preview_q))}">일정 지도에서 보기</button>')
             inner += together.block_choose(t, b, bid)
             inner += guide.block_tips(t, G, b, i)
             inner += '<div class="row">' + "".join(btns) + "</div>" + live.plan_ctl(bid, b.get("area"), b["type"])
@@ -722,6 +729,9 @@ def render_trip(slug, t):
                 inner = (f'<dl class="kv"><dt>주소</dt><dd>{rich(p.get("address", ""))}</dd><dt>영업·휴무</dt><dd>{rich(p.get("hours", ""))}</dd><dt>추천 이유</dt><dd>{rich(p.get("why", ""))}</dd>'
                          + (f'<dt>팁</dt><dd>{rich(p["tip"])}</dd>' if p.get("tip") else "")
                          + f'<dt>예상 비용</dt><dd>{rich(p.get("cost", ""))}</dd></dl><div class="row"><a class="btn primary" href="{gmap(p.get("query") or p["name"])}" target="_blank" rel="noopener">{MAP["name"]}에서 보기</a>{place_fb}</div>')
+                if stops:
+                    pq = p.get("query") or p["name"]
+                    inner += f'<div class="row"><button type="button" class="btn" data-route-day="day{i}" data-route-query="{e(pq)}" data-route-label="{e(p["name"])}" data-route-href="{e(gmap(pq))}">일정 지도에서 보기</button></div>'
                 dlgs.append(sheet(did, e(p["name"]), e(p.get("local", "")), inner))
             w('</div></div>' + "".join(dlgs))
         w('</div></div>')
