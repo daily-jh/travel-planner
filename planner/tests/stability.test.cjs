@@ -124,3 +124,15 @@ test('adjusted course detects explicit overlaps without inferring missing ranges
   assert.equal(range('23:30-01:00',0)[1],1500);
   assert.equal(check([{time:'10:00-11:00'},{time:'11:00-12:00'}],0,0).pairs.length,0);
 });
+
+test('shared expense summary excludes common fund payments from personal settlement', () => {
+  const source=read('app.js');
+  const code=source.slice(source.indexOf('function tpSpendSummary('),source.indexOf('// ---------------------------------------------------------------- 여행 도구'));
+  const {tpSpendSummary:sum,tpEqualSettlement:settle}=vm.runInNewContext(code+'\n({tpSpendSummary,tpEqualSettlement})');
+  const s=sum([{amt:900,who:'공금카드',date:'12/4',cat:'식비'},{amt:300,who:'A',date:'12/4',cat:'식비'},{amt:100,who:'B',date:'12/5',cat:'교통'}],['A','B','C']);
+  assert.equal(s.total,1300);assert.equal(s.pool,900);assert.equal(s.advanced,400);assert.equal(s.byDay['12/4'],1200);
+  const m=settle(s,['A','B','C'],1);assert.equal(m.reduce((a,b)=>a+b.amount,0),166);assert.equal(m[0].to,'A');
+  const unknown=sum([{amt:100,who:'X',date:'12/4'}],['A','B']);assert.equal(settle(unknown,['A','B'],1),null);
+  const onlyPool=sum([{amt:500,who:'공금현금',date:'12/4'}],['A','B']);assert.equal(settle(onlyPool,['A','B'],1).length,0);
+  const odd=sum([{amt:1.01,who:'A',date:'12/4'}],['A','B']);assert.equal(settle(odd,['A','B'],100)[0].amount,0.5);
+});

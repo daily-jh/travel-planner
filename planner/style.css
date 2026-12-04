@@ -1758,3 +1758,27 @@ ul.near .nr-b small{white-space:normal;overflow-wrap:anywhere}
 .adjust-warning p{margin:4px 0}
 :where(.near-tools input,.near-tools select,.near-tools button,.near-compare button,.adjust-choice):focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
 @media(max-width:390px){.near-tools{grid-template-columns:1fr}.near-count{justify-self:start}ul.near li:not(.empty):not(.ux-near-more){flex-wrap:wrap}.nr-b{flex:1 1 100%}.nr-a{display:flex;flex-wrap:wrap;width:100%}.nr-a .btn{white-space:normal;flex:1 1 auto}}
+
+/* Phase 5: recorded shared expenses vs planned cost, without counting deposits as spend. */
+.spend-dashboard[hidden]{display:none}
+.spend-dashboard{display:grid;gap:12px;margin-bottom:10px;min-width:0}
+.spend-head,.spend-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.spend-head h3{margin:0}.spend-head small,.spend-tiles small,.spend-days small,.spend-note{color:var(--label2);font-size:var(--fs-foot)}
+.spend-head>b{font-size:var(--fs-t2);font-variant-numeric:tabular-nums}
+.spend-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.spend-tiles>div{display:grid;gap:4px;min-width:0;padding:9px;border-radius:var(--r-ctl);background:var(--fill)}
+.spend-tiles b,.spend-line b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
+.spend-tiles b{font-size:var(--fs-sub)}
+.spend-progress,.spend-settlement{background:var(--fill);border-radius:var(--r-ctl);padding:12px;display:grid;gap:8px}
+.spend-note{margin:0;line-height:1.5}
+.spend-dashboard h4{margin:6px 0 0;font-size:var(--fs-sub)}
+.spend-days{display:grid;gap:10px}
+.spend-line{font-size:var(--fs-foot)}.spend-line span{min-width:0;overflow-wrap:anywhere}
+.spend-track{height:7px;background:var(--sep);border-radius:999px;overflow:hidden;margin:5px 0}
+.spend-track i{display:block;height:100%;border-radius:inherit;background:var(--pri)}
+.ex-date-label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:var(--fs-foot)}
+.ex-date-label select{font:inherit;min-height:44px;padding:6px 10px;border:1px solid var(--sep);background:var(--card);color:var(--ink);border-radius:var(--r-ctl)}
+.ex-date-label select:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
+.pool-go{gap:8px;flex-wrap:wrap;margin:10px 0}
+.pool-go .btn{min-height:44px}
+@media(max-width:390px){.spend-tiles{grid-template-columns:1fr}.spend-tiles>div{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap}}

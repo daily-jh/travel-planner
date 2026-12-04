@@ -400,6 +400,30 @@ function tpRouteStep(current,delta,count){
   tick(); setInterval(tick,30000);
 })();
 
+// Budget overview: all records are shared expenses; named payers advanced their own funds.
+function tpSpendSummary(records,names){
+  var out={total:0,pool:0,advanced:0,byDay:Object.create(null),byCat:Object.create(null),paid:Object.create(null),unknown:0,count:0};
+  names.forEach(function(n){out.paid[n]=0;});
+  records.forEach(function(x){
+    if(!Number.isFinite(x.amt)||x.amt<=0)return;
+    out.count++;out.total+=x.amt;out.byDay[x.date]=(out.byDay[x.date]||0)+x.amt;
+    var c=x.cat||'기타';out.byCat[c]=(out.byCat[c]||0)+x.amt;
+    if(x.who==='공금카드'||x.who==='공금현금')out.pool+=x.amt;
+    else if(Object.hasOwn(out.paid,x.who)){out.advanced+=x.amt;out.paid[x.who]+=x.amt;}
+    else out.unknown+=x.amt;
+  });
+  return out;
+}
+function tpEqualSettlement(summary,names,scale){
+  if(!names.length||summary.unknown>0)return null;
+  var paid=names.map(function(n){return Math.round(summary.paid[n]*scale);});
+  var total=paid.reduce(function(a,b){return a+b;},0), base=Math.floor(total/names.length), remainder=total%names.length;
+  var net=paid.map(function(v,i){return v-base-(i<remainder?1:0);}), result=[];
+  var debt=net.map(function(v,i){return {i:i,v:-v};}).filter(function(x){return x.v>0;}), credit=net.map(function(v,i){return {i:i,v:v};}).filter(function(x){return x.v>0;});
+  var d=0,c=0;
+  while(d<debt.length&&c<credit.length){var amount=Math.min(debt[d].v,credit[c].v);result.push({from:names[debt[d].i],to:names[credit[c].i],amount:amount/scale});debt[d].v-=amount;credit[c].v-=amount;if(!debt[d].v)d++;if(!credit[c].v)c++;}
+  return result;
+}
 // ---------------------------------------------------------------- 여행 도구
 (function(){
   var cfgEl=document.getElementById('trip-cfg'); if(!cfgEl) return;
@@ -530,21 +554,47 @@ function tpRouteStep(current,delta,count){
   document.addEventListener('keydown',function(ev){ var i=ev.target.closest('[data-pool-in]'); if(i&&ev.key==='Enter'){ ev.preventDefault(); poolPut(i.dataset.poolIn,i.value,true); } });
   document.addEventListener('click',function(ev){ var sv=ev.target.closest('[data-pool-save]'); if(sv){ var box=sv.closest('.pw'), i=box&&box.querySelector('[data-pool-in]'); if(i&&poolPut(sv.dataset.poolSave,i.value,true)) say('공금을 저장했어요. 수정하기 전까지 이 휴대폰에 남아요.'); return; }
     var e=ev.target.closest('[data-pool-edit]'); if(e){ var k=e.dataset.poolEdit; editing[k]=true; renderPool(); var box=ev.target.closest('[data-pool]'); var ni=box&&box.querySelector('[data-pool-in="'+k+'"]'); if(ni){ ni.focus(); ni.select&&ni.select(); } } });
-  window.addEventListener('storage',function(ev){ if(ev.key===POOLK){ pool=LS.get(POOLK,pool); renderPool(); } });
+  window.addEventListener('storage',function(ev){ if(ev.key===POOLK){ pool=LS.get(POOLK,pool); renderPool(); } if(ev.key===EK){ex=LS.get(EK,ex);renderEx();} });
+  function renderSpend(){
+    var s=tpSpendSummary(ex,names),unit=cur.symbol||'₩', scale=/^(₩|¥|￥)$/.test(unit)?1:100;
+    var money=function(v){return esc(unit)+Number(v).toLocaleString('ko-KR',{maximumFractionDigits:scale===1?0:2});};
+    var range=function(a,b){return money(a)+(a===b?'':' ~ '+money(b));};
+    var comparable=C.need&&C.need.length===2&&(!C.budget_unit||C.budget_unit===unit), hi=comparable?C.need[1]:null, lo=comparable?C.need[0]:null;
+    var pct=hi>0?s.total/hi*100:null, over=hi!==null&&s.total>hi;
+    var h='<div class="spend-head"><div><h3>지출 현황</h3><small>기록 '+s.count+'건 · '+esc(unit)+' 기준</small></div><b>'+money(s.total)+'</b></div>';
+    h+='<div class="spend-tiles"><div><small>공금 결제</small><b>'+money(s.pool)+'</b></div><div><small>개인 대납</small><b>'+money(s.advanced)+'</b></div><div><small>1인 평균 (전체)</small><b>'+(names.length?money(s.total/names.length):'인원 미상')+'</b></div></div>';
+    if(s.unknown)h+='<p class="spend-note">결제자 미상 '+money(s.unknown)+' · 정산 전 확인 필요</p>';
+    if(comparable){
+      h+='<div class="spend-progress"><div class="spend-line"><span>계획 비용 범위 (전체 인원)</span><b>'+range(lo,hi)+'</b></div>';
+      if(pct!==null)h+='<div class="spend-track" role="meter" aria-label="계획 상한 대비 전체 지출" aria-valuemin="0" aria-valuemax="'+Math.max(100,Math.round(pct))+'" aria-valuenow="'+Math.round(pct)+'"><i style="width:'+Math.min(100,Math.max(0,pct)).toFixed(1)+'%"></i></div>';
+      h+='<div class="spend-line"><span>'+(over?'계획 상한보다 많음':'계획 상한과 차이')+'</span><b>'+money(Math.abs(hi-s.total))+(pct===null?'':' · '+Math.round(pct)+'% 사용')+'</b></div><p class="spend-note">계획 비용에는 일부 항목만 포함될 수 있어요. 전체 기록과 비교한 참고치이며, 남은 여행 총예산을 의미하지 않아요.</p></div>';
+    }else h+='<p class="spend-note">비교 가능한 계획 비용이 없어요. 실제 기록만 표시해요.</p>';
+    var rows=(C.days||[]).map(function(d,i){var dt=d.date.split('-'),key=Number(dt[1])+'/'+Number(dt[2]),v=s.byDay[key]||0,b=(C.budget||[])[i];return {key:key,v:v,b:comparable&&b?b.map(function(n){return n*names.length;}):null};});
+    var known=new Set(rows.map(function(r){return r.key;}));
+    Object.keys(s.byDay).filter(function(k){return !known.has(k);}).sort().forEach(function(k){rows.push({key:k,v:s.byDay[k],b:null});});
+    h+='<h4>날짜별 기록</h4><div class="spend-days">'+rows.map(function(r){return '<div><div class="spend-line"><span>'+esc(r.key)+'</span><b>'+money(r.v)+'</b></div><small>'+(r.b?'계획 '+range(r.b[0],r.b[1])+(r.v>r.b[1]?' · 상한 초과':''):'계획 범위 없음')+'</small><div class="spend-track"><i style="width:'+(s.total?Math.min(100,r.v/s.total*100):0).toFixed(1)+'%"></i></div></div>';}).join('')+'</div>';
+    var cats=Object.keys(s.byCat).sort(function(a,b){return s.byCat[b]-s.byCat[a];});
+    h+='<h4>지출 분류</h4>'+(cats.length?'<div class="spend-days">'+cats.map(function(c){var v=s.byCat[c];return '<div><div class="spend-line"><span>'+esc(c)+'</span><b>'+money(v)+' · '+Math.round(v/s.total*100)+'%</b></div><div class="spend-track"><i style="width:'+(v/s.total*100).toFixed(1)+'%"></i></div></div>';}).join('')+'</div>':'<p class="spend-note">아직 기록이 없어요.</p>');
+    h+='<h4>공동 비용 정산</h4><div class="spend-days">'+names.map(function(n){return '<div class="spend-line"><span>'+esc(n)+' 대납</span><b>'+money(s.paid[n])+'</b></div>';}).join('')+'</div>';
+    var transfers=tpEqualSettlement(s,names,scale);
+    h+='<div class="spend-settlement">'+(transfers===null?'결제자 및 인원을 확인하세요.':transfers.length?transfers.map(function(t){return '<div class="spend-line"><span>'+esc(t.from)+' → '+esc(t.to)+'</span><b>'+money(t.amount)+'</b></div>';}).join(''):'추가로 나눌 개인 대납금이 없어요.')+'</div><p class="spend-note">개인 대납분만 인원수로 균등 분담합니다. 공금 출자금·개인 소비·환불·이미 송금한 금액은 포함하지 않아요. 해외 원화 환산은 현재 조회 또는 기본 환율의 참고치예요.</p>';
+    if(unit!=='₩'&&rate>0)h+='<p class="spend-note">전체 지출 원화 참고액 약 ₩'+fmt(s.total*rate)+'</p>';
+    document.querySelectorAll('[data-spend-dashboard]').forEach(function(box){box.innerHTML=h;box.hidden=false;});
+  }
   function renderEx(){
     renderPool();
+    renderSpend();
     if(!exl) return; var s0=cur.symbol||'₩', tot=0, ptot=0, paid=Object.create(null), byCat=Object.create(null), byDay=Object.create(null); names.forEach(function(n){paid[n]=0});
     ex.forEach(function(x){ tot+=x.amt; if(isPool(x.who)) ptot+=x.amt; else paid[x.who]=(paid[x.who]||0)+x.amt; byCat[x.cat||'기타']=(byCat[x.cat||'기타']||0)+x.amt; byDay[x.date]=(byDay[x.date]||0)+x.amt; });
     var day=null, rows=[];
-    ex.map(function(x,i){return [x,i]}).reverse().forEach(function(p){ var x=p[0];
+    var groups=new Map();ex.forEach(function(x,i){if(!groups.has(x.date))groups.set(x.date,[]);groups.get(x.date).push([x,i]);});
+    Array.from(groups.values()).reverse().flatMap(function(g){return g.reverse();}).forEach(function(p){ var x=p[0];
       if(x.date!==day){ day=x.date; rows.push('<li class="exday"><span>'+esc(day)+'</span><b>'+s0+fmt(byDay[day])+'</b></li>'); }
       rows.push('<li'+(exf&&exf.dataset.edit===x.id?' class="editing"':'')+'><span class="w" role="button" tabindex="0" data-edit="'+esc(x.id)+'" aria-label="고치기">'+x.what.replace(/</g,'&lt;')+'<small>' +esc(x.cat||'기타')+' · '+esc(whoName(x.who))+(x.tf?' · 면세':'')+'</small></span><b>'+s0+fmt(x.amt)+'</b><button type="button" class="del" data-del="'+p[1]+'" aria-label="삭제">✕</button></li>'); });
     exl.innerHTML=rows.join('');
-    var share=names.length?tot/names.length:0, own=tot-ptot, oshare=names.length?own/names.length:0, line='';
-    if(names.length===2&&own>0){ var a=names[0],b=names[1],d=paid[a]-oshare;
-      line=Math.abs(d)<1?'딱 반반이에요':(d>0?b+' → '+a:a+' → '+b)+' <b>'+s0+fmt(Math.abs(d))+'</b>'+krw(Math.abs(d)); }
-    else if(names.length===2) line='공금으로만 써서 나눌 돈이 없어요';
-    exs.innerHTML=ex.length?'<div><small>총 지출</small><b>'+s0+fmt(tot)+'</b>'+krw(tot)+'</div><div><small>1인당</small><b>'+s0+fmt(share)+'</b>'+krw(share)+'</div><div class="settle"><small>개인 돈 정산'+(ptot?' (공금 '+s0+fmt(ptot)+' 제외)':'')+'</small><span>'+line+'</span></div>':'<p class="lead" style="margin:0">아직 기록이 없어요. 위에 쓴 돈을 적어 보세요.</p>';
+    var share=names.length?tot/names.length:0, ss=tpSpendSummary(ex,names), scale=/^(₩|¥|￥)$/.test(s0)?1:100, moves=tpEqualSettlement(ss,names,scale);
+    var line=moves===null?'결제자 확인 필요':moves.length?moves.map(function(m){return esc(m.from)+' → '+esc(m.to)+' <b>'+esc(s0)+m.amount.toLocaleString('ko-KR',{maximumFractionDigits:scale===1?0:2})+'</b>';}).join(' · '):'추가 대납 정산 없음';
+    exs.innerHTML=ex.length?'<div><small>총 지출</small><b>'+s0+fmt(tot)+'</b>'+krw(tot)+'</div><div><small>1인당</small><b>'+s0+fmt(share)+'</b>'+krw(share)+'</div><div class="settle"><small>개인 대납 정산'+(ptot?' (공금 '+s0+fmt(ptot)+' 제외)':'')+'</small><span>'+line+'</span></div>':'<p class="lead" style="margin:0">아직 기록이 없어요. 위에 쓴 돈을 적어 보세요.</p>';
     var cs=Object.keys(byCat).sort(function(x,y){return byCat[y]-byCat[x]});
     exc.innerHTML=cs.length?'<div class="catbar">'+cs.map(function(c,i){return '<i style="flex:'+byCat[c]+'" class="cb'+i+'"></i>'}).join('')+'</div><div class="catleg">'+cs.map(function(c,i){return '<span><i class="cb'+i+'"></i>'+esc(c)+' '+s0+fmt(byCat[c])+'</span>'}).join('')+'</div>':'';
     var tfs=ex.filter(function(x){return x.tf}), tft=0; tfs.forEach(function(x){tft+=x.amt});
@@ -552,6 +602,15 @@ function tpRouteStep(current,delta,count){
     if(exMini) exMini.textContent=ex.length?'총 '+s0+fmt(tot):'기록하고 나눠요';
   }
   if(exf){
+    var dateSelect=exf.querySelector('[name="expense-date"]');
+    function dateKey(d){return (d.getMonth()+1)+'/'+d.getDate();}
+    function populateExpenseDate(chosen){
+      if(!dateSelect)return;
+      var today=dateKey(localNow()), keys=(C.days||[]).map(function(d){var p=d.date.split('-');return Number(p[1])+'/'+Number(p[2]);});
+      keys=Array.from(new Set(keys.concat(today,ex.map(function(x){return x.date;}),chosen||[]).filter(Boolean)));
+      dateSelect.replaceChildren();keys.forEach(function(k){dateSelect.add(new Option(k+(k===today?' · 오늘':''),k));});dateSelect.value=chosen&&keys.includes(chosen)?chosen:today;
+    }
+    populateExpenseDate();
     exf.addEventListener('click',function(ev){ var tfb=ev.target.closest('.exf-tf'); if(tfb) tfb.setAttribute('aria-pressed',tfb.getAttribute('aria-pressed')!=='true');
       var b=ev.target.closest('[data-payer]'); if(b) exf.querySelectorAll('[data-payer]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
       var c=ev.target.closest('[data-cat]'); if(c) exf.querySelectorAll('[data-cat]').forEach(function(x){x.setAttribute('aria-pressed',x===c)}); });
@@ -561,7 +620,7 @@ function tpRouteStep(current,delta,count){
     function exMode(id){ if(id) exf.dataset.edit=id; else delete exf.dataset.edit; exBtn.textContent=id?'수정':'추가'; exHint.hidden=!id; renderEx(); }
     exHint.querySelector('[data-exc]').addEventListener('click',function(){ exf.querySelector('[name=what]').value=''; exf.querySelector('[name=amt]').value=''; exMode(null); });
     function exLoad(id){ var x=ex.filter(function(y){return y.id===id})[0]; if(!x) return;
-      exf.querySelector('[name=what]').value=x.what; exf.querySelector('[name=amt]').value=x.amt;
+      exf.querySelector('[name=what]').value=x.what; exf.querySelector('[name=amt]').value=x.amt; populateExpenseDate(x.date);
       exf.querySelectorAll('[data-payer]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.payer===x.who)});
       exf.querySelectorAll('[data-cat]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.cat===(x.cat||'기타'))});
       var tfb=exf.querySelector('.exf-tf'); if(tfb) tfb.setAttribute('aria-pressed',!!x.tf);
@@ -572,10 +631,10 @@ function tpRouteStep(current,delta,count){
       var amt=parseFloat(f.get('amt')); if(!Number.isFinite(amt)||amt<=0) return;
       if(exf.dataset.edit){ var y=ex.find(function(z){return z.id===exf.dataset.edit});
         var original=y&&Object.assign({},y);
-        if(y){ var tfe=exf.querySelector('.exf-tf'); y.what=String(f.get('what')).slice(0,40); y.amt=amt; y.who=who?who.dataset.payer:y.who; y.cat=cat?cat.dataset.cat:y.cat; y.tf=(tfe&&tfe.getAttribute('aria-pressed')==='true')||undefined; if(y.who==='공금카드'&&!Number.isFinite(y.fx)) y.fx=paymentRate(); y.e=Date.now(); if(tfe) tfe.setAttribute('aria-pressed','false'); }
+        if(y){ var tfe=exf.querySelector('.exf-tf'); y.what=String(f.get('what')).slice(0,40); y.amt=amt; y.date=dateSelect&&dateSelect.value?dateSelect.value:y.date; y.who=who?who.dataset.payer:y.who; y.cat=cat?cat.dataset.cat:y.cat; y.tf=(tfe&&tfe.getAttribute('aria-pressed')==='true')||undefined; if(y.who==='공금카드'&&!Number.isFinite(y.fx)) y.fx=paymentRate(); y.e=Date.now(); if(tfe) tfe.setAttribute('aria-pressed','false'); }
         if(!LS.set(EK,ex)){ if(y) Object.assign(y,original,{fx:original.fx}); return; } exf.querySelector('[name=what]').value=''; exf.querySelector('[name=amt]').value=''; exMode(null); nowMode(); return; }
       var d=localNow(); var tfb=exf.querySelector('.exf-tf'), tf=tfb&&tfb.getAttribute('aria-pressed')==='true'; if(tfb) tfb.setAttribute('aria-pressed','false');
-      ex.push({id:rid(),t:Date.now(),fx:(!who||who.dataset.payer==='공금카드')?paymentRate():undefined,tf:tf||undefined,what:String(f.get('what')).slice(0,40),amt:amt,who:who?who.dataset.payer:'공금카드',cat:cat?cat.dataset.cat:'기타',date:(d.getMonth()+1)+'/'+d.getDate()});
+      ex.push({id:rid(),t:Date.now(),fx:(!who||who.dataset.payer==='공금카드')?paymentRate():undefined,tf:tf||undefined,what:String(f.get('what')).slice(0,40),amt:amt,who:who?who.dataset.payer:'공금카드',cat:cat?cat.dataset.cat:'기타',date:dateSelect&&dateSelect.value?dateSelect.value:dateKey(d)});
       if(!LS.set(EK,ex)){ ex.pop(); return; } exf.querySelector('[name=what]').value=''; exf.querySelector('[name=amt]').value=''; renderEx(); nowMode(); });
     exl.addEventListener('click',function(ev){
       var b=ev.target.closest('[data-del]'); if(!b) return;
