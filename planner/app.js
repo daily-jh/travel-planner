@@ -1698,3 +1698,48 @@ function tpTripStatus(start,end,held,today){
   root.addEventListener('click',function(ev){var b=ev.target.closest('[data-trip-filter]');if(b){filter=b.dataset.tripFilter;paint();}else if(ev.target.closest('.trip-reset')){filter='all';q.value='';region.value='all';paint();q.focus();}});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)paint();});paint();
 })();
+
+
+/* Phase 6: find existing travel tools without changing their handlers or trip data. */
+function tpToolNormalize(value){
+  return String(value||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+}
+function tpToolMatch(text,query){
+  return String(query||'').trim().split(/\s+/).every(function(word){
+    return tpToolNormalize(text).indexOf(tpToolNormalize(word))!==-1;
+  });
+}
+(function(){
+  var root=document.querySelector('#tools .tgroups');
+  if(!root)return;
+  var groups=Array.from(root.querySelectorAll(':scope > .tgrp'));
+  if(!groups.length)return;
+  var entries=groups.map(function(group){
+    return {group:group,label:group.querySelector('h3').firstChild.textContent.trim(),items:Array.from(group.querySelectorAll('.tools > .tool'))};
+  });
+  var panel=document.createElement('div');panel.className='tool-finder';
+  panel.innerHTML='<label class="tool-query-label">여행 도구 검색<input type="search" placeholder="예: 환율, 길찾기, 짐, 예약" enterkeyhint="search"></label><label class="tool-group-label">분류<select><option value="">전체 도구</option></select></label><div class="tool-finder-foot"><span role="status" aria-live="polite" class="tool-finder-count"></span><button class="btn" type="button">초기화</button></div>';
+  root.before(panel);
+  var input=panel.querySelector('input'), select=panel.querySelector('select'), count=panel.querySelector('[role=status]'), reset=panel.querySelector('button');
+  entries.forEach(function(entry,i){var op=document.createElement('option');op.value=String(i);op.textContent=entry.label;select.appendChild(op);});
+  var empty=document.createElement('p');empty.className='tool-finder-empty';empty.textContent='일치하는 도구가 없습니다. 다른 검색어 또는 전체 분류를 선택해 주세요.';empty.hidden=true;root.after(empty);
+  var aliases={'t-bag':'짐 준비물 캐리어 체크리스트','t-ex':'돈 비용 예산 지출 정산 공금','t-go':'길찾기 지도 교통 이동','t-qr':'예약 바우처 티켓 QR','t-fx':'환율 환전 계산 엔화','t-sos':'긴급 응급 비상 도움','t-ph':'번역 회화 언어','t-near':'대안 장소 주변 검색 맛집 카페','t-sync':'공유 백업 기록','t-seat':'항공 비행기 좌석'};
+  var total=entries.reduce(function(n,e){return n+e.items.length;},0);
+  function paint(){
+    var shown=0;
+    entries.forEach(function(entry,i){
+      var n=0;
+      entry.items.forEach(function(item){
+        var extra=Object.keys(aliases).filter(function(k){return item.classList.contains(k);}).map(function(k){return aliases[k];}).join(' ');
+        var match=(!select.value||select.value===String(i))&&tpToolMatch(item.textContent+' '+entry.label+' '+extra,input.value);
+        item.classList.toggle('tool-filtered',!match);if(match)n++;
+      });
+      entry.group.classList.toggle('tool-filtered',n===0);shown+=n;
+    });
+    count.textContent=shown+' / '+total+'개 도구';empty.hidden=shown!==0;
+    reset.disabled=!input.value&&!select.value;
+  }
+  input.addEventListener('input',paint);select.addEventListener('change',paint);
+  reset.addEventListener('click',function(){input.value='';select.value='';paint();input.focus();});
+  paint();
+})();
