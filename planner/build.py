@@ -372,6 +372,45 @@ def budget_chart(t, b):
 
 
 # ---------------------------------------------------------------- 여행 상세
+def journey_cover(slug, t):
+    """Use only the same existing image shown in the trip library."""
+    lm = t.get("landmark") or {}
+    art = lm.get("art")
+    if art and os.path.isfile(os.path.join(ROOT, "trips", slug, art)):
+        name = os.path.basename(art)
+        version = asset_ver(os.path.join(ROOT, "trips", slug, art))
+        return (f'<figure class="journey-cover"><img src="{e(name)}?v={version}" '
+                f'alt="{e(lm.get("name", ""))} 그림" width="400" height="250" '
+                f'style="view-transition-name:trip-{slug.encode().hex()}" decoding="async"></figure>')
+    if os.path.isfile(os.path.join(ROOT, "trips", slug, "og.png")):
+        return (f'<figure class="journey-cover"><img src="og.png" alt="" width="1200" height="630" '
+                f'style="view-transition-name:trip-{slug.encode().hex()}" decoding="async"></figure>')
+    return ""
+
+
+def journey_overview(t):
+    """Ordered plan summary, never a geographic route or a completion metric."""
+    days = t.get("days") or []
+    if not days:
+        return ""
+    held = t.get("schedule_status") == "hold"
+    out = ['<div class="card journey-overview"><h3>여행 여정 한눈에 보기</h3>'
+           '<p class="journey-caption">' + ("보류된 기존 계획입니다. " if held else "")
+           + '등록된 일정 순서이며 실제 방문·이동 현황은 아닙니다.</p><ol class="journey-days">']
+    for i, day in enumerate(days, 1):
+        stops = day.get("route", {}).get("stops") or []
+        labels = [plain(s.get("label", "")) for s in stops if s.get("label")]
+        route = " → ".join([labels[0], labels[-1]]) if len(labels) > 1 else (labels[0] if labels else "")
+        count = len(day.get("blocks") or [])
+        date = "" if held else " · " + md(day["date"])
+        out.append(f'<li><span class="journey-node" aria-hidden="true">{i}</span>'
+                   f'<button type="button" class="journey-day c-{e(day["color"])}" data-goto="day{i}">'
+                   f'<small>{i}일차{e(date)} · 일정 {count}건</small><b>{e(day.get("theme", ""))}</b>'
+                   + (f'<span>{e(route)} · 경유지 {len(labels)}곳</span>' if labels else "")
+                   + '<span class="journey-action">날짜별 일정·지도 보기 ›</span></button></li>')
+    return "".join(out) + '</ol></div>'
+
+
 def render_trip(slug, t):
     P = []
     w = P.append
@@ -415,6 +454,7 @@ def render_trip(slug, t):
 <p>{rich(t.get("intro", ""))}</p>
 <div class="facts">{"".join(f'<span>{e(k)} <b>{rich(v)}</b></span>' for k, v in t.get("facts", []))}</div>
 {countdown}
+{journey_cover(slug, t)}
 <div class="cta">{"".join(links)}</div>
 </div><canvas class="petals" aria-hidden="true"></canvas><div class="kenjo" aria-hidden="true"></div></header>''')
     if held:
@@ -429,7 +469,7 @@ def render_trip(slug, t):
     orig = t.get("original")
     w('<section id="simple"><h2>시간순 일정</h2>'
       '<p class="lead">' + (f'{e(orig.get("by", ""))}이 짠 일정을 영업시간·휴무·동선에 맞춰 시간 순서로 놓았어요. ' if orig else '')
-      + '날짜를 누르면 펼쳐지고, 한 줄을 누르면 자세히 보여요.</p><div class="days">')
+      + '날짜를 누르면 펼쳐지고, 한 줄을 누르면 자세히 보여요.</p>' + journey_overview(t) + '<div class="days">')
     for i, d in enumerate(t["days"], 1):
         stops_count = sum(b.get("type") != "이동" for b in d["blocks"])
         moves_count = len(d["blocks"]) - stops_count
@@ -945,7 +985,7 @@ def render_home(trips):
         if art and os.path.isfile(os.path.join(ROOT, "trips", slug, art)):
             # 랜드마크 일러스트 카드: 위에 그림(직접 그린 SVG), 아래에 제목·날짜·소개
             cards.append(f'<a class="trip lm theme-{e(t.get("theme", "hakata"))} c-{e(color)}" {trip_meta} href="trips/{e(slug)}/">'
-                         f'<span class="lm-ph"><img src="trips/{e(slug)}/{e(art)}?v={asset_ver(os.path.join(ROOT, "trips", slug, art))}" alt="{e(lm.get("name", ""))} 그림" width="400" height="250" loading="lazy" decoding="async">'
+                         f'<span class="lm-ph"><img style="view-transition-name:trip-{slug.encode().hex()}" src="trips/{e(slug)}/{e(art)}?v={asset_ver(os.path.join(ROOT, "trips", slug, art))}" alt="{e(lm.get("name", ""))} 그림" width="400" height="250" loading="lazy" decoding="async">'
                          f'<span class="lm-top">{badge}'
                          + (f'<span class="lm-name">{e(lm["name"])}</span>' if lm.get("name") else "") + '</span></span>'
                          f'<span class="ttl">{e(t["title"].replace("*", ""))}</span>'
@@ -953,7 +993,7 @@ def render_home(trips):
                          f'<span class="intro">{e(t.get("intro", ""))}</span>{trip_action}</a>')
             continue
         has_og = os.path.isfile(os.path.join(ROOT, "trips", slug, "og.png"))
-        cover = f'<img class="cover" src="trips/{e(slug)}/og.png" alt="" width="1200" height="630" loading="lazy">' if has_og else ""
+        cover = f'<img class="cover" style="view-transition-name:trip-{slug.encode().hex()}" src="trips/{e(slug)}/og.png" alt="" width="1200" height="630" loading="lazy">' if has_og else ""
         cards.append(f'<a class="trip theme-{e(t.get("theme", "hakata"))} c-{e(color)}{" has-cover" if has_og else ""}" {trip_meta} href="trips/{e(slug)}/">{cover}{badge}'
                      f'<span class="ttl">{e(t["title"].replace("*", ""))}</span><span class="when">{when}</span>{trip_info}'
                      f'<span class="intro">{e(t.get("intro", ""))}</span>{trip_action}</a>')
