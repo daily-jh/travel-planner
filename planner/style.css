@@ -1935,3 +1935,12 @@ dialog.sheet .sheet-b{min-height:0;overscroll-behavior:contain}
 .near-cluster-dot{border-color:var(--card);box-shadow:var(--elev-1);width:36px;height:36px}
 @media(max-width:360px){.near-coord-inputs{grid-template-columns:minmax(0,1fr)}.album-tools{align-items:stretch}.album-tools label{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){:where(.tool-finder,.prep-overview,.album-panel,.near-coord-panel,.near-sheet-sizes,.nm-controls) *{scroll-behavior:auto!important}}
+
+/* 11.1/11.2: real indexed autocomplete and shared notification. */
+.find-kind-label{display:grid;gap:var(--sp-1,4px);margin-top:var(--sp-2,8px);font-size:var(--fs-foot);color:var(--label2)}
+.find-kind{min-height:44px;border:1px solid var(--sep);border-radius:var(--r-ctl);font:inherit;font-size:16px;background:var(--fill);color:var(--ink);padding:8px;max-width:100%}
+.find-count{font-size:var(--fs-foot);color:var(--label2);margin:8px 0 0}
+.find-r button[data-find-result]:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
+.toast.toast-in-dialog{position:absolute;bottom:12px;left:50%;width:max-content;max-width:calc(100% - 24px);z-index:10;pointer-events:none;overflow-wrap:anywhere}
+.toast[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.toast{animation:none!important}}
