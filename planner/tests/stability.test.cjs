@@ -136,3 +136,32 @@ test('shared expense summary excludes common fund payments from personal settlem
   const onlyPool=sum([{amt:500,who:'공금현금',date:'12/4'}],['A','B']);assert.equal(settle(onlyPool,['A','B'],1).length,0);
   const odd=sum([{amt:1.01,who:'A',date:'12/4'}],['A','B']);assert.equal(settle(odd,['A','B'],100)[0].amount,0.5);
 });
+
+
+test('prep deadline classifications separate elapsed and uncertain open dates from readiness', () => {
+  const source=read('app.js');
+  const code=source.slice(source.indexOf('function tpPrepProgress('),source.indexOf('(function(){\n  var before=document.getElementById'));
+  const f=vm.runInNewContext(code+'\n({state:tpPrepDeadlineState,progress:tpPrepProgress})');
+  const at=1700000000000, day=864e5;
+  assert.equal(f.state(at,false,false,false,at-1),'scheduled');
+  assert.equal(f.state(at,true,false,false,at),'action');
+  assert.equal(f.state(at,true,false,false,at+day),'elapsed');
+  assert.equal(f.state(at,false,false,false,at),'elapsed');
+  assert.equal(f.state(at,false,true,false,at+7*day),'action');
+  assert.equal(f.state(at,false,true,false,at+7*day+1),'review');
+  assert.equal(f.state(NaN,false,true,false,at),'unknown');
+  assert.equal(f.state(at,false,false,true,at+day),'done');
+  assert.equal(f.progress(0,0).percent,null);
+  assert.equal(f.progress(3,2).percent,67);
+});
+
+test('local photo album sorting and day filter preserve existing photo ids', () => {
+  const source=read('app.js');
+  const code=source.slice(source.indexOf('  function albumItems()'),source.indexOf('  function renderAlbum()'));
+  const scope={photos:[{id:'b',blk:'blk-1-1',t:20},{id:'a',blk:'blk-1-2',t:10},{id:'c',blk:'blk-2-1',t:30}],albumDay:'1',C:{days:[{blocks:[{place:'A'},{place:'B'}]},{blocks:[{place:'C'}]}]}};
+  const f=vm.runInNewContext(code+'\n({items:albumItems,label:albumLabel})',scope);
+  assert.deepEqual(Array.from(f.items(),p=>p.id),['a','b']);
+  scope.albumDay='2';assert.deepEqual(Array.from(f.items(),p=>p.id),['c']);
+  scope.albumDay='3';assert.equal(f.items().length,0);
+  assert.equal(f.label(scope.photos[0]),'1일차 · A');
+});
