@@ -280,7 +280,7 @@ function tpRouteStep(current,delta,count){
     if(a&&a.getAttribute('href').length>1&&go(a.getAttribute('href').slice(1))) ev.preventDefault();
   });
   var h=location.hash.slice(1), sv=null; try{sv=sessionStorage.getItem('tp-view')}catch(e){}
-  if(!(h&&h.indexOf('=')<0&&go(h))) view(sv||'home',true);
+  if(!(h&&h.indexOf('=')<0&&go(h))) view(tabs.some(function(tab){return tab.dataset.tab===sv;})?sv:'home',true);
 })();
 
 // 팝업 시트: data-open 버튼으로 열고, ✕·바깥 누르기·Esc로 닫는다
@@ -848,6 +848,17 @@ function tpEqualSettlement(summary,names,scale){
 
   // 여행 기록: 다녀온 곳 체크, 별점, 한 줄 메모
   var JK='tp-log-'+slug, jr=LS.get(JK,{d:{},s:{},m:{}}), logBox=document.querySelector('.log'), logMini=document.querySelector('.log-mini');
+  function saveVisit(id, visited, stars){
+    var next=Object.assign({},jr,{d:Object.assign({},jr.d)});
+    next.d[id]=visited;
+    if(stars!==undefined){
+      next.s=Object.assign({},jr.s);
+      next.s[id]=stars;
+    }
+    if(!LS.set(JK,next))return false;
+    jr=next;
+    return true;
+  }
   // 사진은 휴대폰 안 저장소(IndexedDB)에 줄여서 넣는다. 서버로 올라가지 않는다
   var photos=[], thumb=function(p){ return '<button type="button" class="pic" data-pid="'+p.id+'" aria-label="사진 크게 보기"><img src="'+p.url+'" alt="" loading="lazy"></button>'; };
   // Phase 9: local-photo album; Lucian #258, #369, #469 patterns.
@@ -928,7 +939,12 @@ function tpEqualSettlement(summary,names,scale){
     photoWriting=true;
     Promise.all(files.map(function(f){return shrink(f).then(function(b){return {id:rid(),trip:slug,blk:id,blob:b,t:Date.now()};});}))
       .then(function(recs){return tx('readwrite',function(s){recs.forEach(function(rec){s.put(rec);});}).then(function(){return recs;});})
-      .then(function(recs){recs.forEach(function(rec){rec.url=URL.createObjectURL(rec.blob);photos.push(rec);});jr.d[id]=true;LS.set(JK,jr);paintJr();say('사진을 이 휴대폰에 저장했어요.');})
+      .then(function(recs){
+        recs.forEach(function(rec){rec.url=URL.createObjectURL(rec.blob);photos.push(rec);});
+        var visited=jr.d[id]||saveVisit(id,true);
+        paintJr();
+        say(visited?'사진을 이 휴대폰에 저장했어요.':'사진은 저장했어요. 방문 기록을 저장하려면 기기 저장 공간을 확인해 주세요.');
+      })
       .catch(function(){say('사진을 저장하지 못했어요. 파일과 저장 공간을 확인해 주세요.');})
       .finally(function(){photoWriting=false;}); });
   var pv=document.querySelector('.photoview'), pvId=null;
@@ -965,8 +981,8 @@ function tpEqualSettlement(summary,names,scale){
       logBox.innerHTML=html||'<p class="lead" style="margin:0">아직 기록이 없어요. 시간표에서 한 줄을 누르고 \'다녀왔어요\'를 눌러 보세요. 별점, 한 줄 메모, 사진도 남길 수 있어요.</p>'; }
   }
   document.addEventListener('click',function(ev){ var x=ev.target.closest('.jr'); if(!x) return; var id=x.dataset.jr;
-    if(ev.target.closest('.jr-done')){ jr.d[id]=!jr.d[id]; LS.set(JK,jr); paintJr(); }
-    var sb=ev.target.closest('[data-star]'); if(sb){ var v=+sb.dataset.star; jr.s[id]=jr.s[id]===v?0:v; if(v) jr.d[id]=true; LS.set(JK,jr); paintJr(); } });
+    if(ev.target.closest('.jr-done')){ if(saveVisit(id,!jr.d[id]))paintJr(); }
+    var sb=ev.target.closest('[data-star]'); if(sb){ var v=+sb.dataset.star; if(saveVisit(id,v?true:jr.d[id],jr.s[id]===v?0:v))paintJr(); } });
   document.addEventListener('input',function(ev){ var ta=ev.target.closest('.jr textarea'); if(!ta) return; var id=ta.closest('.jr').dataset.jr; jr.m[id]=ta.value.slice(0,200); LS.set(JK,jr); });
   document.addEventListener('change',function(ev){ if(ev.target.closest('.jr textarea')) paintJr(); });
   paintJr();
