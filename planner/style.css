@@ -1877,3 +1877,36 @@ dialog.sheet .sheet-b{min-height:0;overscroll-behavior:contain}
 
 /* 10.1 stability: explicit status, readable empty states. */
 .prep-filter button:disabled{opacity:.5;cursor:default}.album-empty [data-album-retry]{margin-top:8px;min-height:44px}.album-empty{line-height:1.6}.pv-bar button:disabled{opacity:.5;cursor:wait}
+
+/* 10.2 original interaction refinements, progressive enhancement. */
+.journey-days li:not(:last-child)::before,.journey-days li:not(:last-child)::after{display:none}
+.journey-motion{position:absolute;left:0;top:31px;bottom:-10px;width:32px;pointer-events:none}
+.journey-motion svg{width:100%;height:100%;display:block;overflow:visible}
+.journey-motion path{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+.journey-track{stroke:var(--sep)}.journey-draw{stroke:var(--pri);stroke-dasharray:1;stroke-dashoffset:0}
+.journey-traveler{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);border-radius:50%;background:var(--card);color:var(--pri);font-size:14px;line-height:22px;text-align:center;width:22px;height:22px;border:1px solid var(--sep)}
+.journey-traveler[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){::view-transition-group(*){animation-duration:.32s;animation-timing-function:var(--ease)}}
+.album-body.album-stack{grid-template-columns:minmax(0,1fr)}
+.album-pile{position:relative;display:block;min-height:185px;width:100%;border:0;border-radius:var(--r-card);background:var(--fill);color:var(--ink);cursor:pointer;overflow:hidden;font:inherit}
+.album-polaroid{position:absolute;top:12px;left:50%;width:min(42%,144px);aspect-ratio:4/3;padding:6px 6px 16px;background:var(--card);border:1px solid var(--sep);border-radius:6px;box-shadow:var(--elev-1);transform:translateX(calc(-50% + (var(--pile-index) - 1)*24px)) rotate(calc((var(--pile-index) - 1)*9deg));transition:transform var(--dur-2) var(--ease)}
+.album-polaroid img{display:block;width:100%;height:100%;object-fit:cover;border-radius:3px}
+.album-pile:is(:hover,:focus-visible) .album-polaroid{transform:translateX(calc(-50% + (var(--pile-index) - 1)*49px)) rotate(calc((var(--pile-index) - 1)*15deg))}
+.album-pile-label{position:absolute;bottom:9px;left:8px;right:8px;text-align:center;font-weight:650}
+.album-book{touch-action:pan-y;perspective:900px}
+@media(prefers-reduced-motion:no-preference){
+ .album-book[data-turn=next] .album-photo{transform-origin:left center;animation:album-turn-next .35s var(--ease) both}
+ .album-book[data-turn=prev] .album-photo{transform-origin:right center;animation:album-turn-prev .35s var(--ease) both}
+}
+@keyframes album-turn-next{from{transform:rotateY(-24deg);opacity:.65}to{transform:rotateY(0);opacity:1}}
+@keyframes album-turn-prev{from{transform:rotateY(24deg);opacity:.65}to{transform:rotateY(0);opacity:1}}
+@media(max-width:640px){
+ dialog#tool-near[data-near-size=compact]{height:45vh;max-height:45vh}
+ dialog#tool-near[data-near-size=medium]{height:70vh;max-height:70vh}
+ dialog#tool-near[data-near-size=full]{height:96vh;max-height:96vh}
+ dialog#tool-near .sheet-h{touch-action:none;cursor:ns-resize}
+ dialog#tool-near.near-dragging{transition:none!important}
+ @supports(height:100dvh){dialog#tool-near[data-near-size=compact]{height:45dvh;max-height:45dvh}dialog#tool-near[data-near-size=medium]{height:70dvh;max-height:70dvh}dialog#tool-near[data-near-size=full]{height:96dvh;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 8px)}}
+ @media(prefers-reduced-motion:no-preference){dialog#tool-near[open]:not(.near-dragging){transition:height .24s var(--ease),max-height .24s var(--ease)}}
+}
+@media(prefers-reduced-motion:reduce){.album-polaroid{transition:none}.journey-traveler{display:none}}
