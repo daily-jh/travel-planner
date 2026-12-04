@@ -210,3 +210,9 @@ test('search ranking normalizes full-width input, prioritizes exact title and fi
  assert.deepEqual(Array.from(f.rank(rows,'라멘',''),x=>x.t),['라멘','라멘 맛집','식사']);assert.equal(f.rank(rows,'abc','도구')[0].t,'ＡＢＣ');assert.equal(f.rank(rows,'라멘','일정').length,1);assert.equal(f.rank(rows,'라멘 없음','').length,0);
  assert.equal(f.next(0,'ArrowUp',3),-1);assert.equal(f.next(2,'ArrowDown',3),2);assert.equal(f.next(1,'Home',3),0);assert.equal(f.next(1,'End',3),2);
 });
+
+
+test('loading placeholder is bounded and does not expose fake travel data',()=>{
+ const src=read('app.js');const start=src.indexOf('function tpLoadingMarkup('),end=src.indexOf('\n// 11.2:',start);const f=vm.runInNewContext(src.slice(start,end)+'\ntpLoadingMarkup');
+ assert.equal((f(99,'photo').match(/<span>/g)||[]).length,6);assert.equal((f(-1,'rows').match(/<span>/g)||[]).length,1);assert.ok(f(3,'photo').includes('aria-hidden="true"'));assert.ok(!f(3,'rows').includes('tp-skeleton-photo'));
+});
