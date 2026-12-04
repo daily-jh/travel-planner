@@ -403,7 +403,11 @@ def journey_overview(t):
         route = " → ".join([labels[0], labels[-1]]) if len(labels) > 1 else (labels[0] if labels else "")
         count = len(day.get("blocks") or [])
         date = "" if held else " · " + md(day["date"])
-        out.append(f'<li><span class="journey-node" aria-hidden="true">{i}</span>'
+        line = ('<span class="journey-motion" aria-hidden="true"><svg viewBox="0 0 32 100" preserveAspectRatio="none">'
+                '<path class="journey-track" d="M16 0 C0 24 32 76 16 100" pathLength="1"/>'
+                '<path class="journey-draw" d="M16 0 C0 24 32 76 16 100" pathLength="1"/>'
+                '</svg><span class="journey-traveler">↓</span></span>') if i < len(days) else ""
+        out.append(f'<li>{line}<span class="journey-node" aria-hidden="true">{i}</span>'
                    f'<button type="button" class="journey-day c-{e(day["color"])}" data-goto="day{i}">'
                    f'<small>{i}일차{e(date)} · 일정 {count}건</small><b>{e(day.get("theme", ""))}</b>'
                    + (f'<span>{e(route)} · 경유지 {len(labels)}곳</span>' if labels else "")
@@ -447,10 +451,10 @@ def render_trip(slug, t):
     else:
         links.append(f'<button class="btn share" type="button" data-title="{e(t.get("short", t["title"]))} 여행 일정">일행에게 공유</button>')
     title_html = re.sub(r"\*(.+?)\*", r"<em>\1</em>", e(t["title"]))
-    w(f'''<header class="hero"><div class="wrap">
+    w(f'''<header class="hero" style="view-transition-name:trip-card-{slug.encode().hex()}"><div class="wrap">
 <div class="topbar">{brand("../../")}<a class="back" href="../../">여행 목록</a><button type="button" class="find-btn" data-open="find" aria-label="이 여행에서 찾기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="help" data-open="welcome" aria-label="사용법">?</button></div>
 <div class="eyebrow">{e(t.get("eyebrow", ""))} · {date_label} · {nights}박 {nights + 1}일</div>
-<h1>{title_html}</h1>
+<h1 style="view-transition-name:trip-title-{slug.encode().hex()}">{title_html}</h1>
 <p>{rich(t.get("intro", ""))}</p>
 <div class="facts">{"".join(f'<span>{e(k)} <b>{rich(v)}</b></span>' for k, v in t.get("facts", []))}</div>
 {countdown}
@@ -850,7 +854,7 @@ def render_trip(slug, t):
              "overview": "prep", "money": "money", "budget": "money", "before": "prep", "export": "prep", "feedback": "prep"}
     for sid, v in views.items():
         body = body.replace(f'<section id="{sid}"', f'<section data-view="{v}" id="{sid}"', 1)
-    body = body.replace('<header class="hero">', '<header class="hero" data-view="home">', 1)
+    body = body.replace('<header class="hero"', '<header class="hero" data-view="home"', 1)
     icons = {"home": '<path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
              "plan": '<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>',
              "places": '<path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>',
@@ -984,18 +988,18 @@ def render_home(trips):
         art = lm.get("art")
         if art and os.path.isfile(os.path.join(ROOT, "trips", slug, art)):
             # 랜드마크 일러스트 카드: 위에 그림(직접 그린 SVG), 아래에 제목·날짜·소개
-            cards.append(f'<a class="trip lm theme-{e(t.get("theme", "hakata"))} c-{e(color)}" {trip_meta} href="trips/{e(slug)}/">'
+            cards.append(f'<a class="trip lm theme-{e(t.get("theme", "hakata"))} c-{e(color)}" {trip_meta} style="view-transition-name:trip-card-{slug.encode().hex()}" href="trips/{e(slug)}/">'
                          f'<span class="lm-ph"><img style="view-transition-name:trip-{slug.encode().hex()}" src="trips/{e(slug)}/{e(art)}?v={asset_ver(os.path.join(ROOT, "trips", slug, art))}" alt="{e(lm.get("name", ""))} 그림" width="400" height="250" loading="lazy" decoding="async">'
                          f'<span class="lm-top">{badge}'
                          + (f'<span class="lm-name">{e(lm["name"])}</span>' if lm.get("name") else "") + '</span></span>'
-                         f'<span class="ttl">{e(t["title"].replace("*", ""))}</span>'
+                         f'<span class="ttl" style="view-transition-name:trip-title-{slug.encode().hex()}">{e(t["title"].replace("*", ""))}</span>'
                          f'<span class="when">{when}</span>{trip_info}'
                          f'<span class="intro">{e(t.get("intro", ""))}</span>{trip_action}</a>')
             continue
         has_og = os.path.isfile(os.path.join(ROOT, "trips", slug, "og.png"))
         cover = f'<img class="cover" style="view-transition-name:trip-{slug.encode().hex()}" src="trips/{e(slug)}/og.png" alt="" width="1200" height="630" loading="lazy">' if has_og else ""
-        cards.append(f'<a class="trip theme-{e(t.get("theme", "hakata"))} c-{e(color)}{" has-cover" if has_og else ""}" {trip_meta} href="trips/{e(slug)}/">{cover}{badge}'
-                     f'<span class="ttl">{e(t["title"].replace("*", ""))}</span><span class="when">{when}</span>{trip_info}'
+        cards.append(f'<a class="trip theme-{e(t.get("theme", "hakata"))} c-{e(color)}{" has-cover" if has_og else ""}" {trip_meta} style="view-transition-name:trip-card-{slug.encode().hex()}" href="trips/{e(slug)}/">{cover}{badge}'
+                     f'<span class="ttl" style="view-transition-name:trip-title-{slug.encode().hex()}">{e(t["title"].replace("*", ""))}</span><span class="when">{when}</span>{trip_info}'
                      f'<span class="intro">{e(t.get("intro", ""))}</span>{trip_action}</a>')
     catalog = []
     for slug, trip in trips:
