@@ -800,12 +800,12 @@ function tpEqualSettlement(summary,names,scale){
     var rows=albumItems(), body=album.querySelector('.album-body'), status=album.querySelector('.album-status');
     albumPage=Math.max(0,Math.min(albumPage,rows.length-1));
     album.querySelectorAll('[data-album-mode]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.albumMode===albumMode));});
-    var book=albumMode==='book', selected=book?rows.slice(albumPage,albumPage+1):rows;
+    var book=albumMode==='book', stack=albumMode==='stack', selected=book?rows.slice(albumPage,albumPage+1):stack?rows.slice(0,3):rows;
     album.querySelector('.album-nav').hidden=!book||!rows.length;
     album.querySelector('[data-album-step="-1"]').disabled=albumPage===0;
     album.querySelector('[data-album-step="1"]').disabled=albumPage>=rows.length-1;
     status.textContent=book&&rows.length?(albumPage+1)+' / '+rows.length+'장':rows.length+'장';
-    body.classList.toggle('album-book',book);
+    body.classList.toggle('album-book',book);body.classList.toggle('album-stack',stack&&photoState==='ready'&&rows.length>0);
     body.setAttribute('aria-busy',String(photoState==='loading'));
     if(photoState!=='ready'){
       status.textContent=photoState==='loading'?'사진 불러오는 중':'사진 조회 실패';
@@ -813,7 +813,7 @@ function tpEqualSettlement(summary,names,scale){
       body.innerHTML=photoState==='loading'?'<p class="album-empty" role="status">저장된 사진을 불러오는 중입니다.</p>':'<div class="album-empty" role="status">사진 저장소를 열지 못했습니다. 저장된 사진이 없다는 뜻은 아닙니다. <button type="button" class="btn" data-album-retry>다시 불러오기</button></div>';
       return;
     }
-    body.innerHTML=selected.length?selected.map(function(p){return '<figure class="album-photo">'+thumb(p)+'<figcaption>'+esc(albumLabel(p))+'</figcaption></figure>';}).join(''):'<p class="album-empty">이 날짜에 저장한 사진이 없습니다. 일정 상세에서 사진을 추가할 수 있어요.</p>';
+    body.innerHTML=stack&&rows.length?'<button type="button" class="album-pile" data-album-expand aria-label="사진 '+rows.length+'장 펼치기">'+selected.map(function(p,i){return '<span class="album-polaroid" style="--pile-index:'+i+'"><img src="'+esc(p.url)+'" alt="" decoding="async"></span>';}).join('')+'<span class="album-pile-label">사진 '+rows.length+'장 펼치기 ›</span></button>':selected.length?selected.map(function(p){return '<figure class="album-photo">'+thumb(p)+'<figcaption>'+esc(albumLabel(p))+'</figcaption></figure>';}).join(''):'<p class="album-empty">이 날짜에 저장한 사진이 없습니다. 일정 상세에서 사진을 추가할 수 있어요.</p>';
     body.querySelectorAll('img').forEach(function(img){
       function loaded(){if(img.naturalWidth)img.classList.add('album-loaded');}
       if(img.complete)loaded();else img.addEventListener('load',loaded,{once:true});
@@ -821,16 +821,22 @@ function tpEqualSettlement(summary,names,scale){
   }
   if(logBox){
     album=document.createElement('section');album.className='album-panel';album.setAttribute('aria-label','여행 사진 앨범');
-    album.innerHTML='<h3>여행 사진 앨범</h3><p class="album-note">이 기기에 저장된 사진만 보여 줍니다.</p><div class="album-tools"><label>일차 선택<select><option value="">전체 일차</option></select></label><div class="album-modes" role="group" aria-label="앨범 보기 방식"><button type="button" class="btn" data-album-mode="grid" aria-pressed="true">모아보기</button><button type="button" class="btn" data-album-mode="book" aria-pressed="false">한 장씩</button></div></div><div class="album-body"></div><div class="album-foot"><span class="album-status" role="status"></span><div class="album-nav" hidden><button class="btn" type="button" data-album-step="-1" aria-label="이전 사진">‹ 이전</button><button class="btn" type="button" data-album-step="1" aria-label="다음 사진">다음 ›</button></div></div>';
+    album.innerHTML='<h3>여행 사진 앨범</h3><p class="album-note">이 기기에 저장된 사진만 보여 줍니다.</p><div class="album-tools"><label>일차 선택<select><option value="">전체 일차</option></select></label><div class="album-modes" role="group" aria-label="앨범 보기 방식"><button type="button" class="btn" data-album-mode="grid" aria-pressed="true">모아보기</button><button type="button" class="btn" data-album-mode="stack" aria-pressed="false">사진 더미</button><button type="button" class="btn" data-album-mode="book" aria-pressed="false">한 장씩</button></div></div><div class="album-body" data-noswipe></div><div class="album-foot"><span class="album-status" role="status"></span><div class="album-nav" hidden><button class="btn" type="button" data-album-step="-1" aria-label="이전 사진">‹ 이전</button><button class="btn" type="button" data-album-step="1" aria-label="다음 사진">다음 ›</button></div></div>';
     logBox.before(album);
     var daySelect=album.querySelector('select');
     (C.days||[]).forEach(function(d,i){var opt=document.createElement('option');opt.value=String(i+1);opt.textContent=(i+1)+'일차';daySelect.appendChild(opt);});
     daySelect.addEventListener('change',function(){albumDay=daySelect.value;albumPage=0;renderAlbum();});
+    var bookBody=album.querySelector('.album-body'), swipe=null, suppressUntil=0;
+    function turnAlbum(step){var next=tpAlbumPage(albumPage,step,albumItems().length);if(next===albumPage)return;albumPage=next;bookBody.dataset.turn=step>0?'next':'prev';renderAlbum();}
+    bookBody.addEventListener('touchstart',function(ev){if(albumMode==='book'&&photoState==='ready'&&ev.touches.length===1)swipe={x:ev.touches[0].clientX,y:ev.touches[0].clientY};else swipe=null;},{passive:true});
+    bookBody.addEventListener('touchcancel',function(){swipe=null;});
+    bookBody.addEventListener('touchend',function(ev){if(!swipe)return;var t=ev.changedTouches[0],dx=t.clientX-swipe.x,dy=t.clientY-swipe.y;swipe=null;if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*1.5)return;suppressUntil=Date.now()+400;turnAlbum(dx<0?1:-1);},{passive:true});
     album.addEventListener('click',function(ev){
       var b=ev.target.closest('[data-album-mode]'), step=ev.target.closest('[data-album-step]');
       if(ev.target.closest('[data-album-retry]')){loadPhotos();return;}
-      if(b){albumMode=b.dataset.albumMode;renderAlbum();}
-      else if(step){albumPage+=Number(step.dataset.albumStep);renderAlbum();}
+      if(ev.target.closest('[data-album-expand]')){albumMode='grid';delete bookBody.dataset.turn;renderAlbum();album.querySelector('[data-album-mode="grid"]').focus();return;}
+      if(b){albumMode=b.dataset.albumMode;delete bookBody.dataset.turn;renderAlbum();}
+      else if(step){turnAlbum(Number(step.dataset.albumStep));}
     });
   }
   var idb=null, db=function(){ return idb||(idb=new Promise(function(ok,no){ if(!window.indexedDB) return no(new Error('IndexedDB unavailable'));
@@ -862,7 +868,7 @@ function tpEqualSettlement(summary,names,scale){
       .finally(function(){photoWriting=false;}); });
   var pv=document.querySelector('.photoview'), pvId=null;
   document.addEventListener('click',function(ev){ var b=ev.target.closest('[data-pid]');
-    if(b&&pv){ ev.stopPropagation(); var p=photos.filter(function(x){return x.id===b.dataset.pid})[0]; if(!p) return; pvId=p.id; pv.querySelector('img').src=p.url; if(pv.showModal) pv.showModal(); return; }
+    if(b&&pv){ ev.stopPropagation(); if(album&&album.contains(b)&&Date.now()<suppressUntil)return; var p=photos.filter(function(x){return x.id===b.dataset.pid})[0]; if(!p) return; pvId=p.id; pv.querySelector('img').src=p.url; if(pv.showModal) pv.showModal(); return; }
     var a=ev.target.closest('[data-pv]'); if(!a) return;
     if(a.dataset.pv==='del'&&pvId){
       if(photoDeleting||photoWriting||photoState!=='ready')return;
@@ -1600,6 +1606,7 @@ function tpEqualSettlement(summary,names,scale){
   document.addEventListener('touchstart',function(ev){
     var d=ev.target.closest&&ev.target.closest('dialog.sheet[open]'); if(!d||ev.touches.length!==1) return;
     if(ev.target.closest('input,textarea,select,canvas,.seg,[data-noswipe]')) return;
+    if(d.id==='tool-near'&&ev.target.closest('.sheet-h'))return;
     var body=d.querySelector('.sheet-b'), inHead=!!ev.target.closest('.sheet-h');
     if(!inHead&&body&&body.scrollTop>0) return;
     drag={d:d,y0:ev.touches[0].clientY,x0:ev.touches[0].clientX,t0:Date.now(),dy:0,head:inHead,on:false};
@@ -1885,4 +1892,24 @@ function tpPrepDeadlineState(at,allDay,open,done,now){
   if(bag)observer.observe(bag,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-checked']});
   ['tp-dl','tp-dl-set','tp-dl-painted','storage','pageshow'].forEach(function(ev){(ev==='storage'||ev==='pageshow'?window:document).addEventListener(ev,schedule);});
   paint();
+})();
+
+/* 10.2 motion helpers: schematic, never live travel progress. */
+function tpAlbumPage(page,step,count){return Math.max(0,Math.min(Math.max(0,count-1),page+step));}
+function tpJourneyFraction(top,height,viewport){return Math.max(0,Math.min(1,(viewport*.68-top)/Math.max(1,height)));}
+(function(){
+  var lines=Array.from(document.querySelectorAll('.journey-motion'));if(!lines.length)return;
+  var reduced=matchMedia('(prefers-reduced-motion: reduce)'), pending=false;
+  function paint(){pending=false;lines.forEach(function(line){
+    var rect=line.getBoundingClientRect();if(!rect.height)return;
+    var path=line.querySelector('.journey-draw'), marker=line.querySelector('.journey-traveler'), fraction=reduced.matches?1:tpJourneyFraction(rect.top,rect.height,window.innerHeight);
+    path.style.strokeDashoffset=String(1-fraction);
+    var point=path.getPointAtLength(path.getTotalLength()*fraction);
+    marker.style.left=(point.x/32*100)+'%';marker.style.top=(point.y/100*100)+'%';
+    marker.hidden=reduced.matches||fraction<=0||fraction>=1;
+  });}
+  function schedule(){if(!pending){pending=true;requestAnimationFrame(paint);}}
+  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);
+  if(reduced.addEventListener)reduced.addEventListener('change',schedule);
+  document.addEventListener('click',schedule);schedule();
 })();
