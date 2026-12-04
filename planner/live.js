@@ -1,3 +1,11 @@
+// Pure helpers: comparisons use only recorded candidate values.
+function tpNearCategory(filters,kind){return !filters.length||filters.indexOf(kind)>=0;}
+function tpNearRating(value){var m=String(value||'').trim().match(/^([0-5](?:\.\d+)?)(?:\s|\(|$)/);return m&&Number(m[1])<=5?Number(m[1]):null;}
+function tpNearOrder(a,b,mode){
+  if(mode==='distance'){if(a.d===null&&b.d!==null)return 1;if(b.d===null&&a.d!==null)return -1;if(a.d!==null&&b.d!==null&&a.d!==b.d)return a.d-b.d;}
+  if(mode==='rating'){var ar=tpNearRating(a.x.r),br=tpNearRating(b.x.r);if(ar===null&&br!==null)return 1;if(br===null&&ar!==null)return -1;if(ar!==null&&br!==null&&ar!==br)return br-ar;}
+  return a.score-b.score||a.id-b.id;
+}
 // ================================================================ 현지 실전 기능 (planner/live.py 가 그린 화면을 움직인다)
 // 여행 중 퀵 바·카운트다운, 건너뛰기·대안 교체, 주변 대안, QR·바우처 보관함, 식당 카드, 동전 털기, 오프라인 알림
 // 모든 기록은 이 휴대폰(localStorage·IndexedDB)에만 저장된다. QR·바우처는 '일행과 공유' 링크에도 담지 않는다.
@@ -59,13 +67,15 @@
   document.addEventListener('click',function(ev){ var b=ev.target.closest('[data-pl]'); if(!b) return; var id=b.closest('.plan-ctl').dataset.plan;
     if(b.dataset.pl==='skip'){ if(PL.s[id]) delete PL.s[id]; else PL.s[id]=1; savePlan(); }
     if(b.dataset.pl==='undo'){ delete PL.w[id]; savePlan(); }
-    if(b.dataset.pl==='swap'){ swapFor=id; nearArea=b.dataset.area||''; nearRef=null; setNf(b.dataset.kind||'all'); var me=b.closest('dialog'); if(me&&me.open) me.close(); setTimeout(function(){ openSheet('tool-near'); renderNear(); },60); } });
+    if(b.dataset.pl==='swap'){ swapFor=id; nearArea=b.dataset.area||''; nearRef=null; resetNear(b.dataset.kind||'all'); selected=[]; var me=b.closest('dialog'); if(me&&me.open) me.close(); setTimeout(function(){ openSheet('tool-near'); renderNear(); },60); } });
   paintPlan();
 
   // ------------------------------------------------ 주변 대안: 미배치 후보 중 지금 열었을 만한 곳 (영업시간은 업종별 어림)
   // 내 위치를 켜면 페이지 안 구글 지도에 내 위치가 뜨고, 후보를 고르면 내 위치 → 그곳 걷는 길을 같은 지도에 보여 준다.
   // 위치는 이 휴대폰 안에서만 쓰고 저장·전송하지 않는다 (지도를 그릴 때 구글 지도에 좌표가 넘어가는 것만 예외)
-  var nearUl=document.querySelector('ul.near'), nearWhere=document.querySelector('.near-where'), nearArea='', nearRef=null, nf='all', nowArea='', watch=null, nearPick=null;
+  var nearUl=document.querySelector('ul.near'), nearWhere=document.querySelector('.near-where'), nearArea='', nearRef=null, nf=[], nowArea='', watch=null, nearPick=null;
+  var nq=document.querySelector('.near-q'), ns=document.querySelector('.near-sort'), no=document.querySelector('.near-open-only'), nc=document.querySelector('.near-count'), compare=document.querySelector('.near-compare'), cmpList=document.querySelector('.near-compare-list'), swapContext=document.querySelector('.near-swap-context'), selected=[], gpsGeneration=0;
+  var source=C.near||[];
   var AR=C.areas||{}, NAV=C.map==='naver', NAK='tp-narea-'+slug, NA=LS.get(NAK,{}); // 위치 모르는 후보: 여행자가 고른 동네 (이 휴대폰에만)
   var areaOf=function(x){ return x.a||NA[x.n]||''; };
   var nmapQ=function(qq){ return 'https://map.naver.com/p/search/'+encodeURIComponent(qq); };
@@ -78,7 +88,20 @@
   var embedRoute=function(p,qq){ return 'https://maps.google.com/maps?saddr='+ll(p)+'&daddr='+encodeURIComponent(qq)+'&dirflg=w&hl=ko&output=embed'; };
   var embedSearch=function(p,kw){ return 'https://maps.google.com/maps?q='+encodeURIComponent(kw)+'&ll='+ll(p)+'&sll='+ll(p)+'&z=16&hl=ko&output=embed'; };
   var gNear=function(p,kw){ return NAV?nmapQ(kw):'https://www.google.com/maps/search/'+encodeURIComponent(kw)+'/@'+ll(p)+',16z'; };
-  function setNf(k){ nf=k; document.querySelectorAll('[data-nf]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.nf===k)}); }
+  function setNf(k,toggle){
+    if(k==='all'||!k)nf=[];else if(toggle){var i=nf.indexOf(k);if(i<0)nf.push(k);else nf.splice(i,1);}else nf=[k];
+    document.querySelectorAll('[data-nf]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.nf==='all'?!nf.length:nf.indexOf(x.dataset.nf)>=0));});
+  }
+  function resetNear(k){setNf(k||'all');if(nq)nq.value='';if(ns)ns.value='recommended';if(no)no.checked=false;nearLimit=60;}
+  function blockFor(id){var m=String(id||'').match(/^blk-(\d+)-(\d+)$/);return m&&C.days[+m[1]-1]&&C.days[+m[1]-1].blocks[+m[2]-1];}
+  function distanceLabel(d){return d===null?'정보 없음':d<0.3?'300m 이내':d<1?Math.round(d*10)*100+'m':d.toFixed(1)+'km';}
+  function renderComparison(rows){
+    if(!compare||!cmpList)return;
+    compare.hidden=!selected.length;cmpList.innerHTML=selected.map(function(id){
+      var r=rows[id];if(!r)return '';var x=r.x;
+      return '<article class="near-compare-item"><div class="near-compare-head"><b>'+esc(x.n)+'</b><button type="button" class="btn" data-ncmp-remove="'+id+'" aria-label="'+esc(x.n)+' 비교에서 제외">제외</button></div><dl><dt>구분</dt><dd>'+esc(x.c||x.g||'정보 없음')+'</dd><dt>등록 평점</dt><dd>'+esc(x.r||'정보 없음')+'</dd><dt>영업 추정</dt><dd>'+esc(ST[r.st][1])+' · '+esc(x.h||x.o||'시간 확인 필요')+'</dd><dt>추천 방문</dt><dd>'+esc(x.vw||'정보 없음')+'</dd><dt>권역 / 직선거리</dt><dd>'+esc(areaOf(x)||'권역 미상')+' / '+distanceLabel(r.d)+'</dd><dt>메모</dt><dd>'+esc(x.m||'정보 없음')+'</dd></dl><div class="row"><a class="btn" href="'+esc(mapQ(x.q))+'" target="_blank" rel="noopener">지도</a>'+(swapFor?'<button type="button" class="btn primary" data-swapto="'+esc(x.n)+'">일정에 반영</button>':'')+'</div></article>';
+    }).join('');
+  }
   var kind=function(x){ if(x.k) return x.k; var s=x.g+' '+x.c; if(/카페|커피|디저트|베이커리|도넛|아이스크림|제과/.test(x.c)||(/카페/.test(x.g)&&!/식당/.test(x.c))) return 'cafe';
     if(/관광|쇼핑/.test(x.g)||/잡화|상점|선물|약국|슈퍼|할인점|호텔|판매점/.test(x.c)) return 'shop'; return 'eat'; };
   function openState(o,m){ var p=(o||'').split('-'), a=tm(p[0]), z=tm(p[1]); if(a===null||z===null) return 'unk'; if(z<=a) z+=1440;
@@ -103,40 +126,55 @@
     var area=nearArea||(!swapFor&&nowArea)||'';
     var ref=nearRef||(area&&AR[area])||null;
     nearWhere.textContent=(nearRef?'내 위치 기준':area?area+(nearArea?'':' (지금 일정)')+' 기준':'권역별')+' · 지금 '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+(swapFor?' · 고른 곳으로 일정 한 줄을 바꿔요':'');
-    var list=(C.near||[]).filter(function(x){ return nf==='all'||kind(x)===nf; }).map(function(x){
-      var states=(x.ow||[]).map(function(w){return openState(w,m);}); var st=states.length?(states.indexOf('open')>=0?'open':states.indexOf('closing')>=0?'closing':states.indexOf('soon')>=0?'soon':'closed'):openState(x.o,m), xa=areaOf(x), d=ref&&AR[xa]?km(ref,AR[xa]):null;
-      return {x:x,st:st,d:d,score:(st==='open'||st==='closing'?0:st==='soon'?1:2)*1000+(d===null?500:d)}; });
-    list.sort(function(a,b){ return a.score-b.score; });
+    var rows=source.map(function(x,id){
+      var states=(x.ow||[]).map(function(w){return openState(w,m);}); var st=states.length?(states.indexOf('open')>=0?'open':states.indexOf('closing')>=0?'closing':states.indexOf('soon')>=0?'soon':states.indexOf('closed')>=0?'closed':'unk'):openState(x.o,m), xa=areaOf(x), d=ref&&AR[xa]?km(ref,AR[xa]):null;
+      return {id:id,x:x,st:st,d:d,score:(st==='open'||st==='closing'?0:st==='soon'?1:2)*1000+(d===null?500:d)}; });
+    var terms=(nq?nq.value:'').normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
+    var list=rows.filter(function(r){var x=r.x,txt=[x.n,x.c,x.g,areaOf(x),x.m].join(' ').normalize('NFKC').toLowerCase();return tpNearCategory(nf,kind(x))&&(!no||!no.checked||r.st==='open'||r.st==='closing')&&terms.every(function(w){return txt.indexOf(w)>=0;});});
+    list.sort(function(a,b){return tpNearOrder(a,b,ns?ns.value:'recommended');});
+    if(nc)nc.textContent=list.length+' / '+rows.length+'곳 · 비교 '+selected.length+'/3';
+    if(swapContext){var b=blockFor(swapFor);swapContext.hidden=!b;swapContext.textContent=b?'교체 대상: '+b.time+' · '+(PL.w[swapFor]||b.place)+' (장소만 변경, 시간·예약은 별도 확인)':'';}
+    renderComparison(rows);
     nearUl.innerHTML=list.slice(0,nearLimit).map(function(r,i){ var x=r.x, s=ST[r.st], on=nearPick&&!nearPick.kw&&nearPick.n===x.n;
       return '<li class="'+s[0]+(on?' on':'')+'"><div class="nr-b"><b>'+esc(x.n)+'</b><small>'+esc([x.c,x.r&&'★ '+x.r,x.m].filter(Boolean).join(' · '))+'</small>'
         +'<span class="nr-m"><i class="nst '+s[0]+'">'+s[1]+'</i>'+(x.h?esc(x.h):x.o?esc(x.o.replace('-','~'))+' 어림':'영업시간 확인 필요')+(x.vw?' · 추천 방문 '+esc(x.vw):'')+(areaOf(x)?' · '+esc(areaOf(x))+(x.a?'':' <button type="button" class="nr-ar" data-nar="'+i+'">바꾸기</button>')+(r.d===null?'':(' · 동네 중심까지 직선 '+(r.d<0.3?'300m 이내':r.d<1?Math.round(r.d*10)*100+'m':r.d.toFixed(1)+'km'))):' · <label class="nr-ar">동네 정하기 <select data-nsel="'+i+'"><option value="">모름</option>'+Object.keys(AR).map(function(k){return '<option>'+esc(k)+'</option>'}).join('')+'</select></label>')+'</span></div>'
-        +'<div class="nr-a">'+(nearRef?'<button type="button" class="btn'+(on?' primary':'')+'" data-nshow="'+i+'">지도에서 보기</button>':'')+'<a class="btn" href="'+walkTo(x.q)+'" target="_blank" rel="noopener">길찾기</a>'+(swapFor?'<button type="button" class="btn primary" data-swapto="'+esc(x.n)+'">이걸로 바꾸기</button>':'')+'</div></li>'; }).join('')
+        +'<div class="nr-a"><button type="button" class="btn near-compare-toggle" data-ncmp="'+r.id+'" aria-pressed="'+(selected.indexOf(r.id)>=0)+'">'+(selected.indexOf(r.id)>=0?'비교 선택 ✓':'비교 추가')+'</button>'+(nearRef?'<button type="button" class="btn'+(on?' primary':'')+'" data-nshow="'+i+'">지도에서 보기</button>':'')+'<a class="btn" href="'+walkTo(x.q)+'" target="_blank" rel="noopener">길찾기</a>'+(swapFor?'<button type="button" class="btn primary" data-swapto="'+esc(x.n)+'">이걸로 바꾸기</button>':'')+'</div></li>'; }).join('')
       ||'<li class="empty">고른 종류의 후보가 없어요.</li>';
     if(list.length>nearLimit){var more=document.createElement('li');more.className='ux-near-more';var btn=document.createElement('button');btn.type='button';btn.className='btn ux-more';btn.dataset.nearMore='1';btn.textContent='후보 더 보기 ('+nearLimit+'/'+list.length+'곳)';more.appendChild(btn);nearUl.appendChild(more);}
-    else if(!list.length&&nf!=='all'){var empty=nearUl.querySelector('.empty'),reset=document.createElement('button');reset.type='button';reset.className='btn ux-more';reset.dataset.nf='all';reset.textContent='전체 후보 보기';if(empty)empty.appendChild(reset);}
+    else if(!list.length){var empty=nearUl.querySelector('.empty'),reset=document.createElement('button');reset.type='button';reset.className='btn ux-more near-reset';reset.textContent='검색·필터 초기화';if(empty)empty.appendChild(reset);}
     nearUl._list=list; paintMap();
   }
   function gotPos(p){ var first=!nearRef; nearRef=[p.coords.latitude,p.coords.longitude]; nearRef.acc=p.coords.accuracy; nearRef.at=Date.now(); renderNear(); if(first) say('내 위치에서 가까운 순이에요.'); }
   function stopWatch(){ if(watch!==null&&navigator.geolocation){ navigator.geolocation.clearWatch(watch); } watch=null; }
   document.addEventListener('click',function(ev){
-    var o=ev.target.closest('[data-open="tool-near"]'); if(o&&!o.closest('.plan-ctl')){ nearLimit=60;swapFor=null; nearArea=o.dataset.area||''; if(nearRef&&Date.now()-nearRef.at>600000){ nearRef=null; nearPick=null; } if(o.dataset.kind) setNf(o.dataset.kind); setTimeout(renderNear,0); }
+    var o=ev.target.closest('[data-open="tool-near"]'); if(o&&!o.closest('.plan-ctl')){ nearLimit=60;swapFor=null; nearArea=o.dataset.area||''; if(nearRef&&Date.now()-nearRef.at>600000){ nearRef=null; nearPick=null; } resetNear(o.dataset.kind||'all'); selected=[]; setTimeout(renderNear,0); }
     var more=ev.target.closest('[data-near-more]');if(more&&nearUl&&nearUl.contains(more)){var old=nearLimit;nearLimit+=60;renderNear();var next=nearUl.children[old];if(next){var target=next.querySelector('button,a');if(target)target.focus();else next.scrollIntoView({block:'nearest'});}return;}
-    var f=ev.target.closest('[data-nf]'); if(f){ nearLimit=60;setNf(f.dataset.nf); renderNear(); }
+    var f=ev.target.closest('[data-nf]'); if(f){ nearLimit=60;setNf(f.dataset.nf,true); renderNear(); }
+    if(ev.target.closest('.near-reset')){resetNear('all');renderNear();if(nq)nq.focus();return;}
+    var cp=ev.target.closest('[data-ncmp]'), rm=ev.target.closest('[data-ncmp-remove]');
+    if(cp||rm){var id=Number(cp?cp.dataset.ncmp:rm.dataset.ncmpRemove),at=selected.indexOf(id);if(at>=0)selected.splice(at,1);else if(cp&&selected.length<3&&source[id])selected.push(id);else if(cp){say('비교는 3곳까지 선택할 수 있어요.');return;}
+      renderNear();var focus=nearUl.querySelector('[data-ncmp="'+id+'"]')||document.querySelector('.near-clear');if(focus&&!focus.closest('[hidden]'))focus.focus({preventScroll:true});else if(nq)nq.focus();return;}
+    if(ev.target.closest('.near-clear')){selected=[];renderNear();if(nq)nq.focus();return;}
     var na=ev.target.closest('[data-nar]'); if(na&&nearUl._list){ delete NA[nearUl._list[+na.dataset.nar].x.n]; LS.set(NAK,NA); renderNear(); return; }
     var sh=ev.target.closest('[data-nshow]'); if(sh&&nearUl._list){ var x=nearUl._list[+sh.dataset.nshow].x; nearPick={n:x.n,q:x.q}; renderNear(); if(nmap) nmap.scrollIntoView({behavior:'smooth',block:'nearest'}); }
     var kw=ev.target.closest('[data-nkw]'); if(kw&&nearRef){ nearPick=nearPick&&nearPick.kw===kw.dataset.nkw?null:{kw:kw.dataset.nkw,label:kw.textContent}; paintMap(); }
     if(ev.target.closest('.nm-me')){ nearPick=null; renderNear(); }
     if(ev.target.closest('.near-gps')){ if(!navigator.geolocation){ say('이 브라우저는 위치를 쓸 수 없어요.'); return; }
-      say('위치를 찾는 중이에요…'); stopWatch();
-      navigator.geolocation.getCurrentPosition(function(p){ gotPos(p);
+      say('위치를 찾는 중이에요…'); stopWatch();var generation=++gpsGeneration;
+      navigator.geolocation.getCurrentPosition(function(p){ if(generation!==gpsGeneration||!nd||!nd.open)return;gotPos(p);
           // 창을 연 동안엔 걸어가면서 위치를 새로 받는다 (닫으면 멈춤)
-          watch=navigator.geolocation.watchPosition(function(q){ if(!nearRef||km(nearRef,[q.coords.latitude,q.coords.longitude])>0.05) gotPos(q); },function(){},{enableHighAccuracy:true,maximumAge:30000}); },
-        function(){ say('위치를 못 가져왔어요. 설정에서 이 사이트 위치 허용을 켜 주세요. 지금은 '+(nowArea?nowArea+' 기준':'권역 기준')+'으로 보여 줄게요.'); },{enableHighAccuracy:true,timeout:10000,maximumAge:120000}); }
-    var s=ev.target.closest('[data-swapto]'); if(s&&swapFor){ PL.w[swapFor]=s.dataset.swapto; delete PL.s[swapFor]; var id=swapFor; swapFor=null; savePlan();
+          watch=navigator.geolocation.watchPosition(function(q){ if(generation===gpsGeneration&&nd&&nd.open&&(!nearRef||km(nearRef,[q.coords.latitude,q.coords.longitude])>0.05)) gotPos(q); },function(){},{enableHighAccuracy:true,maximumAge:30000}); },
+        function(){ if(generation!==gpsGeneration||!nd||!nd.open)return;say('위치를 못 가져왔어요. 설정에서 이 사이트 위치 허용을 켜 주세요. 지금은 '+(nowArea?nowArea+' 기준':'권역 기준')+'으로 보여 줄게요.'); },{enableHighAccuracy:true,timeout:10000,maximumAge:120000}); }
+    var s=ev.target.closest('[data-swapto]'); if(s&&swapFor){ var original=blockFor(swapFor);if(!original)return;
+      var caution=original.alert||(original.fl||[]).indexOf('rsv')>=0;
+      if(!window.confirm((caution?'예약·도착 마감이 있는 일정입니다. 실제 예약은 변경되지 않습니다.\n':'')+original.time+' · '+(PL.w[swapFor]||original.place)+' → '+s.dataset.swapto+'\n장소만 변경합니다. 이동시간·영업시간·기존 예약은 별도 확인해 주세요. 계속할까요?'))return;
+      PL.w[swapFor]=s.dataset.swapto; delete PL.s[swapFor]; var id=swapFor; swapFor=null; savePlan();
       var d=document.getElementById('tool-near'); if(d&&d.open) d.close(); say(s.dataset.swapto+'(으)로 바꿨어요.'); setTimeout(function(){ openSheet(id); },300); }
   });
   document.addEventListener('change',function(ev){ var se=ev.target.closest('[data-nsel]'); if(!se||!nearUl._list) return; var x=nearUl._list[+se.dataset.nsel].x; if(se.value) NA[x.n]=se.value; else delete NA[x.n]; LS.set(NAK,NA); renderNear(); say(se.value?x.n+' → '+se.value+'(으)로 기억할게요.':'지웠어요.'); });
-  var nd=document.getElementById('tool-near'); if(nd) nd.addEventListener('close',function(){ swapFor=null; stopWatch(); });
+  var nd=document.getElementById('tool-near'); if(nd) nd.addEventListener('close',function(){ swapFor=null; selected=[];gpsGeneration++;stopWatch(); });
+  if(nq)nq.addEventListener('input',function(){nearLimit=60;renderNear();});
+  [ns,no].forEach(function(el){if(el)el.addEventListener('change',function(){nearLimit=60;renderNear();});});
   renderNear();
 
   // ------------------------------------------------ QR·바우처 보관함 (사진·PDF는 IndexedDB, 번호·메모는 localStorage — 둘 다 이 휴대폰에만)
