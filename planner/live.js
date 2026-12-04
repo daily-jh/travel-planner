@@ -178,7 +178,7 @@ function tpNearOrder(a,b,mode){
     }
     if(ev.target.closest('[data-nlocate]')&&nearPick&&nearUl._list){var idx=nearUl._list.findIndex(function(r){return r.id===nearPick.id;});if(idx>=0){nearLimit=Math.max(nearLimit,idx+1);renderNear();var target=nearUl.querySelector('[data-nshow="'+idx+'"]');if(target){target.scrollIntoView({block:'nearest'});target.focus({preventScroll:true});}}return;}
     if(ev.target.closest('[data-nclose]')){nearPick=null;nearRef=null;gpsGeneration++;stopWatch();renderNear();if(nq)nq.focus();return;}
-    var size=ev.target.closest('[data-nsize]');if(size&&nd){nd.dataset.nearSize=size.dataset.nsize;nd.querySelectorAll('[data-nsize]').forEach(function(b){b.setAttribute('aria-pressed',String(b===size));});return;}
+    var size=ev.target.closest('[data-nsize]');if(size&&nd){setNearSize(size.dataset.nsize);return;}
     var kw=ev.target.closest('[data-nkw]'); if(kw&&nearRef){ nearPick=nearPick&&nearPick.kw===kw.dataset.nkw?null:{kw:kw.dataset.nkw,label:kw.textContent}; paintMap(); }
     if(ev.target.closest('.nm-me')){ nearPick=null; renderNear(); }
     if(ev.target.closest('.near-gps')){ if(!navigator.geolocation){ say('이 브라우저는 위치를 쓸 수 없어요.'); return; }
@@ -194,7 +194,32 @@ function tpNearOrder(a,b,mode){
       var d=document.getElementById('tool-near'); if(d&&d.open) d.close(); say(s.dataset.swapto+'(으)로 바꿨어요.'); setTimeout(function(){ openSheet(id); },300); }
   });
   document.addEventListener('change',function(ev){ var se=ev.target.closest('[data-nsel]'); if(!se||!nearUl._list) return; var x=nearUl._list[+se.dataset.nsel].x; if(se.value) NA[x.n]=se.value; else delete NA[x.n]; LS.set(NAK,NA); renderNear(); say(se.value?x.n+' → '+se.value+'(으)로 기억할게요.':'지웠어요.'); });
-  var nd=document.getElementById('tool-near'); if(nd) nd.addEventListener('close',function(){ swapFor=null; selected=[];gpsGeneration++;stopWatch();nearRef=null;nearPick=null;paintMap(); });
+  var nd=document.getElementById('tool-near'), sheetDrag=null;
+  function setNearSize(size){if(!nd)return;nd.dataset.nearSize=size;nd.querySelectorAll('[data-nsize]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.nsize===size));});}
+  function clearSheetDrag(){sheetDrag=null;if(nd){nd.style.removeProperty('height');nd.style.removeProperty('max-height');nd.classList.remove('near-dragging');}}
+  if(nd){
+    var grip=nd.querySelector('.sheet-h');
+    setNearSize('medium');
+    if(grip){
+      grip.setAttribute('data-noswipe','');
+      grip.addEventListener('pointerdown',function(ev){
+        if(!matchMedia('(max-width:640px)').matches||ev.button!==0||ev.target.closest('button,a,input'))return;
+        var vh=window.visualViewport?window.visualViewport.height:window.innerHeight;
+        sheetDrag={id:ev.pointerId,y:ev.clientY,height:nd.getBoundingClientRect().height,vh:vh,moved:false};
+        try{grip.setPointerCapture(ev.pointerId);}catch(e){}
+      });
+      grip.addEventListener('pointermove',function(ev){
+        var g=sheetDrag;if(!g||g.id!==ev.pointerId)return;var dy=g.y-ev.clientY;if(!g.moved&&Math.abs(dy)<6)return;g.moved=true;
+        var height=Math.max(g.vh*.45,Math.min(g.vh*.96,g.height+dy));nd.classList.add('near-dragging');nd.style.height=height+'px';nd.style.maxHeight=height+'px';
+      });
+      grip.addEventListener('pointerup',function(ev){
+        var g=sheetDrag;if(!g||g.id!==ev.pointerId)return;
+        if(g.moved){var ratio=Math.max(.45,Math.min(.96,(g.height+g.y-ev.clientY)/g.vh));setNearSize(tpNearSnap(ratio));}clearSheetDrag();
+      });
+      grip.addEventListener('pointercancel',clearSheetDrag);grip.addEventListener('lostpointercapture',clearSheetDrag);
+    }
+    nd.addEventListener('close',function(){clearSheetDrag();swapFor=null;selected=[];gpsGeneration++;stopWatch();nearRef=null;nearPick=null;paintMap();});
+  }
   if(nq)nq.addEventListener('input',function(){nearLimit=60;renderNear();});
   [ns,no,areaFilter].forEach(function(el){if(el)el.addEventListener('change',function(){nearLimit=60;renderNear();});});
   renderNear();
@@ -418,3 +443,6 @@ function tpNearOrder(a,b,mode){
   document.addEventListener('click',function(ev){ if(ev.target.closest('.shop-add')) setTimeout(paint,0); });
   paint();
 })();
+
+/* 10.2 accessible detents: nearest of compact, medium, full. */
+function tpNearSnap(ratio){var values=[['compact',.45],['medium',.70],['full',.96]];return values.reduce(function(a,b){return Math.abs(b[1]-ratio)<Math.abs(a[1]-ratio)?b:a;})[0];}
