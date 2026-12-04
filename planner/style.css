@@ -1910,3 +1910,21 @@ dialog.sheet .sheet-b{min-height:0;overscroll-behavior:contain}
  @media(prefers-reduced-motion:no-preference){dialog#tool-near[open]:not(.near-dragging){transition:height .24s var(--ease),max-height .24s var(--ease)}}
 }
 @media(prefers-reduced-motion:reduce){.album-polaroid{transition:none}.journey-traveler{display:none}}
+
+/* 10.3 optional coordinate map and local coordinate editor. */
+.near-coord-panel{padding:12px;display:grid;gap:10px;margin:12px 0;min-width:0}
+.near-coord-head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.near-coord-count,.near-coord-note,.near-cluster-status{font-size:var(--fs-foot);color:var(--label2);margin:0;line-height:1.5}
+.near-coord-panel .row{margin:0;flex-wrap:wrap}.near-coord-panel .btn{min-height:44px}
+.near-coord-panel [hidden]{display:none!important}
+.near-cluster-view{display:grid;gap:8px;min-width:0}
+.near-cluster-canvas{height:clamp(220px,38vh,360px);width:100%;border:1px solid var(--sep);border-radius:var(--r-ctl);background:var(--fill);isolation:isolate;z-index:0}
+.near-cluster-icon{border:0;background:none}
+.near-cluster-dot{display:grid;place-items:center;width:36px;height:36px;border:2px solid #fff;background:var(--pri);color:var(--on-accent,#fff);border-radius:50%;font-weight:800;font-size:14px;box-shadow:0 2px 5px #0004}
+.near-cluster-dot.on{outline:3px solid var(--acc);outline-offset:2px}
+.near-cluster-members{display:flex;gap:6px;flex-wrap:wrap}
+.near-coord-edit{display:grid;gap:9px;padding:10px;background:var(--fill);border-radius:var(--r-ctl)}
+.near-coord-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.near-coord-inputs label{display:grid;gap:4px;font-size:var(--fs-foot)}
+.near-coord-inputs input{min-width:0;width:100%;box-sizing:border-box;min-height:44px;color:var(--ink);background:var(--card);border:1px solid var(--sep);border-radius:var(--r-ctl);padding:8px;font:inherit}
+.near-coord-check{display:flex;gap:8px;align-items:center;min-height:44px;font-size:var(--fs-foot)}
