@@ -1838,3 +1838,26 @@ dialog.sheet .sheet-b{min-height:0;overscroll-behavior:contain}
 @keyframes journey-line{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @media(max-width:480px){.journey-cover img{max-height:180px}.journey-day{padding:10px}}
 @media(prefers-reduced-motion:reduce){.journey-days li::after{animation:none!important;transform:none!important}}
+
+
+/* Phase 9: local photo gallery and page-by-page album. */
+.album-panel{display:grid;gap:10px;margin-bottom:18px;padding:12px;border:1px solid var(--sep);border-radius:var(--r-card);min-width:0}
+.album-panel h3{margin:0}.album-note,.album-status,.album-empty{color:var(--label2);font-size:var(--fs-foot);margin:0}
+.album-tools{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px}
+.album-tools label{display:grid;gap:4px;min-width:0;font-size:var(--fs-foot);color:var(--label2)}
+.album-tools select{font:inherit;min-height:44px;max-width:100%;background:var(--fill);border:1px solid var(--sep);border-radius:var(--r-ctl);color:var(--ink);padding:8px}
+.album-modes,.album-nav{display:flex;flex-wrap:wrap;gap:6px}.album-nav[hidden]{display:none}
+.album-panel .btn{min-height:44px}.album-panel .btn[aria-pressed=true]{outline:2px solid var(--pri);outline-offset:-2px}
+.album-panel :is(button,select):focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.album-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:10px}
+.album-body.album-book{grid-template-columns:minmax(0,1fr)}
+.album-photo{min-width:0;margin:0;padding:6px;background:var(--card);border:1px solid var(--sep);border-radius:var(--r-ctl)}
+.album-photo .pic{display:block;width:100%;height:auto;aspect-ratio:1;overflow:hidden;background:var(--fill);border-radius:8px}
+.album-book .album-photo .pic{aspect-ratio:4/3;max-height:50vh}
+.album-photo .pic img{display:block;width:100%;height:100%;object-fit:cover}
+.album-book .album-photo .pic img{object-fit:contain}
+.album-photo figcaption{font-size:var(--fs-foot);line-height:1.4;color:var(--label2);overflow-wrap:anywhere;padding:6px 2px 0}
+.album-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.album-empty{grid-column:1/-1;padding:14px;background:var(--fill);border-radius:var(--r-ctl)}
+@media(prefers-reduced-motion:no-preference){.album-photo .album-loaded{animation:album-appear .24s ease-out both}}
+@keyframes album-appear{from{opacity:.45}to{opacity:1}}
