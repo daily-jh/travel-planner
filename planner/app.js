@@ -868,7 +868,7 @@ function tpEqualSettlement(summary,names,scale){
       .finally(function(){photoWriting=false;}); });
   var pv=document.querySelector('.photoview'), pvId=null;
   document.addEventListener('click',function(ev){ var b=ev.target.closest('[data-pid]');
-    if(b&&pv){ ev.stopPropagation(); if(album&&album.contains(b)&&Date.now()<suppressUntil)return; var p=photos.filter(function(x){return x.id===b.dataset.pid})[0]; if(!p) return; pvId=p.id; pv.querySelector('img').src=p.url; if(pv.showModal) pv.showModal(); return; }
+    if(b&&pv){ ev.stopPropagation(); if(photoDeleting)return; if(album&&album.contains(b)&&Date.now()<suppressUntil)return; var p=photos.filter(function(x){return x.id===b.dataset.pid})[0]; if(!p) return; pvId=p.id; pv.querySelector('img').src=p.url; if(pv.showModal&&!pv.open) pv.showModal(); return; }
     var a=ev.target.closest('[data-pv]'); if(!a) return;
     if(a.dataset.pv==='del'&&pvId){
       if(photoDeleting||photoWriting||photoState!=='ready')return;
