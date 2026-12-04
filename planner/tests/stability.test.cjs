@@ -96,3 +96,31 @@ test('route workspace navigation clamps at boundaries and handles a separate pla
   assert.equal(step(-1,-1,2),1);
   assert.equal(step(0,1,0),-1);
 });
+
+test('nearby sorting uses recorded values and places unknown values last', () => {
+  const source=read('live.js');
+  const code=source.slice(0,source.indexOf('// ================================================================ 현지 실전 기능'));
+  const {tpNearCategory:cat,tpNearRating:rating,tpNearOrder:order}=vm.runInNewContext(code+'\n({tpNearCategory,tpNearRating,tpNearOrder})');
+  assert.equal(cat([], 'cafe'),true);
+  assert.equal(cat(['eat','cafe'],'shop'),false);
+  assert.equal(cat(['eat','cafe'],'cafe'),true);
+  assert.equal(rating('4.2(2,873)'),4.2);
+  assert.equal(rating('미상'),null);
+  assert.equal(rating('5.2'),null);
+  const a={id:0,d:null,x:{r:''},score:1}, b={id:1,d:2,x:{r:'4.3'},score:3};
+  assert.ok(order(a,b,'distance')>0);
+  assert.ok(order(a,b,'rating')>0);
+  assert.ok(order(a,b,'recommended')<0);
+});
+test('adjusted course detects explicit overlaps without inferring missing ranges', () => {
+  const source=read('day-adjust.js');
+  const code=source.slice(0,source.indexOf('(function () {'));
+  const {tpAdjustRange:range,tpAdjustConflicts:check}=vm.runInNewContext(code+'\n({tpAdjustRange,tpAdjustConflicts})');
+  const rows=[{time:'10:00-11:00'},{time:'10:30~12:00'},{time:'12:00'},{time:'12:00–13:00'}];
+  assert.equal(check(rows,0,0).pairs.length,1);
+  assert.equal(check(rows,0,0).unknown,1);
+  assert.equal(check(rows,1,30).pairs.length,0);
+  assert.equal(range('24:00-25:00',0),null);
+  assert.equal(range('23:30-01:00',0)[1],1500);
+  assert.equal(check([{time:'10:00-11:00'},{time:'11:00-12:00'}],0,0).pairs.length,0);
+});

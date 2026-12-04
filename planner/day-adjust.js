@@ -1,3 +1,17 @@
+// Explicit time ranges only. Unknown ranges are never fabricated.
+function tpAdjustRange(time,delay){
+  const m=String(time||'').match(/^\s*(\d{1,2}):(\d{2})\s*[~–—-]\s*(\d{1,2}):(\d{2})\s*$/);
+  if(!m||+m[1]>23||+m[3]>23||+m[2]>59||+m[4]>59)return null;
+  const start=+m[1]*60+ +m[2], end=+m[3]*60+ +m[4];
+  return [start+delay,end+(end<start?1440:0)+delay];
+}
+function tpAdjustConflicts(rows,start,delay){
+  const ranges=rows.map((r,i)=>tpAdjustRange(r.time,i>=start?delay:0)), pairs=[];
+  for(let i=0;i<ranges.length;i++)for(let j=i+1;j<ranges.length;j++){
+    const a=ranges[i],b=ranges[j];if(a&&b&&Math.max(a[0],b[0])<Math.min(a[1],b[1]))pairs.push([i,j]);
+  }
+  return {pairs,unknown:ranges.filter(r=>!r).length};
+}
 (function () {
   'use strict';
   const route = (query, mode) => 'https://www.google.com/maps/dir/?api=1&destination=' +
@@ -33,6 +47,15 @@
       element(box,'br');
       return input;
     }
+    const compare = element(box,'div');compare.className='adjust-compare';
+    element(compare,'b','코스 비교');
+    const comparisons = plans.map((p,i)=>{
+      const card=element(compare,'button');card.type='button';card.className='adjust-choice';
+      element(card,'b',p.name);
+      element(card,'small',p.rows.length+'개 일정 · '+(p.rows[0]?.time||'시간 미상')+' → '+(p.rows[p.rows.length-1]?.time||'시간 미상'));
+      card.onclick=()=>{plan.selectedIndex=i;plan.onchange();};
+      return card;
+    });
     const plan = select('코스', plans.map(p => p.name));
     plan.selectedIndex = plans[state.plan] ? Number(state.plan) : 0;
     const start = select('조정 시작',[]);
@@ -45,7 +68,8 @@
       start.selectedIndex = start.options[index] ? Number(index) : 0;
     }
     populate(state.start);
-    element(box,'p','이 기기에 저장되는 계획 시각입니다. 예약·항공편의 실제 시각은 별도로 확인하세요.');
+    element(box,'p','이 기기에 저장되는 별도 조정 계획입니다. 원본 시간표·예약·항공편의 실제 시각은 바뀌지 않습니다.');
+    const warning=element(box,'div');warning.className='adjust-warning';warning.setAttribute('role','status');
     const dayIndex = Array.from(document.querySelectorAll('.adjust-day')).indexOf(panel);
     const nowCard = document.querySelector('.nowcard');
     const live = document.createElement('div');
@@ -82,6 +106,15 @@
       const list = panel.querySelector('.adjust-list');
       list.replaceChildren();
       const minutes = delays[delay.selectedIndex];
+      comparisons.forEach((card,i)=>card.setAttribute('aria-pressed',String(i===plan.selectedIndex)));
+      const rows=plans[plan.selectedIndex].rows, check=tpAdjustConflicts(rows,start.selectedIndex,minutes);
+      warning.replaceChildren();
+      element(warning,'b',check.pairs.length?'시간 겹침 '+check.pairs.length+'쌍 · 확인 필요':'명시된 시간 범위 간 겹침 없음');
+      check.pairs.slice(0,6).forEach(([a,b])=>element(warning,'p',rows[a].text+' / '+rows[b].text));
+      if(check.pairs.length>6)element(warning,'p','외 '+(check.pairs.length-6)+'쌍');
+      if(check.unknown)element(warning,'small','시간 범위가 없는 '+check.unknown+'건은 겹침 판정에서 제외했습니다.');
+      if(minutes||plan.selectedIndex!==0)element(warning,'p','예약·출발 마감·장소 간 이동시간은 직접 확인하세요.');
+      warning.classList.toggle('warn',check.pairs.length>0);
       plans[plan.selectedIndex].rows.forEach((r,i) => {
         const item = element(list,'li',shift(r.time,i >= start.selectedIndex ? minutes : 0) + ' · ' + r.text + ' ');
         if (r.query) {
