@@ -97,6 +97,7 @@
     if(nframe&&nframe.dataset.cur!==src){ nframe.dataset.cur=src; nframe.src=src; }
     ncap.textContent=cap; nopen.href=href;
     document.querySelectorAll('[data-nkw]').forEach(function(b){ b.setAttribute('aria-pressed',!!(nearPick&&nearPick.kw===b.dataset.nkw)); }); }
+  var nearLimit=60;
   function renderNear(){
     if(!nearUl) return; var n=localNow(), m=n.getHours()*60+n.getMinutes();
     var area=nearArea||(!swapFor&&nowArea)||'';
@@ -106,18 +107,21 @@
       var states=(x.ow||[]).map(function(w){return openState(w,m);}); var st=states.length?(states.indexOf('open')>=0?'open':states.indexOf('closing')>=0?'closing':states.indexOf('soon')>=0?'soon':'closed'):openState(x.o,m), xa=areaOf(x), d=ref&&AR[xa]?km(ref,AR[xa]):null;
       return {x:x,st:st,d:d,score:(st==='open'||st==='closing'?0:st==='soon'?1:2)*1000+(d===null?500:d)}; });
     list.sort(function(a,b){ return a.score-b.score; });
-    nearUl.innerHTML=list.slice(0,60).map(function(r,i){ var x=r.x, s=ST[r.st], on=nearPick&&!nearPick.kw&&nearPick.n===x.n;
+    nearUl.innerHTML=list.slice(0,nearLimit).map(function(r,i){ var x=r.x, s=ST[r.st], on=nearPick&&!nearPick.kw&&nearPick.n===x.n;
       return '<li class="'+s[0]+(on?' on':'')+'"><div class="nr-b"><b>'+esc(x.n)+'</b><small>'+esc([x.c,x.r&&'★ '+x.r,x.m].filter(Boolean).join(' · '))+'</small>'
         +'<span class="nr-m"><i class="nst '+s[0]+'">'+s[1]+'</i>'+(x.h?esc(x.h):x.o?esc(x.o.replace('-','~'))+' 어림':'영업시간 확인 필요')+(x.vw?' · 추천 방문 '+esc(x.vw):'')+(areaOf(x)?' · '+esc(areaOf(x))+(x.a?'':' <button type="button" class="nr-ar" data-nar="'+i+'">바꾸기</button>')+(r.d===null?'':(' · 동네 중심까지 직선 '+(r.d<0.3?'300m 이내':r.d<1?Math.round(r.d*10)*100+'m':r.d.toFixed(1)+'km'))):' · <label class="nr-ar">동네 정하기 <select data-nsel="'+i+'"><option value="">모름</option>'+Object.keys(AR).map(function(k){return '<option>'+esc(k)+'</option>'}).join('')+'</select></label>')+'</span></div>'
         +'<div class="nr-a">'+(nearRef?'<button type="button" class="btn'+(on?' primary':'')+'" data-nshow="'+i+'">지도에서 보기</button>':'')+'<a class="btn" href="'+walkTo(x.q)+'" target="_blank" rel="noopener">길찾기</a>'+(swapFor?'<button type="button" class="btn primary" data-swapto="'+esc(x.n)+'">이걸로 바꾸기</button>':'')+'</div></li>'; }).join('')
       ||'<li class="empty">고른 종류의 후보가 없어요.</li>';
+    if(list.length>nearLimit){var more=document.createElement('li');more.className='ux-near-more';var btn=document.createElement('button');btn.type='button';btn.className='btn ux-more';btn.dataset.nearMore='1';btn.textContent='후보 더 보기 ('+nearLimit+'/'+list.length+'곳)';more.appendChild(btn);nearUl.appendChild(more);}
+    else if(!list.length&&nf!=='all'){var empty=nearUl.querySelector('.empty'),reset=document.createElement('button');reset.type='button';reset.className='btn ux-more';reset.dataset.nf='all';reset.textContent='전체 후보 보기';if(empty)empty.appendChild(reset);}
     nearUl._list=list; paintMap();
   }
   function gotPos(p){ var first=!nearRef; nearRef=[p.coords.latitude,p.coords.longitude]; nearRef.acc=p.coords.accuracy; nearRef.at=Date.now(); renderNear(); if(first) say('내 위치에서 가까운 순이에요.'); }
   function stopWatch(){ if(watch!==null&&navigator.geolocation){ navigator.geolocation.clearWatch(watch); } watch=null; }
   document.addEventListener('click',function(ev){
-    var o=ev.target.closest('[data-open="tool-near"]'); if(o&&!o.closest('.plan-ctl')){ swapFor=null; nearArea=o.dataset.area||''; if(nearRef&&Date.now()-nearRef.at>600000){ nearRef=null; nearPick=null; } if(o.dataset.kind) setNf(o.dataset.kind); setTimeout(renderNear,0); }
-    var f=ev.target.closest('[data-nf]'); if(f){ setNf(f.dataset.nf); renderNear(); }
+    var o=ev.target.closest('[data-open="tool-near"]'); if(o&&!o.closest('.plan-ctl')){ nearLimit=60;swapFor=null; nearArea=o.dataset.area||''; if(nearRef&&Date.now()-nearRef.at>600000){ nearRef=null; nearPick=null; } if(o.dataset.kind) setNf(o.dataset.kind); setTimeout(renderNear,0); }
+    var more=ev.target.closest('[data-near-more]');if(more&&nearUl&&nearUl.contains(more)){var old=nearLimit;nearLimit+=60;renderNear();var next=nearUl.children[old];if(next){var target=next.querySelector('button,a');if(target)target.focus();else next.scrollIntoView({block:'nearest'});}return;}
+    var f=ev.target.closest('[data-nf]'); if(f){ nearLimit=60;setNf(f.dataset.nf); renderNear(); }
     var na=ev.target.closest('[data-nar]'); if(na&&nearUl._list){ delete NA[nearUl._list[+na.dataset.nar].x.n]; LS.set(NAK,NA); renderNear(); return; }
     var sh=ev.target.closest('[data-nshow]'); if(sh&&nearUl._list){ var x=nearUl._list[+sh.dataset.nshow].x; nearPick={n:x.n,q:x.q}; renderNear(); if(nmap) nmap.scrollIntoView({behavior:'smooth',block:'nearest'}); }
     var kw=ev.target.closest('[data-nkw]'); if(kw&&nearRef){ nearPick=nearPick&&nearPick.kw===kw.dataset.nkw?null:{kw:kw.dataset.nkw,label:kw.textContent}; paintMap(); }

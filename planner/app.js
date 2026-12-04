@@ -955,13 +955,20 @@ document.querySelectorAll('.route').forEach(function(card){
 
   // 장소 찾기: 후보 전체에서 이름·종류·메모로 찾는다
   var cq=document.querySelector('.cand-q'), cres=document.querySelector('.cand-res');
-  if(cq&&cres){ var cands=[].slice.call(document.querySelectorAll('dialog[id^="cg-"] .cand'));
-    cq.addEventListener('input',function(){ var v=cq.value.trim().toLowerCase(); cres.textContent='';
+  if(cq&&cres){ var cands=[].slice.call(document.querySelectorAll('dialog[id^="cg-"] .cand')), candLimit=40;
+    function renderCandidates(){ var v=cq.value.trim().toLowerCase(); cres.textContent='';
       if(!v){ cres.hidden=true; return; }
       var hit=cands.filter(function(c){return c.textContent.toLowerCase().indexOf(v)>=0});
-      hit.slice(0,40).forEach(function(c){cres.appendChild(c.cloneNode(true))});
-      var note=document.createElement('p'); note.className='empty'; note.textContent=hit.length?(hit.length>40?hit.length+'곳 중 40곳만 보여요':hit.length+'곳을 찾았어요'):'찾는 곳이 없어요'; cres.prepend(note);
-      cres.hidden=false; document.dispatchEvent(new Event('tp-picks')); }); }
+      hit.slice(0,candLimit).forEach(function(c){cres.appendChild(c.cloneNode(true))});
+      var note=document.createElement('p'); note.className='empty'; note.setAttribute('role','status');
+      note.textContent=hit.length?('총 '+hit.length+'곳 · '+Math.min(candLimit,hit.length)+'곳 표시'):'찾는 곳이 없어요. 다른 검색어를 사용해 보세요.'; cres.prepend(note);
+      if(hit.length>candLimit||!hit.length){ var btn=document.createElement('button'); btn.type='button'; btn.className='btn ux-more'; btn.dataset.candAction=hit.length?'more':'reset'; btn.textContent=hit.length?'후보 더 보기':'검색 초기화'; cres.appendChild(btn); }
+      cres.hidden=false; document.dispatchEvent(new Event('tp-picks')); }
+    cq.addEventListener('input',function(){candLimit=40;renderCandidates();});
+    cres.addEventListener('click',function(ev){var b=ev.target.closest('[data-cand-action]');if(!b)return;
+      if(b.dataset.candAction==='reset'){cq.value='';candLimit=40;renderCandidates();cq.focus();return;}
+      var old=candLimit;candLimit+=40;renderCandidates();var next=cres.querySelectorAll('.cand')[old]; if(next){var target=next.matches('button,a,[tabindex]')?next:next.querySelector('button,a,[tabindex]');if(target)target.focus();else next.scrollIntoView({block:'nearest'});}
+    }); }
 })();
 
 // 오프라인: 한 번 열어 본 페이지는 인터넷이 없어도 열린다
@@ -1535,7 +1542,7 @@ document.querySelectorAll('.route').forEach(function(card){
 // 이 여행에서 찾기: 팝업(장소·시간표·후보·도구)과 화면 제목을 한 번에 찾아 바로 연다
 (function(){
   var dlg=document.getElementById('find'); if(!dlg) return;
-  var inp=dlg.querySelector('.find-q'), out=dlg.querySelector('.find-r'), idx=null;
+  var inp=dlg.querySelector('.find-q'), out=dlg.querySelector('.find-r'), idx=null, findLimit=40;
   var esc=function(x){ return String(x||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); };
   var norm=function(x){ return String(x||'').toLowerCase().replace(/\s+/g,' ').trim(); };
   var KIND={blk:'일정',pl:'장소',cg:'후보',alt:'플랜 B',tool:'도구',ov:'준비'};
@@ -1562,13 +1569,16 @@ document.querySelectorAll('.route').forEach(function(card){
       for(var i=0;i<ws.length;i++){ var w=ws[i]; if(tt.indexOf(w)>=0) score+=tt.indexOf(w)===0?3:2; else if(x.b.indexOf(w)>=0) score+=1; else return; }
       hits.push([score,x]); });
     hits.sort(function(a,b){return b[0]-a[0]});
-    out.innerHTML=hits.length?hits.slice(0,40).map(function(h){ var x=h[1],
+    out.innerHTML=hits.length?hits.slice(0,findLimit).map(function(h){ var x=h[1],
       attr=x.open?'data-open="'+esc(x.open)+'"':x.go?'data-goto="'+esc(x.go)+'"':'data-tile="'+x.tile+'"';
       return '<li><button type="button" '+attr+'><em>'+esc(x.kind)+'</em><b>'+esc(x.t)+'</b>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</button></li>'; }).join('')
       :'<li class="find-empty">찾는 게 없어요. 다른 말로 써 보세요.</li>';
+    if(hits.length){ var count=document.createElement('li');count.className='find-empty';count.setAttribute('role','status');count.textContent='총 '+hits.length+'개 · '+Math.min(findLimit,hits.length)+'개 표시';out.prepend(count); }
+    if(!hits.length||hits.length>findLimit){var li=document.createElement('li'),action=document.createElement('button');action.type='button';action.className='ux-more';action.dataset.findAction=hits.length?'more':'reset';action.textContent=hits.length?'검색 결과 더 보기':'검색 초기화';li.appendChild(action);out.appendChild(li);}
   }
-  inp.addEventListener('input',run);
-  out.addEventListener('click',function(ev){ var b=ev.target.closest('[data-tile]'); if(!b) return; dlg.close(); document.body.classList.remove('sheet-open');
+  inp.addEventListener('input',function(){findLimit=40;run();});
+  out.addEventListener('click',function(ev){ var a=ev.target.closest('[data-find-action]');if(a){if(a.dataset.findAction==='reset'){inp.value='';findLimit=40;run();inp.focus();}else{var old=findLimit;findLimit+=40;run();var next=out.querySelectorAll('button:not([data-find-action])')[old];if(next)next.focus();}return;}
+    var b=ev.target.closest('[data-tile]'); if(!b) return; dlg.close(); document.body.classList.remove('sheet-open');
     var el=document.querySelector('.tools .tool[data-fi="'+b.dataset.tile+'"]'); if(el) el.click(); });
   new MutationObserver(function(){ if(dlg.open){ run(); setTimeout(function(){inp.focus()},60); } }).observe(dlg,{attributes:true,attributeFilter:['open']});
 })();

@@ -1656,3 +1656,19 @@ ul.near li.on{box-shadow:inset 0 0 0 1.5px var(--pri)}
 #travel-work .btn { margin: .25rem .35rem .25rem 0; }
 #travel-work details details { border-top: 1px solid #ddd; padding-block: .25rem; }
 #travel-work img { display: block; max-width: 100%; height: auto; }
+
+/* Lucian UI review: 001, 019, 027, 039, 041, 049, 092, 124 — existing components, not new navigation. */
+:where(.find-btn,.nm-me,.nm-kw button,.nm-open,.seg button,.daytabs button,.tabbar button,.nr-a .btn,.qk,.ux-more){min-height:44px;box-sizing:border-box}
+.find-btn{width:44px;height:44px;flex:none}
+.nm-open{display:inline-flex;align-items:center;padding-inline:6px}
+.nm-kw button,.seg button{scroll-margin-inline:8px}
+:where(.find-btn,.nm-me,.nm-open,.nm-kw button,.seg button,.daytabs button,.tabbar button,.nr-a .btn,.qk,.ux-more,a.trip,.find-r button,.simple.tl tr):focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
+.simple.tl tr:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
+.search input{min-height:48px;box-sizing:border-box}
+.find-r button{min-height:48px;overflow-wrap:anywhere}
+.find-r .ux-more,.ux-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;text-align:center;font-weight:700;color:var(--pri);background:var(--fill);border:1px solid var(--sep);border-radius:var(--r-ctl);padding:10px 14px;cursor:pointer}
+ul.near li.ux-near-more{display:block;padding:0;background:transparent}
+ul.near li.empty:has(.ux-more){display:grid;gap:8px}
+@media (hover:hover) and (pointer:fine){a.trip:focus-visible .lm-ph img{transform:scale(1.03)}.ux-more:hover{background:var(--pri-soft)}}
+@media (max-width:480px){.nm-bar{flex-wrap:wrap}.nm-cap{flex-basis:100%;white-space:normal;overflow-wrap:anywhere}.nr-a .btn{white-space:normal}.find-r{max-height:min(52vh,520px)}}
+@media (prefers-reduced-motion:reduce){a.trip.lm .lm-ph img,.tabbar.tb-ready .tb-ind,.seg button,.qk,.ux-more{transition:none!important}a.trip.lm:hover .lm-ph img,a.trip:focus-visible .lm-ph img{transform:none}}
