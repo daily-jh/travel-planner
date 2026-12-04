@@ -331,7 +331,7 @@ function tpNearOrder(a,b,mode){
   var vUl=document.querySelector('ul.vault');
   if(vUl){
     var VK='tp-vault-'+slug, V=LS.get(VK,{t:{},mine:[],used:{}}); V.t=V.t||{}; V.mine=V.mine||[]; V.used=V.used||{};
-    var pics={}, idb=null; // pics[칸 id] = [기록…] (넣은 순서)
+    var pics={}, idb=null, vaultReady=false, vaultBusy=false; // pics[칸 id] = [기록…] (넣은 순서)
     var db=function(){ return idb||(idb=new Promise(function(ok,no){ if(!window.indexedDB) return no(); var r=indexedDB.open('tp-vault',1);
       r.onupgradeneeded=function(){ r.result.createObjectStore('v',{keyPath:'id'}); }; r.onsuccess=function(){ok(r.result)}; r.onerror=no; })); };
     var tx=function(mode,fn){ return db().then(function(d){ return new Promise(function(ok,no){ var t=d.transaction('v',mode), r=fn(t.objectStore('v')); t.oncomplete=function(){ok(r&&r.result)}; t.onerror=t.onabort=no; }); }); };
@@ -375,27 +375,40 @@ function tpNearOrder(a,b,mode){
     }
     function loadPics(){ return tx('readonly',function(s){return s.getAll()}).then(function(rows){ Object.keys(pics).forEach(function(k){ pics[k].forEach(drop); }); pics={};
       (rows||[]).filter(function(r){return r.trip===slug}).sort(function(a,b){return a.t-b.t}).forEach(function(r){ (pics[r.slot]=pics[r.slot]||[]).push(addUrl(r)); }); paintVault(); }); }
-    loadPics().catch(function(){});
-    vUl.addEventListener('input',function(ev){ var i=ev.target.closest('.v-num'); if(!i) return; var id=i.closest('li').dataset.v; if(i.value) V.t[id]=i.value.slice(0,80); else delete V.t[id]; LS.set(VK,V); });
+    loadPics().then(function(){vaultReady=true;}).catch(function(){say('보관함 파일을 읽지 못했습니다. 새로고침 후 다시 확인해 주세요.');});
+    vUl.addEventListener('input',function(ev){ var i=ev.target.closest('.v-num'); if(!i) return; if(vaultBusy){i.value=V.t[i.closest('li').dataset.v]||'';return;} var id=i.closest('li').dataset.v; if(i.value) V.t[id]=i.value.slice(0,80); else delete V.t[id]; LS.set(VK,V); });
     vUl.addEventListener('change',function(ev){ var i=ev.target.closest('.v-num'); if(i){ paintVault(); return; }
       var inp=ev.target.closest('input[type=file]'); if(!inp||!inp.files.length) return; var id=inp.closest('li').dataset.v, fs=[].slice.call(inp.files,0,6); inp.value='';
+      if(!vaultReady||vaultBusy){say('보관함을 읽거나 저장하는 중입니다. 다시 시도해 주세요.');return;}vaultBusy=true;
       say('넣는 중이에요…');
       // QR이 깨지지 않게 줄이지 않고 원본을 그대로 넣는다 (캡처 한 장은 보통 1MB 안팎). 첫 장은 예전과 같은 키를 쓴다
       Promise.all(fs.map(function(f,k){ return findQR(f).then(function(crop){ var first=!(pics[id]||[]).length&&k===0;
         return {id:slug+':'+id+(first?'':':'+Date.now().toString(36)+k),trip:slug,slot:id,blob:f,name:(f.name||'').slice(0,60),crop:crop||undefined,t:Date.now()+k}; }); }))
         .then(function(recs){ return tx('readwrite',function(s){ recs.forEach(function(r){ s.put(r); }); }).then(function(){ return recs; }); })
         .then(function(recs){ return loadPics().then(function(){ var q=recs.filter(function(r){return r.crop}).length;
-          say('이 휴대폰에 저장했어요.'+(q?' QR을 찾아 크게 보이게 잘라 뒀어요.':'')); }); },function(){ say('저장하지 못했어요. 저장 공간을 확인해 주세요.'); }); });
+          say('이 휴대폰에 저장했어요.'+(q?' QR을 찾아 크게 보이게 잘라 뒀어요.':'')); }); }).catch(function(){say('저장 또는 보관함 갱신에 실패했습니다. 다시 열어 확인해 주세요.');}).finally(function(){vaultBusy=false;}); });
     vUl.addEventListener('click',function(ev){ var li=ev.target.closest('li[data-v]'); if(!li) return; var id=li.dataset.v;
       var sh=ev.target.closest('[data-vshow]'); if(sh){ showV(id,+sh.dataset.vshow); return; }
-      if(ev.target.closest('[data-vcopy]')){ var v=V.t[id]||''; (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(v):Promise.reject()).then(function(){ say('복사했어요: '+v); },function(){ var i=li.querySelector('.v-num'); i.select(); say('길게 눌러 복사해 주세요.'); }); return; }
-      if(ev.target.closest('[data-vused]')){ if(V.used[id]) delete V.used[id]; else V.used[id]=1; LS.set(VK,V); paintVault(); return; }
-      if(ev.target.closest('[data-vdel]')){ if(!confirmDel()) return; delete V.t[id]; delete V.used[id]; LS.set(VK,V); var gone=pics[id]||[]; delete pics[id];
-        tx('readwrite',function(s){ gone.forEach(function(r){ s.delete(r.id); }); s.delete(slug+':'+id); }).catch(function(){}); gone.forEach(drop); paintVault(); }
-      if(ev.target.closest('[data-vrm]')){ if(!confirmDel()) return; V.mine=V.mine.filter(function(x){return x.id!==id}); delete V.t[id]; delete V.used[id]; LS.set(VK,V); var g2=pics[id]||[]; delete pics[id];
-        tx('readwrite',function(s){ g2.forEach(function(r){ s.delete(r.id); }); }).catch(function(){}); g2.forEach(drop); paintVault(); } });
-    // 비우기는 한 번 더 눌러야 지워진다 (실수 방지, 알림창은 쓰지 않음)
-    var armed=0; function confirmDel(){ if(Date.now()-armed<3000){ armed=0; return true; } armed=Date.now(); say('한 번 더 누르면 지워져요.'); return false; }
+      if(ev.target.closest('[data-vcopy]')){ var v=V.t[id]||''; (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(v):Promise.reject()).then(function(){ say('번호·메모를 복사했어요.'); },function(){ var i=li.querySelector('.v-num'); i.select(); say('길게 눌러 복사해 주세요.'); }); return; }
+      if(ev.target.closest('[data-vused]')){ if(vaultBusy)return; if(V.used[id]) delete V.used[id]; else V.used[id]=1; LS.set(VK,V); paintVault(); return; }
+      var remove=!!ev.target.closest('[data-vrm]'), empty=!!ev.target.closest('[data-vdel]');
+      if(remove||empty){deleteVaultSlot(id,remove);return;}
+    });
+    function deleteVaultSlot(id,remove){
+      if(!vaultReady||vaultBusy){say('보관함 작업이 끝난 뒤 다시 시도해 주세요.');return;}
+      var slot=slots().find(function(s){return s.id===id;});if(!slot||remove&&!slot.mine)return;
+      if(!window.confirm('「'+slot.label+'」 '+(remove?'칸을 삭제':'내용을 비우기')+'할까요? 이 기기의 파일과 메모가 지워지며 되돌릴 수 없습니다.'))return;
+      vaultBusy=true;
+      tx('readwrite',function(s){
+        var request=s.openCursor();request.onsuccess=function(){var cursor=request.result;if(!cursor)return;var row=cursor.value;if(row.trip===slug&&row.slot===id)cursor.delete();cursor.continue();};
+      }).then(function(){
+        var next=tpVaultAfterDelete(V,id,remove);
+        try{localStorage.setItem(VK,JSON.stringify(next));}catch(e){
+          (pics[id]||[]).forEach(drop);delete pics[id];paintVault();say('파일은 삭제했으나 메모 저장에 실패했습니다. 다시 확인해 주세요.');return;
+        }
+        V=next;(pics[id]||[]).forEach(drop);delete pics[id];paintVault();say(remove?'칸을 삭제했어요.':'내용을 비웠어요.');
+      }).catch(function(){say('파일 삭제에 실패했습니다. 기존 내용을 유지합니다.');}).finally(function(){vaultBusy=false;});
+    }
     var vf=document.querySelector('.vault-add'); if(vf) vf.addEventListener('submit',function(ev){ ev.preventDefault(); var l=String(new FormData(vf).get('label')||'').trim(); if(!l) return;
       V.mine.push({id:'m'+Date.now().toString(36),label:l.slice(0,30)}); LS.set(VK,V); vf.reset(); paintVault(); });
 
@@ -554,3 +567,5 @@ function tpCoordValid(xy){return Array.isArray(xy)&&xy.length===2&&xy.every(Numb
 function tpClusterPoints(points,project,cellSize){
   var groups=[];points.slice().sort(function(a,b){return a.id-b.id;}).forEach(function(p){if(!tpCoordValid(p.xy))return;var q=project(p);if(!q||!q.every(Number.isFinite))return;var group=groups.find(function(g){return Math.hypot(q[0]-g.q[0],q[1]-g.q[1])<=cellSize;});if(group)group.points.push(p);else groups.push({q:q,points:[p]});});return groups.map(function(g){return g.points;});
 }
+
+function tpVaultAfterDelete(v,id,remove){var next={...v,t:{...v.t},used:{...v.used},mine:v.mine.slice()};delete next.t[id];delete next.used[id];if(remove)next.mine=next.mine.filter(function(x){return x.id!==id;});return next;}

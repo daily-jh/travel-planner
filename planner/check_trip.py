@@ -59,6 +59,22 @@ def strings(o, path=""):
             yield from strings(v, f"{path}[{i}]")
 
 
+def candidate_coordinate_issues(row):
+    lat, lng = row.get("lat"), row.get("lng")
+    if lat is None and lng is None:
+        return ["좌표 없이 coordinate_source가 등록됨"] if row.get("coordinate_source") else []
+    if type(lat) not in (int, float) or type(lng) not in (int, float) or not (-85.051129 <= lat <= 85.051129 and -180 <= lng <= 180):
+        return ["lat/lng는 둘 다 유효한 Web Mercator 숫자 좌표여야 함"]
+    meta = row.get("coordinate_source")
+    if not isinstance(meta, dict) or not isinstance(meta.get("url"), str) or not meta["url"].startswith("https://") or not meta.get("label") or meta.get("precision") != "place_reference":
+        return ["좌표 출처 URL/label/precision 필요"]
+    try:
+        dt.date.fromisoformat(meta.get("checked", ""))
+    except (ValueError, TypeError):
+        return ["좌표 확인일 YYYY-MM-DD 필요"]
+    return []
+
+
 def check(folder):
     err, warn = [], []
     p = os.path.join(folder, "trip.json")
@@ -183,6 +199,8 @@ def check(folder):
             if c[3] == "ok" and m.group(3) in closed_days(c[1] if "휴무" in c[1] else c[1] + " 휴무"):
                 err.append(f"closures '{c[0]}' 은 {c[1]} 휴무인데 {c[2]} 에 가요")
     for c in t.get("candidates", []):
+        for issue in candidate_coordinate_issues(c):
+            err.append(f"후보 '{c.get('name')}' {issue}")
         if c.get("status") not in STATUS:
             err.append(f"후보 '{c.get('name')}' status 는 sel·alt·off·exc 중 하나예요")
         if not c.get("group"):

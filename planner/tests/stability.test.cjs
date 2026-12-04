@@ -194,3 +194,11 @@ test('near map clusters adjacent cell boundary points consistently regardless of
  const p=[{id:2,xy:[37,127],q:[55,0]},{id:1,xy:[37,127],q:[53,0]},{id:3,xy:[37,127],q:[160,0]}];
  assert.deepEqual(Array.from(f(p,x=>x.q,54),g=>Array.from(g,x=>x.id)),[[1,2],[3]]);
 });
+
+
+test('vault deletion targets exactly one slot and preserves original state until commit',()=>{
+ const src=read('live.js');const f=vm.runInNewContext(src.slice(src.indexOf('function tpVaultAfterDelete('))+'\ntpVaultAfterDelete');
+ const v={t:{a:'A',b:'B'},used:{a:1,b:1},mine:[{id:'a'},{id:'b'}]};
+ const cleared=f(v,'a',false);assert.equal(cleared.t.a,undefined);assert.equal(cleared.t.b,'B');assert.equal(cleared.mine.length,2);assert.equal(v.t.a,'A');
+ const removed=f(v,'a',true);assert.equal(removed.mine.length,1);assert.equal(removed.mine[0].id,'b');assert.equal(v.mine.length,2);
+});

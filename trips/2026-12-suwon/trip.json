@@ -366,6 +366,9 @@
     },
     {
       "name": "장안문",
+      "lat": 37.288914,
+      "lng": 127.01429,
+      "coordinate_source": {"url":"https://data.star365.site/p/%EC%A7%80%EC%97%AD/%EC%88%98%EC%9B%90-%EA%B0%80%EB%B3%BC%EB%A7%8C%ED%95%9C%EA%B3%B3","label":"관광 공개자료 주소 대조: 정조로 910","checked":"2026-12-04","precision":"place_reference"},
       "area": "행궁동",
       "group": "관광·문화",
       "category": "관광·문화",

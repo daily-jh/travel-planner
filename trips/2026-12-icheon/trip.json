@@ -438,6 +438,9 @@
     {
       "group": "카페",
       "name": "이진상회",
+      "lat": 37.279023,
+      "lng": 127.400006,
+      "coordinate_source": {"url":"https://tpc.purpleo.kr/article/461","label":"한국농어촌공사 계절테마여행 공개자료 재게시","checked":"2026-12-04","precision":"place_reference"},
       "rating": "",
       "category": "베이커리 카페·도자기·가구",
       "memo": "마장면 5천 평 복합 공간",
