@@ -1944,3 +1944,25 @@ dialog.sheet .sheet-b{min-height:0;overscroll-behavior:contain}
 .toast.toast-in-dialog{position:absolute;bottom:12px;left:50%;width:max-content;max-width:calc(100% - 24px);z-index:10;pointer-events:none;overflow-wrap:anywhere}
 .toast[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.toast{animation:none!important}}
+
+/* 11.3/11.4: accessible confirmations and genuine loading states. */
+dialog.tp-confirm{width:min(420px,calc(100% - 32px));max-width:calc(100% - 32px);max-height:85vh;overflow:auto;box-sizing:border-box;border:1px solid var(--sep);border-radius:var(--r-card);background:var(--card);color:var(--ink);padding:0;box-shadow:0 20px 60px #0003}
+dialog.tp-confirm::backdrop{background:rgba(0,0,0,.42)}
+.tp-confirm-inner{display:grid;gap:14px;padding:20px}
+.tp-confirm h2{font-size:19px;margin:0;line-height:1.35}
+.tp-confirm p{white-space:pre-line;overflow-wrap:anywhere;font-size:15px;line-height:1.55;color:var(--label2);margin:0}
+.tp-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tp-confirm-actions .btn{min-height:44px;white-space:normal}
+.tp-confirm-actions .tp-danger{background:#b42318;color:white;border-color:#b42318}
+.tp-confirm-actions .btn:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.tp-skeleton{display:grid;gap:8px;grid-column:1/-1;min-width:0}
+.tp-skeleton span{display:block;min-height:42px;border-radius:var(--r-ctl);background:var(--fill);border:1px solid var(--sep)}
+.tp-skeleton-photo{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tp-skeleton-photo span{aspect-ratio:1;min-height:0}
+.near-cluster-loading{position:absolute;inset:12px;display:grid;align-content:center;pointer-events:none}
+.near-cluster-canvas{position:relative}
+.near-cluster-loading[hidden]{display:none!important}
+.vault-load{display:grid;gap:8px}.vault-load p{color:var(--label2);font-size:var(--fs-foot);line-height:1.5}
+@media(prefers-reduced-motion:no-preference){.tp-skeleton span{animation:tp-loading-pulse 1.35s ease-in-out infinite alternate}}
+@keyframes tp-loading-pulse{from{opacity:.48}to{opacity:1}}
+@media(max-width:320px){.tp-confirm-actions{grid-template-columns:1fr}.tp-confirm-inner{padding:16px}}
