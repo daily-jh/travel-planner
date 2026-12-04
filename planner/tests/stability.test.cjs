@@ -202,3 +202,11 @@ test('vault deletion targets exactly one slot and preserves original state until
  const cleared=f(v,'a',false);assert.equal(cleared.t.a,undefined);assert.equal(cleared.t.b,'B');assert.equal(cleared.mine.length,2);assert.equal(v.t.a,'A');
  const removed=f(v,'a',true);assert.equal(removed.mine.length,1);assert.equal(removed.mine[0].id,'b');assert.equal(v.mine.length,2);
 });
+
+
+test('search ranking normalizes full-width input, prioritizes exact title and filters categories',()=>{
+ const src=read('app.js');const code=src.slice(src.indexOf('function tpFindNormalize('));const f=vm.runInNewContext(code+'\n({rank:tpFindRank,next:tpFindNext})');
+ const rows=[{t:'라멘 맛집',s:'',b:'',kind:'장소'},{t:'라멘',s:'',b:'',kind:'장소'},{t:'식사',s:'',b:'라멘',kind:'일정'},{t:'ＡＢＣ',s:'',b:'',kind:'도구'}];
+ assert.deepEqual(Array.from(f.rank(rows,'라멘',''),x=>x.t),['라멘','라멘 맛집','식사']);assert.equal(f.rank(rows,'abc','도구')[0].t,'ＡＢＣ');assert.equal(f.rank(rows,'라멘','일정').length,1);assert.equal(f.rank(rows,'라멘 없음','').length,0);
+ assert.equal(f.next(0,'ArrowUp',3),-1);assert.equal(f.next(2,'ArrowDown',3),2);assert.equal(f.next(1,'Home',3),0);assert.equal(f.next(1,'End',3),2);
+});
