@@ -1672,3 +1672,32 @@ ul.near li.empty:has(.ux-more){display:grid;gap:8px}
 @media (hover:hover) and (pointer:fine){a.trip:focus-visible .lm-ph img{transform:scale(1.03)}.ux-more:hover{background:var(--pri-soft)}}
 @media (max-width:480px){.nm-bar{flex-wrap:wrap}.nm-cap{flex-basis:100%;white-space:normal;overflow-wrap:anywhere}.nr-a .btn{white-space:normal}.find-r{max-height:min(52vh,520px)}}
 @media (prefers-reduced-motion:reduce){a.trip.lm .lm-ph img,.tabbar.tb-ready .tb-ind,.seg button,.qk,.ux-more{transition:none!important}a.trip.lm:hover .lm-ph img,a.trip:focus-visible .lm-ph img{transform:none}}
+
+/* Travel library and day hierarchy — Lucian-inspired phase 2 */
+#trip-library [hidden]{display:none!important}
+.trip-list-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.trip-list-head h2{margin-bottom:4px}
+.trip-total{flex:none;color:var(--label2);font-size:var(--fs-foot);font-variant-numeric:tabular-nums}
+.trip-controls{margin-bottom:16px;padding:12px;border:1px solid var(--sep);border-radius:var(--r-card);background:var(--card)}
+.trip-label{display:block;font-weight:650;font-size:var(--fs-foot);color:var(--label2);margin-bottom:6px}
+.trip-status{margin-bottom:8px}
+.trip-status button{flex:1 0 auto;min-height:44px}
+.trip-region-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:var(--fs-foot);color:var(--label2)}
+.trip-region-row select{max-width:100%;min-height:44px;font:inherit;border:1px solid var(--sep);border-radius:var(--r-ctl);padding:6px 9px;background:var(--fill);color:var(--ink)}
+.trip-results{font-variant-numeric:tabular-nums}
+.trip-empty{text-align:center;padding:22px 14px}
+a.trip.has-cover>.ttl{position:static;width:auto;height:auto;clip-path:none;overflow:visible;font-family:var(--f-sys);font-size:22px;font-weight:800;color:var(--ink);line-height:1.25}
+a.trip .ttl,a.trip .intro{overflow-wrap:anywhere}
+a.trip .intro{line-height:1.55}
+a.trip .trip-meta{display:flex;gap:5px 10px;flex-wrap:wrap;color:var(--label2);font-size:var(--fs-cap);font-weight:600}
+a.trip.lm>.trip-meta,a.trip.lm>.trip-action{margin-inline:18px}
+a.trip .trip-action{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding-top:10px;border-top:1px solid var(--sep);font-size:var(--fs-foot);font-weight:700;color:var(--ink)}
+a.trip .trip-action span{font-size:20px;color:var(--label2)}
+a.trip.has-cover .trip-action{margin-bottom:16px}
+a.trip[data-trip-next]{box-shadow:0 0 0 2px var(--pri),var(--elev-1)}
+.day-summary{display:flex;flex-wrap:wrap;gap:6px 10px;color:var(--label2);font-size:var(--fs-cap);font-variant-numeric:tabular-nums}
+.day-summary span+span{border-inline-start:1px solid var(--sep);padding-inline-start:10px}
+.day-go{min-height:44px}
+.day .dh:focus-visible,.day-go:focus-visible,.trip-region:focus-visible,.trip-reset:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
+@media(max-width:390px){.topbar{gap:6px;flex-wrap:wrap}.topbar .brand{min-width:0}.trip-controls{padding:10px}.trip-status button{padding-inline:10px}.trip-list-head{gap:6px}.day-summary{gap:4px 8px}}
+@media(prefers-reduced-motion:reduce){a.trip,a.trip .cover{animation:none!important;transition:none!important}a.trip:hover,a.trip.has-cover:hover .cover{transform:none}}

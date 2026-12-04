@@ -67,3 +67,17 @@ test('password-protected sharing round-trips and rejects an incorrect password',
   password = 'incorrect password';
   await assert.rejects(functions.openShare(link));
 });
+
+test('trip library uses inclusive travel dates and hold overrides historical dates', () => {
+  const source = read('app.js');
+  const start = source.indexOf('function tpTripStatus(');
+  const end = source.indexOf('\n(function(){', start);
+  assert.ok(start >= 0 && end > start);
+  const status = vm.runInNewContext(source.slice(start,end) + '\n tpTripStatus');
+  assert.equal(status('2026-12-04','2026-12-05',false,'2026-12-03'),'upcoming');
+  assert.equal(status('2026-12-04','2026-12-05',false,'2026-12-04'),'active');
+  assert.equal(status('2026-12-04','2026-12-05',false,'2026-12-05'),'active');
+  assert.equal(status('2026-12-04','2026-12-05',false,'2026-12-06'),'past');
+  assert.equal(status('2026-12-04','2026-12-04',false,'2026-12-04'),'active');
+  assert.equal(status('2026-12-04','2026-12-05',true,'2026-12-06'),'hold');
+});

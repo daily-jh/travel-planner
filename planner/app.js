@@ -136,6 +136,11 @@ document.querySelectorAll('.route').forEach(function(card){
     if(scroll) sec.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   }
   tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.pane,false); history.replaceState(null,'','#'+b.dataset.pane);});});
+  sec.querySelector('.daytabs').addEventListener('keydown',function(ev){
+    var i=tabs.indexOf(ev.target);if(i<0)return;
+    var j=ev.key==='ArrowRight'?(i+1)%tabs.length:ev.key==='ArrowLeft'?(i+tabs.length-1)%tabs.length:ev.key==='Home'?0:ev.key==='End'?tabs.length-1:-1;
+    if(j<0)return;ev.preventDefault();tabs[j].click();tabs[j].focus({preventScroll:true});
+  });
   document.querySelectorAll('nav.chips a[href^="#day"]').forEach(function(a){
     a.addEventListener('click',function(ev){ev.preventDefault(); show(a.getAttribute('href').slice(1),true); history.replaceState(null,'',a.getAttribute('href'));});
   });
@@ -1581,4 +1586,34 @@ document.querySelectorAll('.route').forEach(function(card){
     var b=ev.target.closest('[data-tile]'); if(!b) return; dlg.close(); document.body.classList.remove('sheet-open');
     var el=document.querySelector('.tools .tool[data-fi="'+b.dataset.tile+'"]'); if(el) el.click(); });
   new MutationObserver(function(){ if(dlg.open){ run(); setTimeout(function(){inp.focus()},60); } }).observe(dlg,{attributes:true,attributeFilter:['open']});
+})();
+
+// Lucian 019/027/039/049/092: travel library, inclusive dates and hold priority.
+function tpTripStatus(start,end,held,today){
+  if(held)return 'hold';
+  if(end<today)return 'past';
+  if(start>today)return 'upcoming';
+  return 'active';
+}
+(function(){
+  var root=document.getElementById('trip-library');if(!root)return;
+  var controls=root.querySelector('.trip-controls'), q=root.querySelector('.trip-q'), region=root.querySelector('.trip-region'), count=root.querySelector('.trip-results'), empty=root.querySelector('.trip-empty');
+  var cards=[].slice.call(root.querySelectorAll('.trips > a.trip')), buttons=[].slice.call(root.querySelectorAll('[data-trip-filter]')), filter='all';
+  function normalize(v){return String(v||'').normalize('NFKC').toLowerCase().trim();}
+  function paint(){
+    var now=window.TPNow(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+    var terms=normalize(q.value).split(/\s+/).filter(Boolean), counts={all:cards.length,active:0,upcoming:0,past:0,hold:0}, shown=0, next=null;
+    cards.forEach(function(card){
+      var d=card.dataset,status=tpTripStatus(d.tripStart,d.tripEnd,d.tripHeld==='1',today);
+      counts[status]++;d.tripStatus=status;card.removeAttribute('data-trip-next');
+      var matches=(filter==='all'||status===filter)&&(region.value==='all'||region.value===d.tripRegion)&&terms.every(function(word){return normalize(card.textContent+' '+d.tripStart+' '+d.tripEnd).indexOf(word)>=0;});
+      card.hidden=!matches;if(matches){shown++;if((status==='active'||status==='upcoming')&&(!next||d.tripStart<next.dataset.tripStart))next=card;}
+    });
+    if(next)next.dataset.tripNext='1';
+    buttons.forEach(function(b){var k=b.dataset.tripFilter, label=b.dataset.label||b.textContent;b.dataset.label=label;b.textContent=label+' '+counts[k];b.setAttribute('aria-pressed',String(filter===k));});
+    count.textContent=shown+' / '+cards.length+'개';empty.hidden=shown!==0;
+  }
+  controls.hidden=false;q.addEventListener('input',paint);region.addEventListener('change',paint);
+  root.addEventListener('click',function(ev){var b=ev.target.closest('[data-trip-filter]');if(b){filter=b.dataset.tripFilter;paint();}else if(ev.target.closest('.trip-reset')){filter='all';q.value='';region.value='all';paint();q.focus();}});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)paint();});paint();
 })();
