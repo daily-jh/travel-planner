@@ -472,7 +472,8 @@ def render_trip(slug, t):
         cfg = {"trip": slug, "travelers": trav, "supabase": {"url": SITE.get("supabase_url", ""), "key": SITE.get("supabase_anon_key", "")},
                "geo": t.get("geo"), "currency": t.get("currency"), "start": t["start"], "end": t["end"],
                "days": [{"date": d["date"], "blocks": [{"time": b["time"], "type": b["type"], "place": plain(b["place"]), "what": plain(b["what"]), "note": plain(b["note"]), "fl": [k for k, _ in flags(b)], "area": b.get("area", ""), "map_query": b.get("map_query", ""), "travel_mode": b.get("travel_mode") or (d.get("route") or {}).get("mode", "transit"), "alert": b.get("alert")} for b in d["blocks"]], "alt": bool(d.get("alternatives") or d.get("plan_b"))} for d in t["days"]],
-               "budget": [[r[2], r[3]] for r in (t.get("budget") or {}).get("rows", [])[:len(t["days"])]],
+               "budget": [[r["lo"], r["hi"]] for r in costs.breakdown(t)[:len(t["days"])]],
+               "budget_unit": (t.get("budget") or {}).get("unit", ""),
                "flights": t.get("flights", []), "stay_ja": t.get("stay_ja", ""), "stay_query": t.get("stay_query", ""),
                "timezone": t.get("timezone", "Asia/Seoul" if DOM else "Asia/Tokyo"), "lang": lang(t)["code"],
                "map": MAP["kind"], "domestic": DOM, "default_picks": t.get("default_picks")}
@@ -584,8 +585,8 @@ def render_trip(slug, t):
         w(sheet("tool-bag", "캐리어 짐 싸기", e(t.get("packing_note") or f"{start.month}월 {'초' if start.day <= 10 else '중순' if start.day <= 20 else '말'} {city} 날씨 기준") + " · 이 휴대폰에 저장돼요", inner))
     cats = ["식비", "교통", "쇼핑", "카페·간식", "입장료", "기타"]
     w(sheet("tool-ex", "함께 쓴 돈", "이 휴대폰에 저장돼요", '<form class="exf"><input name="what" placeholder="무엇에 썼나요 (예: 라멘)" required>'
-            '<div class="exf-cat seg" role="group" aria-label="분류">' + "".join(f'<button type="button" data-cat="{c}" aria-pressed="{str(k == 0).lower()}">{c}</button>' for k, c in enumerate(cats)) + '</div>'
-            f'<div class="exf-row"><label class="fx-row sm"><span>{e(sym or "₩")}</span><input name="amt" type="number" inputmode="decimal" placeholder="금액" required></label>'
+            '<label class="ex-date-label">지출 날짜 <select name="expense-date" aria-label="지출 날짜"></select></label><div class="exf-cat seg" role="group" aria-label="분류">' + "".join(f'<button type="button" data-cat="{c}" aria-pressed="{str(k == 0).lower()}">{c}</button>' for k, c in enumerate(cats)) + '</div>'
+            f'<div class="exf-row"><label class="fx-row sm"><span>{e(sym or "₩")}</span><input name="amt" type="number" inputmode="decimal" min="0.01" step="any" placeholder="금액" required></label>'
             '<div class="exf-who" role="group" aria-label="낸 곳">' + '<button type="button" class="tone-pool" data-payer="공금카드" aria-pressed="true">공금 카드</button><button type="button" class="tone-pool" data-payer="공금현금" aria-pressed="false">공금 현금</button>' + "".join(f'<button type="button" class="tone-{e(x.get("tone", "pri"))}" data-payer="{e(x["name"])}" aria-pressed="false">{e(x["name"])}</button>' for n, x in enumerate(trav)) + '</div></div>'
             '<div class="exf-row">' + ("" if DOM else '<button type="button" class="exf-tf" aria-pressed="false">면세로 샀어요</button>') + '<button class="btn primary" type="submit">추가</button></div></form><div class="pool" data-pool></div><div class="exsum"></div><div class="excat"></div><div class="extf"></div><ul class="exlist"></ul>'))
     w(sheet("tool-sync", "일행과 공유", "일정 링크, 또는 내 픽·지출·체크를 링크 하나로",
@@ -767,7 +768,7 @@ def render_trip(slug, t):
 
     # 5. 예산 탭: 맨 위 공금(넣은 돈 → 지출 차감), 아래 예상 비용
     w('<section id="money"><h2>공금</h2><p class="lead">커플통장·트래블카드와 현금에 넣은 돈을 적어 두면, 함께 쓴 돈에서 공금으로 낸 만큼 빠져요. 이 휴대폰에 기억돼요.</p>'
-      '<div class="card pool pool-card" data-pool></div><div class="pool-go"><button type="button" class="btn primary" data-open="tool-ex">지출 적기</button></div></section>')
+      '<div class="card spend-dashboard" data-spend-dashboard hidden></div><div class="pool-go"><button type="button" class="btn primary" data-open="tool-ex">지출 적기·수정</button><button type="button" class="btn" data-open="tool-rep">여행 기록 보고서</button></div><div class="card pool pool-card" data-pool></div></section>')
     b = t.get("budget")
     if b:
         w(f'<section id="budget"><h2>{e(b["title"])}</h2><p class="lead">{rich(b.get("note", ""))}</p>')
