@@ -1743,3 +1743,56 @@ function tpToolMatch(text,query){
   reset.addEventListener('click',function(){input.value='';select.value='';paint();input.focus();});
   paint();
 })();
+
+
+/* Phase 7: preparation dashboard, inspired by Lucian #444.
+   Read existing checklist state; do not create a second storage schema. */
+function tpPrepProgress(total,done){
+  return {total:total,done:done,left:total-done,percent:total?Math.round(100*done/total):null};
+}
+(function(){
+  var before=document.getElementById('before'), grid=before&&before.querySelector('.grid2');
+  if(!grid)return;
+  var bag=document.getElementById('tool-bag'), deadlines=document.querySelector('#tools .dlcard');
+  var panel=document.createElement('div');panel.className='card prep-overview';
+  panel.innerHTML='<h3>출발 준비 현황</h3><p class="prep-note">이 기기에 기록한 체크 상태입니다. 실제 예약 확정 여부와는 다릅니다. 각 항목은 중복될 수 있어 합산하지 않습니다.</p><div class="prep-metrics"></div><div class="prep-filter" role="group" aria-label="출발 전 확인 필터"><button type="button" class="btn" aria-pressed="true" data-prep-filter="all">전체</button><button type="button" class="btn" aria-pressed="false" data-prep-filter="left">미완료</button><span class="prep-count" role="status"></span></div>';
+  grid.before(panel);
+  var metrics=panel.querySelector('.prep-metrics'), count=panel.querySelector('.prep-count'), filter='all';
+  var specs=[{label:'출발 전 확인',items:function(){return Array.from(grid.querySelectorAll('li[data-ck]'));},done:function(li){return li.getAttribute('aria-checked')==='true';}}];
+  if(bag)specs.push({label:'캐리어 짐',items:function(){return Array.from(bag.querySelectorAll('li[data-bag]'));},done:function(li){return li.getAttribute('aria-checked')==='true';},open:'tool-bag'});
+  if(deadlines)specs.push({label:'예약 알림 확인',items:function(){return Array.from(deadlines.querySelectorAll('li.dl[data-store][data-id]'));},done:function(li){try{return !!(JSON.parse(localStorage.getItem(li.dataset.store)||'{}')||{})[li.dataset.id];}catch(e){return false;}}});
+  specs.forEach(function(spec){
+    var node=document.createElement('div');node.className='prep-metric';
+    node.innerHTML='<div class="prep-metric-top"><b></b><span class="prep-value"></span></div><progress max="100" value="0"></progress><small></small>';
+    node.querySelector('b').textContent=spec.label;node.querySelector('progress').setAttribute('aria-label',spec.label+' 체크 진행률');
+    if(spec.open){var btn=document.createElement('button');btn.type='button';btn.className='btn';btn.dataset.open=spec.open;btn.textContent='짐 목록 열기';node.appendChild(btn);}
+    metrics.appendChild(node);spec.node=node;
+  });
+  var cards=Array.from(grid.children).filter(function(card){return card.querySelector('ul.todo');});
+  cards.forEach(function(card){var el=document.createElement('p');el.className='prep-group-count';var h=card.querySelector('h3');if(h)h.after(el);card.prepCount=el;});
+  var pending=false;
+  function paint(){
+    pending=false;
+    specs.forEach(function(spec){
+      var items=spec.items(), p=tpPrepProgress(items.length,items.filter(spec.done).length), n=spec.node, bar=n.querySelector('progress');
+      n.querySelector('.prep-value').textContent=p.percent===null?'항목 없음':p.percent+'%';
+      bar.hidden=p.percent===null;bar.value=p.percent===null?0:p.percent;
+      n.querySelector('small').textContent=p.total?p.done+' / '+p.total+'개 확인 · '+p.left+'개 남음':'등록된 항목이 없습니다.';
+    });
+    var visible=0, total=0;
+    cards.forEach(function(card){
+      var rows=Array.from(card.querySelectorAll('li[data-ck]')), done=rows.filter(specs[0].done).length, shown=0;
+      rows.forEach(function(li){var hide=filter==='left'&&specs[0].done(li);li.classList.toggle('prep-filtered',hide);if(!hide)shown++;});
+      card.classList.toggle('prep-filtered',shown===0&&filter==='left');card.prepCount.textContent=done+' / '+rows.length+'개 완료';
+      visible+=shown;total+=rows.length;
+    });
+    count.textContent=filter==='left'&&visible===0?'미완료 항목이 없습니다.':visible+' / '+total+'개 표시';
+  }
+  function schedule(){if(!pending){pending=true;requestAnimationFrame(paint);}}
+  panel.querySelectorAll('[data-prep-filter]').forEach(function(btn){btn.addEventListener('click',function(){filter=btn.dataset.prepFilter;panel.querySelectorAll('[data-prep-filter]').forEach(function(b){b.setAttribute('aria-pressed',String(b===btn));});paint();});});
+  var observer=new MutationObserver(schedule);
+  observer.observe(grid,{subtree:true,attributes:true,attributeFilter:['aria-checked']});
+  if(bag)observer.observe(bag,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-checked']});
+  ['tp-dl','tp-dl-set','storage','pageshow'].forEach(function(ev){(ev==='storage'||ev==='pageshow'?window:document).addEventListener(ev,schedule);});
+  paint();
+})();

@@ -1800,3 +1800,19 @@ dialog.sheet .sheet-b{min-height:0;overscroll-behavior:contain}
 @supports (height:100dvh){@media(max-width:640px){dialog.sheet{max-height:min(85dvh,calc(100dvh - env(safe-area-inset-top,0px) - 12px));box-sizing:border-box}}}
 @media(max-width:390px){.tool-finder{grid-template-columns:minmax(0,1fr)}.tool-finder-foot{grid-column:1}.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.tool small{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){dialog.sheet[open],dialog.sheet::backdrop{animation:none!important}}
+
+
+/* Phase 7: checklist progress; Lucian #444 progression pattern, adapted to real data. */
+.prep-overview{display:grid;gap:12px;margin:12px 0 16px;min-width:0}
+.prep-overview h3{margin:0}.prep-note,.prep-group-count,.prep-count{font-size:var(--fs-foot);color:var(--label2);margin:0;line-height:1.5}
+.prep-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
+.prep-metric{min-width:0;display:grid;align-content:start;gap:8px;padding:12px;background:var(--fill);border-radius:var(--r-ctl)}
+.prep-metric-top{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.prep-metric-top b{font-size:var(--fs-sub)}.prep-value{font-weight:750;font-variant-numeric:tabular-nums;color:var(--ink)}
+.prep-metric small{font-size:var(--fs-foot);color:var(--label2)}.prep-metric progress{width:100%;height:8px;accent-color:var(--pri);border:0;border-radius:99px;overflow:hidden}
+.prep-metric progress::-webkit-progress-bar{background:var(--sep);border-radius:99px}.prep-metric progress::-webkit-progress-value{background:var(--pri);border-radius:99px}
+.prep-metric progress[hidden]{display:none}.prep-filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.prep-filter button,.prep-metric .btn{min-height:44px}.prep-filter button[aria-pressed=true]{outline:2px solid var(--pri);outline-offset:-2px}
+.prep-filter button:focus-visible,.prep-metric .btn:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+#before .prep-filtered{display:none!important}
+.prep-group-count{margin:0 0 8px}
