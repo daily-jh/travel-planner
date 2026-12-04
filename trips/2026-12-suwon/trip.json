@@ -253,6 +253,9 @@
     },
     {
       "name": "화성행궁",
+      "lat": 37.2813711,
+      "lng": 127.0151304,
+      "coordinate_source": {"url":"https://findby.co.kr/details/16258-411153012006-st-652c0868f27008be2c4a7c0f","label":"도로명주소 건물 위치","checked":"2026-12-04","precision":"place_reference"},
       "area": "행궁동",
       "group": "관광·문화",
       "category": "관광·문화",
@@ -284,6 +287,9 @@
     },
     {
       "name": "수원화성박물관",
+      "lat": 37.282591,
+      "lng": 127.018985,
+      "coordinate_source": {"url":"https://heritage.ayo.pe.kr/museum/28190","label":"공공 박물관 데이터","checked":"2026-12-04","precision":"place_reference"},
       "area": "행궁동",
       "group": "관광·문화",
       "category": "관광·문화",

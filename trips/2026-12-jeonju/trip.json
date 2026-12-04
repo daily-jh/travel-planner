@@ -416,6 +416,9 @@
     {
       "group": "실내 체험",
       "name": "전주난장",
+      "lat": 35.818539,
+      "lng": 127.152555,
+      "coordinate_source": {"url":"https://heritage.ayo.pe.kr/museum/28192","label":"공공 박물관 데이터","checked":"2026-12-04","precision":"place_reference"},
       "category": "실내 체험",
       "memo": "근현대 생활사를 재현한 레트로 전시. 우천 대체. 입장마감·요금 재확인.",
       "status": "alt",
@@ -543,6 +546,9 @@
     },
     {
       "name": "전주향교",
+      "lat": 35.8125189,
+      "lng": 127.1572064,
+      "coordinate_source": {"url":"https://findby.co.kr/details/55045-521114598412-st-652c0773f27008be2c47bb6a","label":"도로명주소 건물 위치","checked":"2026-12-04","precision":"place_reference"},
       "group": "가볼 만한 곳 · 한옥마을",
       "category": "문화유산·사진",
       "area": "한옥마을",
@@ -631,6 +637,9 @@
     },
     {
       "name": "완판본문화관",
+      "lat": 35.811962,
+      "lng": 127.15798,
+      "coordinate_source": {"url":"https://heritage.ayo.pe.kr/museum/28185","label":"공공 박물관 데이터","checked":"2026-12-04","precision":"place_reference"},
       "group": "가볼 만한 곳 · 한옥마을",
       "category": "실내·전시",
       "area": "한옥마을",
@@ -647,6 +656,9 @@
     },
     {
       "name": "전주전통술박물관",
+      "lat": 35.81685,
+      "lng": 127.153467,
+      "coordinate_source": {"url":"https://heritage.ayo.pe.kr/museum/28198","label":"공공 박물관 데이터","checked":"2026-12-04","precision":"place_reference"},
       "group": "가볼 만한 곳 · 한옥마을",
       "category": "실내·전시",
       "area": "한옥마을",
@@ -663,6 +675,9 @@
     },
     {
       "name": "전주한옥마을역사관",
+      "lat": 35.815891,
+      "lng": 127.153035,
+      "coordinate_source": {"url":"https://heritage.ayo.pe.kr/museum/28199","label":"공공 박물관 데이터","checked":"2026-12-04","precision":"place_reference"},
       "group": "가볼 만한 곳 · 한옥마을",
       "category": "실내·전시",
       "area": "한옥마을",
@@ -695,6 +710,9 @@
     },
     {
       "name": "전라감영",
+      "lat": 35.81626,
+      "lng": 127.1462,
+      "coordinate_source": {"url":"https://kaienpolice.tistory.com/entry/%EA%B3%B5%EA%B3%B5%EB%8D%B0%EC%9D%B4%ED%84%B0-%EC%A0%84%EB%B6%81%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84-%EC%A0%84%EC%A3%BC%EC%8B%9C-%EA%B4%80%EA%B4%91-%EB%AA%85%EC%86%8C?category=937478","label":"전주시 관광명소 공공데이터 재게시(2024-01-12)","checked":"2026-12-04","precision":"place_reference"},
       "group": "가볼 만한 곳 · 객리단길",
       "category": "역사·사진",
       "area": "객리단길",
@@ -769,6 +787,9 @@
     },
     {
       "name": "전주동물원",
+      "lat": 35.85596,
+      "lng": 127.1447,
+      "coordinate_source": {"url":"https://kaienpolice.tistory.com/entry/%EA%B3%B5%EA%B3%B5%EB%8D%B0%EC%9D%B4%ED%84%B0-%EC%A0%84%EB%B6%81%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84-%EC%A0%84%EC%A3%BC%EC%8B%9C-%EA%B4%80%EA%B4%91-%EB%AA%85%EC%86%8C?category=937478","label":"전주시 관광명소 공공데이터 재게시(2024-01-12)","checked":"2026-12-04","precision":"place_reference"},
       "group": "가볼 만한 곳 · 덕진공원",
       "category": "체험·자연",
       "area": "덕진공원",

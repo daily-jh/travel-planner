@@ -594,6 +594,9 @@
   {
    "group": "관광 명소 · 공원 · 신사 · 쇼핑",
    "name": "유후인 플로랄빌리지",
+   "lat": 33.26748,
+   "lng": 131.36562,
+   "coordinate_source": {"url":"https://mapcarta.com/W1323836250","label":"OpenStreetMap contributors / Mapcarta 장소 대표점","checked":"2026-12-04","precision":"place_reference"},
    "rating": "4.1(12,614)",
    "category": "4성급 호텔",
    "memo": "유후인 해리포터 마을",

@@ -173,3 +173,5 @@ python planner/build.py && node planner/tools/render-assets.js 2027-10-osaka
 ### 후보 장소 좌표 (10.3, 선택)
 - `candidates[].lat`, `candidates[].lng` 및 `places[].lat`, `places[].lng`는 실제 장소 핀에서 확인한 WGS84 숫자 좌표만 등록. 검색어가 완전히 같은 원본 경유지/장소 좌표는 충돌이 없을 때만 재사용. `areas`의 권역 중심은 개별 핀으로 절대 전용하지 않음. 확인 전 생략. 보조 지도는 Web Mercator 지원 위도 ±85.051129도 이내로 제한.
 - 주변 대안의 좌표 등록 UI는 해당 기기 localStorage에만 저장하며 원본 JSON이나 일행 공유를 변경하지 않음. 실제 장소 핀 좌표 확인 필요. 보조 지도는 사용자가 열 때만 Leaflet 1.9.4 / OpenStreetMap 타일을 로드. 기존 구글/네이버 지도 검색 및 길찾기 유지. OSM 타일은 사전 다운로드하지 않으며 외부 서비스 가용성에 의존.
+
+- 좌표 출처가 확인된 경우 `coordinate_source: {url, label, checked, precision}`를 후보에 함께 기록. `precision: place_reference`는 실제 시설/주소의 대표 위치로 출입구나 정확한 길찾기 도착점이 아님. 기존 검색 링크와 추천 점수는 변경하지 않음.
