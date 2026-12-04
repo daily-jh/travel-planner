@@ -1,3 +1,33 @@
+// 11.5: keyed FLIP movement, no exit clones, no delayed filtering.
+function tpReflowDelta(before,after){
+  if(!before||!after)return null;
+  var dx=before.left-after.left,dy=before.top-after.top;
+  return Math.abs(dx)+Math.abs(dy)<1||!Number.isFinite(dx)||!Number.isFinite(dy)?null:[dx,dy];
+}
+window.TPReflow=(function(){
+  var initialized=new WeakSet(),animations=new WeakMap(),motion=matchMedia('(prefers-reduced-motion: reduce)');
+  function items(root,selector,key){return Array.from(root.querySelectorAll(selector)).filter(function(el){return el.getClientRects().length&&el.getBoundingClientRect().width>0&&key(el)!=null;});}
+  function stop(el){var a=animations.get(el);if(a){a.cancel();animations.delete(el);}}
+  function begin(root,selector,key){
+    if(!root)return function(){};
+    var first=!initialized.has(root);initialized.add(root);
+    var previous=new Map(),enabled=!motion.matches&&typeof Element.prototype.animate==='function';
+    var els=items(root,selector,key);
+    els.forEach(function(el){stop(el);if(enabled)previous.set(key(el),el.getBoundingClientRect());});
+    return function(){
+      if(!enabled||first||motion.matches||document.hidden)return;
+      items(root,selector,key).forEach(function(el){
+        var old=previous.get(key(el)),rect=el.getBoundingClientRect(),delta=tpReflowDelta(old,rect);
+        if(rect.bottom<0||rect.top>window.innerHeight||rect.right<0||rect.left>window.innerWidth)return;
+        if(old&&!delta)return;
+        var frames=old?[{translate:delta[0]+'px '+delta[1]+'px'},{translate:'0px 0px'}]:[{opacity:.6,translate:'0px 5px'},{opacity:1,translate:'0px 0px'}];
+        try{var a=el.animate(frames,{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});animations.set(el,a);a.onfinish=function(){if(animations.get(el)===a)animations.delete(el);};}catch(e){}
+      });
+    };
+  }
+  if(motion.addEventListener)motion.addEventListener('change',function(){if(motion.matches)document.querySelectorAll('[data-reflow-key],.trips > a.trip,.tgrp .tools > .tool').forEach(stop);});
+  return begin;
+})();
 // 11.3: shared confirmation. Explicit affirmative button only, cancellation is the default.
 window.TPConfirm=(function(){
   var pending=false;
@@ -1766,14 +1796,16 @@ function tpEqualSettlement(summary,names,scale){
   }
   function run(){
     if(!idx) build();
+    var finish=window.TPReflow(out,'[data-reflow-key]',function(el){return el.dataset.reflowKey;});
     var q=norm(inp.value), kind=category.value, hits=tpFindRank(idx,q,kind);
     if(!q&&!kind){out.innerHTML='<li class="find-empty">장소 이름, 음식, 도구 이름, "2일차"처럼 써 보세요.</li>';count.textContent='검색어 또는 분류를 선택하세요.';return;}
     count.textContent=hits.length?'총 '+hits.length+'개 · '+Math.min(findLimit,hits.length)+'개 표시':'일치하는 결과가 없습니다.';
     out.innerHTML=hits.length?hits.slice(0,findLimit).map(function(h){var x=h,
       attr=x.open?'data-open="'+esc(x.open)+'"':x.go?'data-goto="'+esc(x.go)+'"':'data-tile="'+x.tile+'"';
-      return '<li><button type="button" data-find-result '+attr+'><em>'+esc(x.kind)+'</em><b>'+esc(x.t)+'</b>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</button></li>';}).join('')
+      return '<li data-reflow-key="'+esc(JSON.stringify([x.open||'',x.go||'',x.tile??'',x.t,x.kind]))+'"><button type="button" data-find-result '+attr+'><em>'+esc(x.kind)+'</em><b>'+esc(x.t)+'</b>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</button></li>';}).join('')
       :'<li class="find-empty">찾는 게 없어요. 다른 말로 써 보세요.</li>';
     if(!hits.length||hits.length>findLimit){var li=document.createElement('li'),action=document.createElement('button');action.type='button';action.className='ux-more';action.dataset.findAction=hits.length?'more':'reset';action.textContent=hits.length?'검색 결과 더 보기':'검색 초기화';li.appendChild(action);out.appendChild(li);}
+    finish();
   }
   function results(){return Array.from(out.querySelectorAll('button[data-find-result]'));}
   inp.addEventListener('compositionstart',function(){composing=true;});
@@ -1801,6 +1833,7 @@ function tpTripStatus(start,end,held,today){
   var cards=[].slice.call(root.querySelectorAll('.trips > a.trip')), buttons=[].slice.call(root.querySelectorAll('[data-trip-filter]')), filter='all';
   function normalize(v){return String(v||'').normalize('NFKC').toLowerCase().trim();}
   function paint(){
+    var finish=window.TPReflow(root,'.trips > a.trip',function(el){return el.getAttribute('href');});
     var now=window.TPNow(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
     var terms=normalize(q.value).split(/\s+/).filter(Boolean), counts={all:cards.length,active:0,upcoming:0,past:0,hold:0}, shown=0, next=null;
     cards.forEach(function(card){
@@ -1811,7 +1844,7 @@ function tpTripStatus(start,end,held,today){
     });
     if(next)next.dataset.tripNext='1';
     buttons.forEach(function(b){var k=b.dataset.tripFilter, label=b.dataset.label||b.textContent;b.dataset.label=label;b.textContent=label+' '+counts[k];b.setAttribute('aria-pressed',String(filter===k));});
-    count.textContent=shown+' / '+cards.length+'개';empty.hidden=shown!==0;
+    count.textContent=shown+' / '+cards.length+'개';empty.hidden=shown!==0;finish();
   }
   controls.hidden=false;q.addEventListener('input',paint);region.addEventListener('change',paint);
   root.addEventListener('click',function(ev){var b=ev.target.closest('[data-trip-filter]');if(b){filter=b.dataset.tripFilter;paint();}else if(ev.target.closest('.trip-reset')){filter='all';q.value='';region.value='all';paint();q.focus();}});
@@ -1845,6 +1878,7 @@ function tpToolMatch(text,query){
   var aliases={'t-bag':'짐 준비물 캐리어 체크리스트','t-ex':'돈 비용 예산 지출 정산 공금','t-go':'길찾기 지도 교통 이동','t-qr':'예약 바우처 티켓 QR','t-fx':'환율 환전 계산 엔화','t-sos':'긴급 응급 비상 도움','t-ph':'번역 회화 언어','t-near':'대안 장소 주변 검색 맛집 카페','t-sync':'공유 백업 기록','t-seat':'항공 비행기 좌석'};
   var total=entries.reduce(function(n,e){return n+e.items.length;},0);
   function paint(){
+    var finish=window.TPReflow(root,'.tgrp .tools > .tool',function(el){return el;});
     var shown=0;
     entries.forEach(function(entry,i){
       var n=0;
@@ -1856,7 +1890,7 @@ function tpToolMatch(text,query){
       entry.group.classList.toggle('tool-filtered',n===0);shown+=n;
     });
     count.textContent=shown+' / '+total+'개 도구';empty.hidden=shown!==0;
-    reset.disabled=!input.value&&!select.value;
+    reset.disabled=!input.value&&!select.value;finish();
   }
   input.addEventListener('input',paint);select.addEventListener('change',paint);
   reset.addEventListener('click',function(){input.value='';select.value='';paint();input.focus();});
