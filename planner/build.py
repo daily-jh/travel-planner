@@ -431,7 +431,9 @@ def render_trip(slug, t):
       '<p class="lead">' + (f'{e(orig.get("by", ""))}이 짠 일정을 영업시간·휴무·동선에 맞춰 시간 순서로 놓았어요. ' if orig else '')
       + '날짜를 누르면 펼쳐지고, 한 줄을 누르면 자세히 보여요.</p><div class="days">')
     for i, d in enumerate(t["days"], 1):
-        w(f'<details class="day c-{e(d["color"])}" data-date="{d["date"]}"{" open" if i == 1 else ""}><summary class="dh"><b>{i}일차 · {md(d["date"])}</b><small>{e(d["theme"])}</small></summary><table class="simple tl"><tbody>')
+        stops_count = sum(b.get("type") != "이동" for b in d["blocks"])
+        moves_count = len(d["blocks"]) - stops_count
+        w(f'<details class="day c-{e(d["color"])}" data-date="{d["date"]}"{" open" if i == 1 else ""}><summary class="dh"><b>{i}일차 · {md(d["date"])}</b><small>{e(d["theme"])}</small><span class="day-summary"><span>일정 {stops_count}건</span><span>이동 {moves_count}건</span></span></summary><table class="simple tl"><tbody>')
         for j, b in enumerate(d["blocks"], 1):
             m = re.match(r"\s*(\d{1,2}:\d{2})\s*[–~-]\s*(\d{1,2}:\d{2})", b["time"])
             tm = f'{m.group(1)}<small>~{m.group(2)}</small>' if m else e(b["time"])
@@ -648,12 +650,12 @@ def render_trip(slug, t):
     # 3. 날짜별 상세
     w('<section id="detail"><h2>날짜별 일정</h2>')
     w('<div class="daytabs" role="tablist" aria-label="날짜 고르기">' + "".join(
-        f'<button type="button" role="tab" class="c-{e(d["color"])}" data-pane="day{i}" data-date="{d["date"]}"><b>{i}일차</b><small>{md(d["date"])}</small></button>'
+        f'<button type="button" role="tab" id="date-tab-{i}" aria-controls="day{i}" aria-selected="{"true" if i == 1 else "false"}" tabindex="{0 if i == 1 else -1}" class="c-{e(d["color"])}" data-pane="day{i}" data-date="{d["date"]}"><b>{i}일차</b><small>{md(d["date"])}</small></button>'
         for i, d in enumerate(t["days"], 1)) + '</div>')
     for i, d in enumerate(t["days"], 1):
         r = d["route"]
         stops = r["stops"]
-        w(f'<div id="day{i}" role="tabpanel" class="daypane c-{e(d["color"])}" data-date="{d["date"]}" style="scroll-margin-top:60px"><div class="dayhead"><div class="t">{i}일차 · {md(d["date"])} {e(d["theme"])}</div><div class="s">{rich(d.get("summary", ""))}</div></div><div class="stack">')
+        w(f'<div id="day{i}" role="tabpanel" aria-labelledby="date-tab-{i}" class="daypane c-{e(d["color"])}" data-date="{d["date"]}" style="scroll-margin-top:60px"><div class="dayhead"><div class="t">{i}일차 · {md(d["date"])} {e(d["theme"])}</div><div class="s">{rich(d.get("summary", ""))}</div></div><div class="stack">')
         variants = [{"name": "기본 코스", "rows": [{"time": b["time"], "text": plain(b["place"]), "query": b.get("map_query") or plain(b["place"]).split("→")[-1].strip(), "mode": b.get("travel_mode") or r.get("mode", "walking")} for b in d["blocks"]]}]
         for pb in plan_bs(d):
             variants.append({"name": pb["title"], "rows": pb.get("adjust_rows") or pb["simple"]})
@@ -922,24 +924,28 @@ def render_home(trips):
         color = t["days"][0]["color"] if t.get("days") else "hakata"
         held = t.get("schedule_status") == "hold"
         badge = '<span class="dday">보류</span>' if held else f'<span class="dday" data-start="{t["start"]}" data-end="{t["end"]}">{s:%Y.%m}</span>'
-        when = "날짜 미정 · 기존 계획 보존" if held else f"{s:%Y.%m.%d} — {z:%m.%d}"
+        duration = "당일치기" if n == 0 else f"{n}박 {n + 1}일"
+        when = "날짜 미정 · 기존 계획 보존" if held else (f"{s:%Y.%m.%d}" if n == 0 else f"{s:%Y.%m.%d} — {z:%m.%d}")
+        trip_meta = f'data-trip-start="{e(t["start"])}" data-trip-end="{e(t["end"])}" data-trip-held="{int(held)}" data-trip-region="{"domestic" if domestic(t) else "abroad"}"'
+        trip_info = f'<span class="trip-meta"><span>{duration}</span><span>{e(t.get("country", ""))}</span><span>{len(t.get("days", []))}일 일정</span></span>'
+        trip_action = '<span class="trip-action" aria-hidden="true">여행 열기 <span>›</span></span>'
         lm = t.get("landmark") or {}
         art = lm.get("art")
         if art and os.path.isfile(os.path.join(ROOT, "trips", slug, art)):
             # 랜드마크 일러스트 카드: 위에 그림(직접 그린 SVG), 아래에 제목·날짜·소개
-            cards.append(f'<a class="trip lm theme-{e(t.get("theme", "hakata"))} c-{e(color)}" href="trips/{e(slug)}/">'
+            cards.append(f'<a class="trip lm theme-{e(t.get("theme", "hakata"))} c-{e(color)}" {trip_meta} href="trips/{e(slug)}/">'
                          f'<span class="lm-ph"><img src="trips/{e(slug)}/{e(art)}?v={asset_ver(os.path.join(ROOT, "trips", slug, art))}" alt="{e(lm.get("name", ""))} 그림" width="400" height="250" loading="lazy" decoding="async">'
                          f'<span class="lm-top">{badge}'
                          + (f'<span class="lm-name">{e(lm["name"])}</span>' if lm.get("name") else "") + '</span></span>'
                          f'<span class="ttl">{e(t["title"].replace("*", ""))}</span>'
-                         f'<span class="when">{when} · {n}박 {n + 1}일 · {e(t.get("country", ""))}</span>'
-                         f'<span class="intro">{e(t.get("intro", ""))}</span></a>')
+                         f'<span class="when">{when}</span>{trip_info}'
+                         f'<span class="intro">{e(t.get("intro", ""))}</span>{trip_action}</a>')
             continue
         has_og = os.path.isfile(os.path.join(ROOT, "trips", slug, "og.png"))
         cover = f'<img class="cover" src="trips/{e(slug)}/og.png" alt="" width="1200" height="630" loading="lazy">' if has_og else ""
-        cards.append(f'<a class="trip theme-{e(t.get("theme", "hakata"))} c-{e(color)}{" has-cover" if has_og else ""}" href="trips/{e(slug)}/">{cover}{badge}'
-                     f'<span class="ttl">{e(t["title"].replace("*", ""))}</span><span class="when">{when} · {n}박 {n + 1}일 · {e(t.get("country", ""))}</span>'
-                     f'<span class="intro">{e(t.get("intro", ""))}</span></a>')
+        cards.append(f'<a class="trip theme-{e(t.get("theme", "hakata"))} c-{e(color)}{" has-cover" if has_og else ""}" {trip_meta} href="trips/{e(slug)}/">{cover}{badge}'
+                     f'<span class="ttl">{e(t["title"].replace("*", ""))}</span><span class="when">{when}</span>{trip_info}'
+                     f'<span class="intro">{e(t.get("intro", ""))}</span>{trip_action}</a>')
     catalog = []
     for slug, trip in trips:
         spots = {p["name"]: p for day in trip["days"] for p in day.get("places", [])}
@@ -984,8 +990,12 @@ def render_home(trips):
 </div><div class="kenjo" aria-hidden="true"></div></header>
 <main class="wrap">
 {deadlines.home_section([(slug, t) for slug, t in trips if t.get("schedule_status") != "hold"])}
+<section id="trip-library"><div class="trip-list-head"><div><h2>우리 여행</h2><p class="lead">다가오는 여행부터, 지난 여행의 기억까지.</p></div><span class="trip-total">{len(trips)}개</span></div>
+<div class="trip-controls" hidden><label class="search"><span class="trip-label">여행 검색</span><input type="search" class="trip-q" placeholder="여행지, 나라, 날짜" autocomplete="off"></label>
+<div class="seg trip-status" role="group" aria-label="여행 상태"><button type="button" data-trip-filter="all" aria-pressed="true">전체</button><button type="button" data-trip-filter="active" aria-pressed="false">여행 중</button><button type="button" data-trip-filter="upcoming" aria-pressed="false">예정</button><button type="button" data-trip-filter="past" aria-pressed="false">완료</button><button type="button" data-trip-filter="hold" aria-pressed="false">보류</button></div>
+<div class="trip-region-row"><label>지역 <select class="trip-region"><option value="all">국내·해외 전체</option><option value="domestic">국내</option><option value="abroad">해외</option></select></label><span class="trip-results" role="status"></span></div></div>
+<div class="trips">{"".join(cards)}</div><div class="trip-empty card" hidden><b>조건에 맞는 여행이 없어요.</b><p class="lead">다른 검색어 또는 여행 상태를 골라 보세요.</p><button type="button" class="btn trip-reset">검색·필터 초기화</button></div></section>
 <section id="travel-work" data-units="{units}"><h2>내 여행 작업실</h2><script type="application/json" id="travel-catalog">{catalog_json}</script><script type="application/json" id="travel-originals">{originals_json}</script></section>
-<section><h2>여행 {len(trips)}개</h2><p class="lead">가까운 여행부터 보여요.</p><div class="trips">{"".join(cards)}</div></section>
 <section class="howto"><button type="button" class="gchip ov wide" data-open="howto"><span class="k">관리자용</span><span class="nm">새 여행 추가하는 방법</span><small>여행 파일을 하나 만들면 이 목록과 캘린더가 자동으로 바뀌어요</small></button></section>
 </main>
 {howto_sheet}
