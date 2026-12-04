@@ -1966,3 +1966,6 @@ dialog.tp-confirm::backdrop{background:rgba(0,0,0,.42)}
 @media(prefers-reduced-motion:no-preference){.tp-skeleton span{animation:tp-loading-pulse 1.35s ease-in-out infinite alternate}}
 @keyframes tp-loading-pulse{from{opacity:.48}to{opacity:1}}
 @media(max-width:320px){.tp-confirm-actions{grid-template-columns:1fr}.tp-confirm-inner{padding:16px}}
+
+/* 11.5: FLIP uses individual translate, never layout transitions or exit clones. */
+@media(prefers-reduced-motion:reduce){.find-r,.trips,.tgroups,.near{scroll-behavior:auto!important}}
