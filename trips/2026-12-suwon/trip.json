@@ -265,7 +265,15 @@
       "status": "alt",
       "reason": "권역별 대체 방문",
       "open": "09:00-17:00",
-      "source_url": "https://www.visitsuwon.or.kr/base/contents/view?contentsNo=11&menuLevel=2&menuNo=15"
+      "source_url": "https://www.visitsuwon.or.kr/base/contents/view?contentsNo=11&menuLevel=2&menuNo=15",
+      "lat": 37.2813711,
+      "lng": 127.0151304,
+      "coordinate_source": {
+        "url": "https://findby.co.kr/details/16258-411153012006-st-652c0868f27008be2c4a7c0f",
+        "label": "도로명주소 건물 위치",
+        "checked": "2026-12-04",
+        "precision": "place_reference"
+      }
     },
     {
       "name": "화령전",
@@ -296,7 +304,15 @@
       "status": "alt",
       "reason": "권역별 대체 방문",
       "open": "09:00-17:00",
-      "source_url": "https://smuseum.suwon.go.kr/base/main/view"
+      "source_url": "https://smuseum.suwon.go.kr/base/main/view",
+      "lat": 37.282591,
+      "lng": 127.018985,
+      "coordinate_source": {
+        "url": "https://heritage.ayo.pe.kr/museum/28190",
+        "label": "공공 박물관 데이터",
+        "checked": "2026-12-04",
+        "precision": "place_reference"
+      }
     },
     {
       "name": "열린문화공간 후소",
