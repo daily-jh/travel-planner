@@ -785,6 +785,46 @@ function tpEqualSettlement(summary,names,scale){
   var JK='tp-log-'+slug, jr=LS.get(JK,{d:{},s:{},m:{}}), logBox=document.querySelector('.log'), logMini=document.querySelector('.log-mini');
   // 사진은 휴대폰 안 저장소(IndexedDB)에 줄여서 넣는다. 서버로 올라가지 않는다
   var photos=[], thumb=function(p){ return '<button type="button" class="pic" data-pid="'+p.id+'" aria-label="사진 크게 보기"><img src="'+p.url+'" alt="" loading="lazy"></button>'; };
+  // Phase 9: local-photo album; Lucian #258, #369, #469 patterns.
+  var album=null, albumMode='grid', albumDay='', albumPage=0;
+  function albumItems(){
+    return photos.filter(function(p){return !albumDay||String(p.blk).indexOf('blk-'+albumDay+'-')===0;})
+      .slice().sort(function(a,b){return Number(a.t||0)-Number(b.t||0)||String(a.id).localeCompare(String(b.id));});
+  }
+  function albumLabel(p){
+    var m=/^blk-(\d+)-(\d+)$/.exec(String(p.blk)), day=m&&(C.days||[])[+m[1]-1], block=day&&(day.blocks||[])[+m[2]-1];
+    return block?m[1]+'일차 · '+block.place:'여행 사진';
+  }
+  function renderAlbum(){
+    if(!album)return;
+    var rows=albumItems(), body=album.querySelector('.album-body'), status=album.querySelector('.album-status');
+    albumPage=Math.max(0,Math.min(albumPage,rows.length-1));
+    album.querySelectorAll('[data-album-mode]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.albumMode===albumMode));});
+    var book=albumMode==='book', selected=book?rows.slice(albumPage,albumPage+1):rows;
+    album.querySelector('.album-nav').hidden=!book||!rows.length;
+    album.querySelector('[data-album-step="-1"]').disabled=albumPage===0;
+    album.querySelector('[data-album-step="1"]').disabled=albumPage>=rows.length-1;
+    status.textContent=book&&rows.length?(albumPage+1)+' / '+rows.length+'장':rows.length+'장';
+    body.classList.toggle('album-book',book);
+    body.innerHTML=selected.length?selected.map(function(p){return '<figure class="album-photo">'+thumb(p)+'<figcaption>'+esc(albumLabel(p))+'</figcaption></figure>';}).join(''):'<p class="album-empty">이 날짜에 저장한 사진이 없습니다. 일정 상세에서 사진을 추가할 수 있어요.</p>';
+    body.querySelectorAll('img').forEach(function(img){
+      function loaded(){if(img.naturalWidth)img.classList.add('album-loaded');}
+      if(img.complete)loaded();else img.addEventListener('load',loaded,{once:true});
+    });
+  }
+  if(logBox){
+    album=document.createElement('section');album.className='album-panel';album.setAttribute('aria-label','여행 사진 앨범');
+    album.innerHTML='<h3>여행 사진 앨범</h3><p class="album-note">이 기기에 저장된 사진만 보여 줍니다.</p><div class="album-tools"><label>일차 선택<select><option value="">전체 일차</option></select></label><div class="album-modes" role="group" aria-label="앨범 보기 방식"><button type="button" class="btn" data-album-mode="grid" aria-pressed="true">모아보기</button><button type="button" class="btn" data-album-mode="book" aria-pressed="false">한 장씩</button></div></div><div class="album-body"></div><div class="album-foot"><span class="album-status" role="status"></span><div class="album-nav" hidden><button class="btn" type="button" data-album-step="-1" aria-label="이전 사진">‹ 이전</button><button class="btn" type="button" data-album-step="1" aria-label="다음 사진">다음 ›</button></div></div>';
+    logBox.before(album);
+    var daySelect=album.querySelector('select');
+    (C.days||[]).forEach(function(d,i){var opt=document.createElement('option');opt.value=String(i+1);opt.textContent=(i+1)+'일차';daySelect.appendChild(opt);});
+    daySelect.addEventListener('change',function(){albumDay=daySelect.value;albumPage=0;renderAlbum();});
+    album.addEventListener('click',function(ev){
+      var b=ev.target.closest('[data-album-mode]'), step=ev.target.closest('[data-album-step]');
+      if(b){albumMode=b.dataset.albumMode;renderAlbum();}
+      else if(step){albumPage+=Number(step.dataset.albumStep);renderAlbum();}
+    });
+  }
   var idb=null, db=function(){ return idb||(idb=new Promise(function(ok,no){ if(!window.indexedDB) return no();
     var r=indexedDB.open('tp-photos',1); r.onupgradeneeded=function(){ r.result.createObjectStore('p',{keyPath:'id'}); };
     r.onsuccess=function(){ok(r.result)}; r.onerror=no; })); };
@@ -805,6 +845,7 @@ function tpEqualSettlement(summary,names,scale){
     if(a.dataset.pv==='del'&&pvId){ var gone=pvId; tx('readwrite',function(s){return s.delete(gone)}).then(function(){ photos=photos.filter(function(x){return x.id!==gone}); paintJr(); }).catch(function(){}); }
     pv.close(); },true);
   function paintJr(){
+    renderAlbum();
     document.querySelectorAll('.jr').forEach(function(x){ var id=x.dataset.jr;
       x.querySelector('.jr-done').setAttribute('aria-pressed',!!jr.d[id]); x.querySelector('.jr-done').textContent=jr.d[id]?'다녀왔어요 ✓':'다녀왔어요';
       x.querySelectorAll('[data-star]').forEach(function(b){ b.classList.toggle('on',+b.dataset.star<=(jr.s[id]||0)); });
