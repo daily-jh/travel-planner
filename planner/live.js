@@ -81,7 +81,8 @@ function tpNearOrder(a,b,mode){
   // 10.3: explicit coordinates and opt-in auxiliary map. Never use GPS or area centres.
   var CK='tp-near-coord-'+slug, storedCoords=LS.get(CK,{}), localCoords=Object.assign(Object.create(null),storedCoords&&typeof storedCoords==='object'&&!Array.isArray(storedCoords)?storedCoords:{});
   var coordPanel=document.querySelector('.near-coord-panel'), coordForm=coordPanel&&coordPanel.querySelector('.near-coord-edit'), clusterView=coordPanel&&coordPanel.querySelector('.near-cluster-view');
-  var clusterMap=null, clusterLayer=null, clusterOpen=false, clusterLoading=false, coordEditId=null, clusterGeneration=0, lastClusterKey='', clusterLibPromise=null, tileFailed=false;
+  var clusterMap=null, clusterLayer=null, clusterOpen=false, clusterLoading=false, coordEditId=null, clusterGeneration=0, lastClusterKey='', clusterLibPromise=null, tileFailed=false, clusterResize=null, lastSelectedId=null;
+  var coordOnly=coordPanel&&coordPanel.querySelector('.near-coord-only');
   function coordKey(x){return JSON.stringify([x.n,x.q]);}
   function coordsFor(x){var local=localCoords[coordKey(x)];return tpCoordValid(local)?local:tpCoordValid(x.xy)?x.xy:null;}
   function coordLabel(x){return tpCoordValid(localCoords[coordKey(x)])?'내가 확인한 좌표':x.xy_src||'등록 좌표';}
@@ -90,13 +91,15 @@ function tpNearOrder(a,b,mode){
   function openCoordEditor(id){
     var x=source[id];if(!x||!coordForm)return;
     coordEditId=id;coordForm.hidden=false;coordForm.querySelector('.near-coord-name').textContent=x.n;
+    var provenance=coordForm.querySelector('.near-coord-source'), meta=x.xy_source;provenance.replaceChildren();provenance.hidden=!meta;
+    if(meta){provenance.append(document.createTextNode((meta.label||'좌표 출처')+' · '+(meta.checked||'')+' · 장소 대표 위치(출입구 아님) '));try{var u=new URL(meta.url);if(u.protocol==='https:'){var link=document.createElement('a');link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='출처 확인';provenance.appendChild(link);}}catch(e){}}
     var xy=coordsFor(x);coordForm.elements.lat.value=xy?xy[0]:'';coordForm.elements.lng.value=xy?xy[1]:'';coordForm.elements.verified.checked=false;
     coordForm.querySelector('[data-ncoord-clear]').disabled=!tpCoordValid(localCoords[coordKey(x)]);
     coordForm.scrollIntoView({block:'nearest'});coordForm.elements.lat.focus({preventScroll:true});
   }
   function clusterStatus(msg){if(clusterView)clusterView.querySelector('.near-cluster-status').textContent=msg;}
-  function resetCluster(){clusterGeneration++;clusterLoading=false;lastClusterKey='';tileFailed=false;if(clusterMap){clusterMap.remove();clusterMap=null;clusterLayer=null;}if(clusterView)clusterView.querySelector('.near-cluster-members').replaceChildren();}
-  function closeCluster(){clusterOpen=false;resetCluster();if(clusterView)clusterView.hidden=true;if(coordPanel){coordPanel.querySelector('[data-ncluster-open]').setAttribute('aria-expanded','false');coordPanel.querySelector('[data-ncluster-close]').hidden=true;}}
+  function resetCluster(){clusterGeneration++;clusterLoading=false;lastClusterKey='';lastSelectedId=null;tileFailed=false;if(clusterResize){clusterResize.disconnect();clusterResize=null;}if(clusterMap){clusterMap.remove();clusterMap=null;clusterLayer=null;}if(clusterView)clusterView.querySelector('.near-cluster-members').replaceChildren();}
+  function closeCluster(){clusterOpen=false;resetCluster();if(clusterView)clusterView.hidden=true;if(coordPanel){coordPanel.querySelector('[data-ncluster-open]').setAttribute('aria-expanded','false');coordPanel.querySelector('[data-ncluster-close]').hidden=true;coordPanel.querySelector('[data-ncluster-fit]').hidden=true;}}
   function loadClusterLibrary(){
     if(clusterLibPromise)return clusterLibPromise;
     clusterLibPromise=new Promise(function(resolve,reject){
@@ -138,14 +141,15 @@ function tpNearOrder(a,b,mode){
   function paintCluster(){
     if(!coordPanel)return;
     var pts=coordRows(), total=(nearUl&&nearUl._list||[]).length;
+    coordPanel.querySelector('[data-ncluster-fit]').hidden=!clusterOpen||!pts.length||!clusterMap;
     coordPanel.querySelector('.near-coord-count').textContent=pts.length+' / '+total+'곳 좌표 등록';
     if(!clusterOpen)return;
     if(!pts.length){resetCluster();clusterView.querySelector('.near-cluster-canvas').hidden=true;clusterStatus('개별 장소 좌표가 없습니다. 후보 목록에서 실제 좌표를 등록해 주세요.');return;}
     var canvas=clusterView.querySelector('.near-cluster-canvas');canvas.hidden=false;
     if(clusterMap){
-      var key=JSON.stringify(pts.map(function(p){return [p.id,p.xy];}));
+      var key=JSON.stringify(pts.map(function(p){return [p.id,p.xy];}).sort(function(a,b){return a[0]-b[0];}));
       if(key!==lastClusterKey){lastClusterKey=key;clusterView.querySelector('.near-cluster-members').replaceChildren();clusterMap.fitBounds(pts.map(function(p){return p.xy;}),{padding:[30,30],maxZoom:15,animate:false});}
-      else if(nearPick&&!nearPick.kw){var current=pts.find(function(p){return p.id===nearPick.id;});if(current&&!clusterMap.getBounds().contains(current.xy))clusterMap.panTo(current.xy,{animate:false});}
+      if(nearPick&&!nearPick.kw&&lastSelectedId!==nearPick.id){var current=pts.find(function(p){return p.id===nearPick.id;});if(current)clusterMap.panTo(current.xy,{animate:false});lastSelectedId=nearPick.id;}else if(!nearPick||nearPick.kw){lastSelectedId=null;}
       drawClusters();return;
     }
     if(clusterLoading)return;
@@ -158,6 +162,7 @@ function tpNearOrder(a,b,mode){
       tiles.on('tileerror',function(){tileFailed=true;drawClusters();});
       tiles.addTo(clusterMap);clusterLayer=L.layerGroup().addTo(clusterMap);
       clusterMap.on('zoomend',drawClusters);clusterMap.on('moveend',drawClusters);
+      if(window.ResizeObserver){clusterResize=new ResizeObserver(function(){if(clusterMap)clusterMap.invalidateSize({pan:false});});clusterResize.observe(canvas);}
       lastClusterKey='';paintCluster();requestAnimationFrame(function(){if(clusterMap){clusterMap.invalidateSize();drawClusters();}});
     }).catch(function(){if(generation!==clusterGeneration)return;clusterLoading=false;resetCluster();clusterStatus('보조 지도를 불러오지 못했습니다. 닫고 다시 열거나 기존 지도 검색을 이용하세요.');});
   }
@@ -182,7 +187,7 @@ function tpNearOrder(a,b,mode){
     if(k==='all'||!k)nf=[];else if(toggle){var i=nf.indexOf(k);if(i<0)nf.push(k);else nf.splice(i,1);}else nf=[k];
     document.querySelectorAll('[data-nf]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.nf==='all'?!nf.length:nf.indexOf(x.dataset.nf)>=0));});
   }
-  function resetNear(k){setNf(k||'all');if(nq)nq.value='';if(ns)ns.value='recommended';if(no)no.checked=false;if(areaFilter)areaFilter.value='';nearPick=null;nearLimit=60;}
+  function resetNear(k){setNf(k||'all');if(nq)nq.value='';if(ns)ns.value='recommended';if(no)no.checked=false;if(areaFilter)areaFilter.value='';if(coordOnly)coordOnly.checked=false;nearPick=null;nearLimit=60;}
   function blockFor(id){var m=String(id||'').match(/^blk-(\d+)-(\d+)$/);return m&&C.days[+m[1]-1]&&C.days[+m[1]-1].blocks[+m[2]-1];}
   function distanceLabel(d){return d===null?'정보 없음':d<0.3?'300m 이내':d<1?Math.round(d*10)*100+'m':d.toFixed(1)+'km';}
   function renderComparison(rows){
@@ -235,6 +240,7 @@ function tpNearOrder(a,b,mode){
       areaFilter.value=counts.has(chosen)?chosen:'';
       if(areaFilter.value)list=list.filter(function(r){return (areaOf(r.x)||'__unknown__')===areaFilter.value;});
     }
+    if(coordOnly&&coordOnly.checked)list=list.filter(function(r){return !!coordsFor(r.x);});
     list.sort(function(a,b){return tpNearOrder(a,b,ns?ns.value:'recommended');});
     if(nearPick&&!nearPick.kw&&!list.some(function(r){return r.id===nearPick.id;}))nearPick=null;
     if(nc)nc.textContent=list.length+' / '+rows.length+'곳 · 비교 '+selected.length+'/3';
@@ -265,6 +271,7 @@ function tpNearOrder(a,b,mode){
     if(ev.target.closest('[data-ncoord-cancel]')&&coordForm){coordForm.hidden=true;return;}
     if(ev.target.closest('[data-ncoord-clear]')&&coordForm){var x=source[coordEditId];if(!x)return;var key=coordKey(x),prev=localCoords[key];delete localCoords[key];if(!saveLocalCoords()){if(prev)localCoords[key]=prev;return;}coordForm.hidden=true;renderNear();return;}
     if(ev.target.closest('[data-ncluster-open]')&&coordPanel){if(clusterOpen){closeCluster();return;}clusterOpen=true;clusterView.hidden=false;coordPanel.querySelector('[data-ncluster-open]').setAttribute('aria-expanded','true');coordPanel.querySelector('[data-ncluster-close]').hidden=false;paintCluster();return;}
+    if(ev.target.closest('[data-ncluster-fit]')){if(clusterMap){var pts=coordRows();if(pts.length)clusterMap.fitBounds(pts.map(function(p){return p.xy;}),{padding:[30,30],maxZoom:15,animate:false});}return;}
     if(ev.target.closest('[data-ncluster-close]')){closeCluster();return;}
     var sh=ev.target.closest('[data-nshow]'); if(sh&&nearUl._list){var row=nearUl._list[+sh.dataset.nshow];if(!row)return;nearPick={id:row.id,n:row.x.n,q:row.x.q};renderNear();if(nmap){nmap.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});nmap.querySelector('[data-nlocate]').focus({preventScroll:true});}return;}
     var step=ev.target.closest('[data-nstep]');if(step&&nearPick&&!nearPick.kw&&nearUl._list){
@@ -316,7 +323,7 @@ function tpNearOrder(a,b,mode){
     nd.addEventListener('close',function(){closeCluster();if(coordForm)coordForm.hidden=true;clearSheetDrag();swapFor=null;selected=[];gpsGeneration++;stopWatch();nearRef=null;nearPick=null;paintMap();});
   }
   if(nq)nq.addEventListener('input',function(){nearLimit=60;renderNear();});
-  [ns,no,areaFilter].forEach(function(el){if(el)el.addEventListener('change',function(){nearLimit=60;renderNear();});});
+  [ns,no,areaFilter,coordOnly].forEach(function(el){if(el)el.addEventListener('change',function(){nearLimit=60;renderNear();});});
   renderNear();
 
   // ------------------------------------------------ QR·바우처 보관함 (사진·PDF는 IndexedDB, 번호·메모는 localStorage — 둘 다 이 휴대폰에만)
@@ -545,5 +552,5 @@ function tpNearSnap(ratio){var values=[['compact',.45],['medium',.70],['full',.9
 /* 10.3 pure coordinate and clustering helpers. */
 function tpCoordValid(xy){return Array.isArray(xy)&&xy.length===2&&xy.every(Number.isFinite)&&Math.abs(xy[0])<=85.051129&&Math.abs(xy[1])<=180;}
 function tpClusterPoints(points,project,cellSize){
-  var cells=new Map();points.forEach(function(p){if(!tpCoordValid(p.xy))return;var q=project(p);if(!q||!q.every(Number.isFinite))return;var k=Math.floor(q[0]/cellSize)+':'+Math.floor(q[1]/cellSize);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(p);});return Array.from(cells.values());
+  var groups=[];points.slice().sort(function(a,b){return a.id-b.id;}).forEach(function(p){if(!tpCoordValid(p.xy))return;var q=project(p);if(!q||!q.every(Number.isFinite))return;var group=groups.find(function(g){return Math.hypot(q[0]-g.q[0],q[1]-g.q[1])<=cellSize;});if(group)group.points.push(p);else groups.push({q:q,points:[p]});});return groups.map(function(g){return g.points;});
 }
