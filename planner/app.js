@@ -786,7 +786,7 @@ function tpEqualSettlement(summary,names,scale){
   // 사진은 휴대폰 안 저장소(IndexedDB)에 줄여서 넣는다. 서버로 올라가지 않는다
   var photos=[], thumb=function(p){ return '<button type="button" class="pic" data-pid="'+p.id+'" aria-label="사진 크게 보기"><img src="'+p.url+'" alt="" loading="lazy"></button>'; };
   // Phase 9: local-photo album; Lucian #258, #369, #469 patterns.
-  var album=null, albumMode='grid', albumDay='', albumPage=0;
+  var album=null, albumMode='grid', albumDay='', albumPage=0, photoState='loading', photoWriting=false, photoDeleting=false;
   function albumItems(){
     return photos.filter(function(p){return !albumDay||String(p.blk).indexOf('blk-'+albumDay+'-')===0;})
       .slice().sort(function(a,b){return Number(a.t||0)-Number(b.t||0)||String(a.id).localeCompare(String(b.id));});
@@ -806,6 +806,13 @@ function tpEqualSettlement(summary,names,scale){
     album.querySelector('[data-album-step="1"]').disabled=albumPage>=rows.length-1;
     status.textContent=book&&rows.length?(albumPage+1)+' / '+rows.length+'장':rows.length+'장';
     body.classList.toggle('album-book',book);
+    body.setAttribute('aria-busy',String(photoState==='loading'));
+    if(photoState!=='ready'){
+      status.textContent=photoState==='loading'?'사진 불러오는 중':'사진 조회 실패';
+      album.querySelector('.album-nav').hidden=true;
+      body.innerHTML=photoState==='loading'?'<p class="album-empty" role="status">저장된 사진을 불러오는 중입니다.</p>':'<div class="album-empty" role="status">사진 저장소를 열지 못했습니다. 저장된 사진이 없다는 뜻은 아닙니다. <button type="button" class="btn" data-album-retry>다시 불러오기</button></div>';
+      return;
+    }
     body.innerHTML=selected.length?selected.map(function(p){return '<figure class="album-photo">'+thumb(p)+'<figcaption>'+esc(albumLabel(p))+'</figcaption></figure>';}).join(''):'<p class="album-empty">이 날짜에 저장한 사진이 없습니다. 일정 상세에서 사진을 추가할 수 있어요.</p>';
     body.querySelectorAll('img').forEach(function(img){
       function loaded(){if(img.naturalWidth)img.classList.add('album-loaded');}
@@ -821,28 +828,53 @@ function tpEqualSettlement(summary,names,scale){
     daySelect.addEventListener('change',function(){albumDay=daySelect.value;albumPage=0;renderAlbum();});
     album.addEventListener('click',function(ev){
       var b=ev.target.closest('[data-album-mode]'), step=ev.target.closest('[data-album-step]');
+      if(ev.target.closest('[data-album-retry]')){loadPhotos();return;}
       if(b){albumMode=b.dataset.albumMode;renderAlbum();}
       else if(step){albumPage+=Number(step.dataset.albumStep);renderAlbum();}
     });
   }
-  var idb=null, db=function(){ return idb||(idb=new Promise(function(ok,no){ if(!window.indexedDB) return no();
+  var idb=null, db=function(){ return idb||(idb=new Promise(function(ok,no){ if(!window.indexedDB) return no(new Error('IndexedDB unavailable'));
     var r=indexedDB.open('tp-photos',1); r.onupgradeneeded=function(){ r.result.createObjectStore('p',{keyPath:'id'}); };
-    r.onsuccess=function(){ok(r.result)}; r.onerror=no; })); };
+    r.onsuccess=function(){var d=r.result;d.onversionchange=function(){d.close();idb=null;};ok(d);}; r.onerror=function(){no(r.error);}; }).catch(function(e){idb=null;throw e;})); };
   var tx=function(mode,fn){ return db().then(function(d){ return new Promise(function(ok,no){ var t=d.transaction('p',mode), q=fn(t.objectStore('p')); t.oncomplete=function(){ok(q&&q.result)}; t.onerror=t.onabort=no; }); }); };
   function shrink(file){ return new Promise(function(ok,no){ var img=new Image(), u=URL.createObjectURL(file);
     img.onload=function(){ var k=Math.min(1,1280/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
       c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u); c.toBlob(function(b){ b?ok(b):no(); },'image/jpeg',.82); };
-    img.onerror=no; img.src=u; }); }
-  tx('readonly',function(s){return s.getAll()}).then(function(rows){ photos=(rows||[]).filter(function(p){return p.trip===slug}); photos.forEach(function(p){p.url=URL.createObjectURL(p.blob)}); paintJr(); }).catch(function(){});
+    img.onerror=function(){URL.revokeObjectURL(u);no(new Error('Image decode failed'));}; img.src=u; }); }
+  function loadPhotos(){
+    if(photoWriting||photoDeleting)return;
+    photoState='loading';renderAlbum();
+    tx('readonly',function(s){return s.getAll()}).then(function(rows){
+      var next=(rows||[]).filter(function(p){return p.trip===slug&&p.blob instanceof Blob;});
+      next.forEach(function(p){p.url=URL.createObjectURL(p.blob);});photos.forEach(function(p){URL.revokeObjectURL(p.url);});photos=next;
+      photoState='ready';paintJr();
+    }).catch(function(){photoState='error';renderAlbum();});
+  }
+  loadPhotos();
   document.addEventListener('change',function(ev){ var inp=ev.target.closest('.jr-add input'); if(!inp||!inp.files.length) return; var id=inp.closest('.jr').dataset.jr, files=[].slice.call(inp.files,0,8);
-    Promise.all(files.map(function(f){ return shrink(f).then(function(b){ var rec={id:rid(),trip:slug,blk:id,blob:b,t:Date.now()}; return tx('readwrite',function(s){return s.put(rec)}).then(function(){ rec.url=URL.createObjectURL(b); photos.push(rec); }); }); }))
-      .then(function(){ jr.d[id]=true; LS.set(JK,jr); paintJr(); say('사진을 이 휴대폰에 저장했어요.'); }, function(){ paintJr(); say('사진을 저장하지 못했어요. 저장 공간을 확인해 주세요.'); });
-    inp.value=''; });
+    inp.value='';
+    if(photoState!=='ready'||photoWriting||photoDeleting){say('사진 저장소를 먼저 불러오거나 진행 중인 작업을 마친 뒤 다시 시도해 주세요.');return;}
+    photoWriting=true;
+    Promise.all(files.map(function(f){return shrink(f).then(function(b){return {id:rid(),trip:slug,blk:id,blob:b,t:Date.now()};});}))
+      .then(function(recs){return tx('readwrite',function(s){recs.forEach(function(rec){s.put(rec);});}).then(function(){return recs;});})
+      .then(function(recs){recs.forEach(function(rec){rec.url=URL.createObjectURL(rec.blob);photos.push(rec);});jr.d[id]=true;LS.set(JK,jr);paintJr();say('사진을 이 휴대폰에 저장했어요.');})
+      .catch(function(){say('사진을 저장하지 못했어요. 파일과 저장 공간을 확인해 주세요.');})
+      .finally(function(){photoWriting=false;}); });
   var pv=document.querySelector('.photoview'), pvId=null;
   document.addEventListener('click',function(ev){ var b=ev.target.closest('[data-pid]');
     if(b&&pv){ ev.stopPropagation(); var p=photos.filter(function(x){return x.id===b.dataset.pid})[0]; if(!p) return; pvId=p.id; pv.querySelector('img').src=p.url; if(pv.showModal) pv.showModal(); return; }
     var a=ev.target.closest('[data-pv]'); if(!a) return;
-    if(a.dataset.pv==='del'&&pvId){ var gone=pvId; tx('readwrite',function(s){return s.delete(gone)}).then(function(){ photos=photos.filter(function(x){return x.id!==gone}); paintJr(); }).catch(function(){}); }
+    if(a.dataset.pv==='del'&&pvId){
+      if(photoDeleting||photoWriting||photoState!=='ready')return;
+      if(!window.confirm('이 기기의 사진을 삭제할까요? 삭제하면 되돌릴 수 없습니다.'))return;
+      var gone=pvId;photoDeleting=true;a.disabled=true;
+      tx('readwrite',function(s){return s.delete(gone)}).then(function(){
+        var removed=photos.find(function(x){return x.id===gone;});if(removed)URL.revokeObjectURL(removed.url);
+        photos=photos.filter(function(x){return x.id!==gone});paintJr();
+        if(pv.open&&pvId===gone)pv.close();say('사진을 삭제했어요.');
+      }).catch(function(){say('삭제하지 못했어요. 사진은 그대로 두었습니다.');})
+      .finally(function(){photoDeleting=false;a.disabled=false;});return;
+    }
     pv.close(); },true);
   function paintJr(){
     renderAlbum();
@@ -1791,6 +1823,15 @@ function tpToolMatch(text,query){
 function tpPrepProgress(total,done){
   return {total:total,done:done,left:total-done,percent:total?Math.round(100*done/total):null};
 }
+function tpPrepDeadlineState(at,allDay,open,done,now){
+  if(done)return 'done';
+  if(!Number.isFinite(at)||!Number.isFinite(now))return 'unknown';
+  if(now<at)return 'scheduled';
+  var end=at+(allDay?864e5:0);
+  if(now<end)return 'action';
+  if(!open)return 'elapsed';
+  return now-end<=7*864e5?'action':'review';
+}
 (function(){
   var before=document.getElementById('before'), grid=before&&before.querySelector('.grid2');
   if(!grid)return;
@@ -1801,11 +1842,12 @@ function tpPrepProgress(total,done){
   var metrics=panel.querySelector('.prep-metrics'), count=panel.querySelector('.prep-count'), filter='all';
   var specs=[{label:'출발 전 확인',items:function(){return Array.from(grid.querySelectorAll('li[data-ck]'));},done:function(li){return li.getAttribute('aria-checked')==='true';}}];
   if(bag)specs.push({label:'캐리어 짐',items:function(){return Array.from(bag.querySelectorAll('li[data-bag]'));},done:function(li){return li.getAttribute('aria-checked')==='true';},open:'tool-bag'});
-  if(deadlines)specs.push({label:'예약 알림 확인',items:function(){return Array.from(deadlines.querySelectorAll('li.dl[data-store][data-id]'));},done:function(li){try{return !!(JSON.parse(localStorage.getItem(li.dataset.store)||'{}')||{})[li.dataset.id];}catch(e){return false;}}});
+  if(deadlines)specs.push({label:'예약 알림 확인',reservation:true,items:function(){return Array.from(deadlines.querySelectorAll('li.dl[data-store][data-id]'));},done:function(li){try{return !!(JSON.parse(localStorage.getItem(li.dataset.store)||'{}')||{})[li.dataset.id];}catch(e){return false;}}});
   specs.forEach(function(spec){
     var node=document.createElement('div');node.className='prep-metric';
     node.innerHTML='<div class="prep-metric-top"><b></b><span class="prep-value"></span></div><progress max="100" value="0"></progress><small></small>';
     node.querySelector('b').textContent=spec.label;node.querySelector('progress').setAttribute('aria-label',spec.label+' 체크 진행률');
+    if(spec.reservation){var btn=document.createElement('button');btn.type='button';btn.className='btn';btn.dataset.goto='tools';btn.textContent='예약 알림 보기';node.appendChild(btn);}
     if(spec.open){var btn=document.createElement('button');btn.type='button';btn.className='btn';btn.dataset.open=spec.open;btn.textContent='짐 목록 열기';node.appendChild(btn);}
     metrics.appendChild(node);spec.node=node;
   });
@@ -1816,6 +1858,12 @@ function tpPrepProgress(total,done){
     pending=false;
     specs.forEach(function(spec){
       var items=spec.items(), p=tpPrepProgress(items.length,items.filter(spec.done).length), n=spec.node, bar=n.querySelector('progress');
+      if(spec.reservation){
+        var states={done:0,scheduled:0,action:0,elapsed:0,review:0,unknown:0}, now=window.TPNow().getTime();
+        items.forEach(function(li){states[tpPrepDeadlineState(new Date(li.dataset.at).getTime(),li.dataset.allday==='1',li.classList.contains('k-open'),spec.done(li),now)]++;});
+        n.querySelector('.prep-value').textContent=states.done+'건 확인';bar.hidden=true;
+        n.querySelector('small').textContent='예정 '+states.scheduled+' · 확인할 시기 '+states.action+' · 마감일 경과 '+states.elapsed+' · 재확인 '+states.review+' · 시각 미상 '+states.unknown+'건. 실제 예약 여부는 별도 확인.';return;
+      }
       n.querySelector('.prep-value').textContent=p.percent===null?'항목 없음':p.percent+'%';
       bar.hidden=p.percent===null;bar.value=p.percent===null?0:p.percent;
       n.querySelector('small').textContent=p.total?p.done+' / '+p.total+'개 확인 · '+p.left+'개 남음':'등록된 항목이 없습니다.';
@@ -1827,13 +1875,14 @@ function tpPrepProgress(total,done){
       card.classList.toggle('prep-filtered',shown===0&&filter==='left');card.prepCount.textContent=done+' / '+rows.length+'개 완료';
       visible+=shown;total+=rows.length;
     });
-    count.textContent=filter==='left'&&visible===0?'미완료 항목이 없습니다.':visible+' / '+total+'개 표시';
+    count.textContent=total===0?'등록된 출발 전 체크 항목이 없습니다.':filter==='left'&&visible===0?'미완료 항목이 없습니다.':visible+' / '+total+'개 표시';
+    panel.querySelectorAll('[data-prep-filter]').forEach(function(b){b.disabled=total===0;});
   }
   function schedule(){if(!pending){pending=true;requestAnimationFrame(paint);}}
   panel.querySelectorAll('[data-prep-filter]').forEach(function(btn){btn.addEventListener('click',function(){filter=btn.dataset.prepFilter;panel.querySelectorAll('[data-prep-filter]').forEach(function(b){b.setAttribute('aria-pressed',String(b===btn));});paint();});});
   var observer=new MutationObserver(schedule);
   observer.observe(grid,{subtree:true,attributes:true,attributeFilter:['aria-checked']});
   if(bag)observer.observe(bag,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-checked']});
-  ['tp-dl','tp-dl-set','storage','pageshow'].forEach(function(ev){(ev==='storage'||ev==='pageshow'?window:document).addEventListener(ev,schedule);});
+  ['tp-dl','tp-dl-set','tp-dl-painted','storage','pageshow'].forEach(function(ev){(ev==='storage'||ev==='pageshow'?window:document).addEventListener(ev,schedule);});
   paint();
 })();
