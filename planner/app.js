@@ -1,3 +1,17 @@
+// 11.2: one notification timer and one visible status, including modal contexts.
+window.TPNotify=(function(){
+  var timer, node=document.querySelector('.toast'), active=null;
+  function hide(){if(!active)return;active.hidden=true;active.textContent='';if(active!==node)active.remove();active=null;}
+  return function(message,ms){
+    clearTimeout(timer);hide();
+    var focused=document.activeElement, dialog=focused&&focused.closest('dialog[open]');
+    if(!dialog){var dialogs=document.querySelectorAll('dialog[open]');dialog=dialogs[dialogs.length-1];}
+    if(dialog){active=document.createElement('div');active.className='toast toast-in-dialog';active.setAttribute('role','status');active.setAttribute('aria-live','polite');dialog.appendChild(active);}
+    else active=node;
+    if(!active)return;
+    active.hidden=false;active.textContent=String(message);timer=setTimeout(hide,ms||3200);
+  };
+})();
 // 미리보기: 주소 뒤에 ?now=2027-03-01T19:30 을 붙이면 그 시각인 것처럼 보여 준다
 window.TPNow=function(){var q=new URLSearchParams(location.search).get('now'); return q?new Date(q):new Date();};
 // 날짜별 지도: 외부 링크와 화면 안 선택을 분리한다. 검색 지도는 클릭할 때만 불러온다.
@@ -119,8 +133,7 @@ function tpRouteStep(current,delta,count){
 
 // 일행에게 공유: 휴대폰 공유 시트(문자·카카오톡), 없으면 링크 복사
 (function(){
-  var toast=document.querySelector('.toast'), timer;
-  function say(msg){ if(!toast) return; toast.textContent=msg; toast.hidden=false; clearTimeout(timer); timer=setTimeout(function(){toast.hidden=true},2600); }
+  function say(msg){window.TPNotify(msg,2600);}
   document.querySelectorAll('button.share').forEach(function(b){
     b.addEventListener('click',function(){
       var url=location.href.split('#')[0], title=b.dataset.title||document.title;
@@ -251,7 +264,7 @@ function tpRouteStep(current,delta,count){
   var saved={}, draft=null, me=null;
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-  function toast(m){var t=document.querySelector('.toast'); if(!t) return; t.textContent=m; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){t.hidden=true},2600);}
+  function toast(m){window.TPNotify(m,2600);}
   function hdr(){return {'apikey':sb.key,'Authorization':'Bearer '+sb.key,'Content-Type':'application/json'};}
 
   // saved: { 장소이름: [이름, ...] }
@@ -432,7 +445,7 @@ function tpEqualSettlement(summary,names,scale){
   var esc=function(x){ return String(x||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); };
   function writeLocal(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ say('기기에 저장하지 못했어요. 저장 공간이나 브라우저 설정을 확인해 주세요.'); return false; } }
   var fmt=function(n){return Math.round(n).toLocaleString('ko-KR')};
-  var say=function(m){var t=document.querySelector('.toast'); if(!t) return; t.textContent=m; t.hidden=false; clearTimeout(say.t); say.t=setTimeout(function(){t.hidden=true},3200);};
+  var say=function(m){window.TPNotify(m,3200);};
   var tzNow=function(tz){return new Date(new Date().toLocaleString('en-US',{timeZone:tz}))};
   var q=new URLSearchParams(location.search).get('now'); // 미리보기: ?now=2027-02-27T13:30
   var localNow=function(){ return q?new Date(q):tzNow(C.timezone||'Asia/Tokyo'); };
@@ -1146,7 +1159,7 @@ function tpEqualSettlement(summary,names,scale){
 
 // ---------------------------------------------------------------- 내려받기·연동: 수식 복사, 내 지출 CSV
 (function(){
-  var say=function(m){var t=document.querySelector('.toast'); if(!t) return; t.textContent=m; t.hidden=false; clearTimeout(say.t); say.t=setTimeout(function(){t.hidden=true},3600);};
+  var say=function(m){window.TPNotify(m,3600);};
   document.addEventListener('click',function(ev){
     var c=ev.target.closest('[data-copy]');
     if(c){ var txt=c.dataset.copy, then=c.dataset.then, win=then?window.open('about:blank','_blank'):null;
@@ -1708,9 +1721,9 @@ function tpEqualSettlement(summary,names,scale){
 // 이 여행에서 찾기: 팝업(장소·시간표·후보·도구)과 화면 제목을 한 번에 찾아 바로 연다
 (function(){
   var dlg=document.getElementById('find'); if(!dlg) return;
-  var inp=dlg.querySelector('.find-q'), out=dlg.querySelector('.find-r'), idx=null, findLimit=40;
+  var inp=dlg.querySelector('.find-q'), out=dlg.querySelector('.find-r'), count=dlg.querySelector('.find-count'), category=dlg.querySelector('.find-kind'), idx=null, findLimit=40, composing=false;
   var esc=function(x){ return String(x||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); };
-  var norm=function(x){ return String(x||'').toLowerCase().replace(/\s+/g,' ').trim(); };
+  var norm=tpFindNormalize;
   var KIND={blk:'일정',pl:'장소',cg:'후보',alt:'플랜 B',tool:'도구',ov:'준비'};
   function build(){
     idx=[];
@@ -1718,7 +1731,7 @@ function tpEqualSettlement(summary,names,scale){
       if(/^(find|welcome|sync-in|picks-all)$/.test(d.id)) return;
       var t=d.querySelector('.sheet-h b'), sub=d.querySelector('.sheet-h small'); if(!t) return;
       var k=d.id.split('-')[0];
-      idx.push({open:d.id,kind:KIND[k]||'보기',t:t.textContent.trim(),s:sub?sub.textContent.trim():'',b:norm(d.querySelector('.sheet-b').textContent).slice(0,1500)});
+      idx.push({open:d.id,kind:KIND[k]||'보기',t:t.textContent.trim(),s:sub?sub.textContent.trim():'',b:norm(d.querySelector('.sheet-b')?.textContent||'').slice(0,1500)});
     });
     document.querySelectorAll('main section[id] > h2, main section[id] .card > h3').forEach(function(h){
       var sec=h.closest('section[id]'); idx.push({go:sec.id,kind:'화면',t:h.textContent.trim(),s:'',b:''});
@@ -1729,24 +1742,26 @@ function tpEqualSettlement(summary,names,scale){
   }
   function run(){
     if(!idx) build();
-    var q=norm(inp.value); if(!q){ out.innerHTML='<li class="find-empty">장소 이름, 음식, 도구 이름, "2일차"처럼 써 보세요.</li>'; return; }
-    var ws=q.split(' '), hits=[];
-    idx.forEach(function(x){ var tt=norm(x.t+' '+x.s), score=0;
-      for(var i=0;i<ws.length;i++){ var w=ws[i]; if(tt.indexOf(w)>=0) score+=tt.indexOf(w)===0?3:2; else if(x.b.indexOf(w)>=0) score+=1; else return; }
-      hits.push([score,x]); });
-    hits.sort(function(a,b){return b[0]-a[0]});
-    out.innerHTML=hits.length?hits.slice(0,findLimit).map(function(h){ var x=h[1],
+    var q=norm(inp.value), kind=category.value, hits=tpFindRank(idx,q,kind);
+    if(!q&&!kind){out.innerHTML='<li class="find-empty">장소 이름, 음식, 도구 이름, "2일차"처럼 써 보세요.</li>';count.textContent='검색어 또는 분류를 선택하세요.';return;}
+    count.textContent=hits.length?'총 '+hits.length+'개 · '+Math.min(findLimit,hits.length)+'개 표시':'일치하는 결과가 없습니다.';
+    out.innerHTML=hits.length?hits.slice(0,findLimit).map(function(h){var x=h,
       attr=x.open?'data-open="'+esc(x.open)+'"':x.go?'data-goto="'+esc(x.go)+'"':'data-tile="'+x.tile+'"';
-      return '<li><button type="button" '+attr+'><em>'+esc(x.kind)+'</em><b>'+esc(x.t)+'</b>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</button></li>'; }).join('')
+      return '<li><button type="button" data-find-result '+attr+'><em>'+esc(x.kind)+'</em><b>'+esc(x.t)+'</b>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</button></li>';}).join('')
       :'<li class="find-empty">찾는 게 없어요. 다른 말로 써 보세요.</li>';
-    if(hits.length){ var count=document.createElement('li');count.className='find-empty';count.setAttribute('role','status');count.textContent='총 '+hits.length+'개 · '+Math.min(findLimit,hits.length)+'개 표시';out.prepend(count); }
     if(!hits.length||hits.length>findLimit){var li=document.createElement('li'),action=document.createElement('button');action.type='button';action.className='ux-more';action.dataset.findAction=hits.length?'more':'reset';action.textContent=hits.length?'검색 결과 더 보기':'검색 초기화';li.appendChild(action);out.appendChild(li);}
   }
-  inp.addEventListener('input',function(){findLimit=40;run();});
-  out.addEventListener('click',function(ev){ var a=ev.target.closest('[data-find-action]');if(a){if(a.dataset.findAction==='reset'){inp.value='';findLimit=40;run();inp.focus();}else{var old=findLimit;findLimit+=40;run();var next=out.querySelectorAll('button:not([data-find-action])')[old];if(next)next.focus();}return;}
+  function results(){return Array.from(out.querySelectorAll('button[data-find-result]'));}
+  inp.addEventListener('compositionstart',function(){composing=true;});
+  inp.addEventListener('compositionend',function(){composing=false;findLimit=40;run();});
+  inp.addEventListener('input',function(){if(composing)return;findLimit=40;run();});
+  category.addEventListener('change',function(){findLimit=40;run();});
+  inp.addEventListener('keydown',function(ev){if(composing||ev.isComposing||ev.keyCode===229)return;var list=results();if(!list.length)return;if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();list[ev.key==='ArrowDown'?0:list.length-1].focus();}else if(ev.key==='Enter'){ev.preventDefault();list[0].click();}});
+  out.addEventListener('keydown',function(ev){var list=results(),i=list.indexOf(ev.target);if(i<0)return;var next=tpFindNext(i,ev.key,list.length);if(next===null)return;ev.preventDefault();if(next<0)inp.focus();else list[next].focus();});
+  out.addEventListener('click',function(ev){ var a=ev.target.closest('[data-find-action]');if(a){if(a.dataset.findAction==='reset'){inp.value='';category.value='';findLimit=40;run();inp.focus();}else{var old=findLimit;findLimit+=40;run();var next=out.querySelectorAll('button:not([data-find-action])')[old];if(next)next.focus();}return;}
     var b=ev.target.closest('[data-tile]'); if(!b) return; dlg.close(); document.body.classList.remove('sheet-open');
     var el=document.querySelector('.tools .tool[data-fi="'+b.dataset.tile+'"]'); if(el) el.click(); });
-  new MutationObserver(function(){ if(dlg.open){ run(); setTimeout(function(){inp.focus()},60); } }).observe(dlg,{attributes:true,attributeFilter:['open']});
+  new MutationObserver(function(){ if(dlg.open){ idx=null;findLimit=40;run(); setTimeout(function(){if(dlg.open)inp.focus()},60); } }).observe(dlg,{attributes:true,attributeFilter:['open']});
 })();
 
 // Lucian 019/027/039/049/092: travel library, inclusive dates and hold priority.
@@ -1913,3 +1928,13 @@ function tpJourneyFraction(top,height,viewport){return Math.max(0,Math.min(1,(vi
   if(reduced.addEventListener)reduced.addEventListener('change',schedule);
   document.addEventListener('click',schedule);schedule();
 })();
+
+/* 11.1: actual indexed results, no generated suggestions or query storage. */
+function tpFindNormalize(x){return String(x||'').normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();}
+function tpFindRank(rows,q,kind){
+  q=tpFindNormalize(q);var words=q?q.split(' '):[];
+  return rows.map(function(x,i){if(kind&&x.kind!==kind)return null;var title=tpFindNormalize(x.t),txt=tpFindNormalize(x.t+' '+x.s),body=tpFindNormalize(x.b),score=q&&title===q?12:q&&title.indexOf(q)===0?5:0;
+    for(var j=0;j<words.length;j++){var w=words[j];if(txt.indexOf(w)>=0)score+=txt.indexOf(w)===0?3:2;else if(body.indexOf(w)>=0)score+=1;else return null;}return {x:x,i:i,score:score};
+  }).filter(Boolean).sort(function(a,b){return b.score-a.score||a.i-b.i;}).map(function(h){return h.x;});
+}
+function tpFindNext(i,key,count){if(!count)return null;if(key==='ArrowUp')return i-1;if(key==='ArrowDown')return Math.min(count-1,i+1);if(key==='Home')return 0;if(key==='End')return count-1;return null;}
