@@ -1,3 +1,25 @@
+// 11.3: shared confirmation. Explicit affirmative button only, cancellation is the default.
+window.TPConfirm=(function(){
+  var pending=false;
+  return function(options){
+    if(pending)return Promise.resolve(false);
+    if(!window.HTMLDialogElement||!HTMLDialogElement.prototype.showModal)return Promise.resolve(window.confirm(options.title+'\n'+options.message));
+    pending=true;
+    return new Promise(function(resolve){
+      var d=document.createElement('dialog');d.className='tp-confirm';d.setAttribute('aria-labelledby','tp-confirm-title');d.setAttribute('aria-describedby','tp-confirm-message');
+      d.innerHTML='<div class="tp-confirm-inner"><h2 id="tp-confirm-title"></h2><p id="tp-confirm-message"></p><div class="tp-confirm-actions"><button type="button" class="btn" data-confirm-cancel autofocus>취소</button><button type="button" class="btn" data-confirm-accept></button></div></div>';
+      d.querySelector('h2').textContent=options.title;d.querySelector('p').textContent=options.message;
+      var yes=d.querySelector('[data-confirm-accept]'),no=d.querySelector('[data-confirm-cancel]'),previous=document.activeElement,accepted=false,finished=false;
+      yes.textContent=options.accept||'확인';yes.classList.add(options.danger?'tp-danger':'primary');
+      function finish(){if(finished)return;finished=true;pending=false;d.remove();if(previous&&previous.isConnected)previous.focus({preventScroll:true});resolve(accepted);}
+      yes.addEventListener('click',function(){accepted=true;d.close();});no.addEventListener('click',function(){d.close();});
+      d.addEventListener('cancel',function(ev){ev.preventDefault();d.close();});
+      d.addEventListener('close',finish,{once:true});document.body.appendChild(d);
+      try{d.showModal();no.focus({preventScroll:true});}catch(e){finish();}
+    });
+  };
+})();
+function tpLoadingMarkup(count,kind){var n=Math.max(1,Math.min(6,Number(count)||3));return '<div class="tp-skeleton '+(kind==='photo'?'tp-skeleton-photo':'')+'" aria-hidden="true">'+Array.from({length:n},function(){return '<span></span>';}).join('')+'</div>';}
 // 11.2: one notification timer and one visible status, including modal contexts.
 window.TPNotify=(function(){
   var timer, node=document.querySelector('.toast'), active=null;
@@ -823,7 +845,7 @@ function tpEqualSettlement(summary,names,scale){
     if(photoState!=='ready'){
       status.textContent=photoState==='loading'?'사진 불러오는 중':'사진 조회 실패';
       album.querySelector('.album-nav').hidden=true;
-      body.innerHTML=photoState==='loading'?'<p class="album-empty" role="status">저장된 사진을 불러오는 중입니다.</p>':'<div class="album-empty" role="status">사진 저장소를 열지 못했습니다. 저장된 사진이 없다는 뜻은 아닙니다. <button type="button" class="btn" data-album-retry>다시 불러오기</button></div>';
+      body.innerHTML=photoState==='loading'?tpLoadingMarkup(3,'photo')+'<p class="album-empty" role="status">저장된 사진을 불러오는 중입니다.</p>':'<div class="album-empty" role="status">사진 저장소를 열지 못했습니다. 저장된 사진이 없다는 뜻은 아닙니다. <button type="button" class="btn" data-album-retry>다시 불러오기</button></div>';
       return;
     }
     body.innerHTML=stack&&rows.length?'<button type="button" class="album-pile" data-album-expand aria-label="사진 '+rows.length+'장 펼치기">'+selected.map(function(p,i){return '<span class="album-polaroid" style="--pile-index:'+i+'"><img src="'+esc(p.url)+'" alt="" decoding="async"></span>';}).join('')+'<span class="album-pile-label">사진 '+rows.length+'장 펼치기 ›</span></button>':selected.length?selected.map(function(p){return '<figure class="album-photo">'+thumb(p)+'<figcaption>'+esc(albumLabel(p))+'</figcaption></figure>';}).join(''):'<p class="album-empty">이 날짜에 저장한 사진이 없습니다. 일정 상세에서 사진을 추가할 수 있어요.</p>';
@@ -880,13 +902,15 @@ function tpEqualSettlement(summary,names,scale){
       .catch(function(){say('사진을 저장하지 못했어요. 파일과 저장 공간을 확인해 주세요.');})
       .finally(function(){photoWriting=false;}); });
   var pv=document.querySelector('.photoview'), pvId=null;
-  document.addEventListener('click',function(ev){ var b=ev.target.closest('[data-pid]');
+  document.addEventListener('click',async function(ev){ var b=ev.target.closest('[data-pid]');
     if(b&&pv){ ev.stopPropagation(); if(photoDeleting)return; if(album&&album.contains(b)&&Date.now()<suppressUntil)return; var p=photos.filter(function(x){return x.id===b.dataset.pid})[0]; if(!p) return; pvId=p.id; pv.querySelector('img').src=p.url; if(pv.showModal&&!pv.open) pv.showModal(); return; }
     var a=ev.target.closest('[data-pv]'); if(!a) return;
     if(a.dataset.pv==='del'&&pvId){
       if(photoDeleting||photoWriting||photoState!=='ready')return;
-      if(!window.confirm('이 기기의 사진을 삭제할까요? 삭제하면 되돌릴 수 없습니다.'))return;
-      var gone=pvId;photoDeleting=true;a.disabled=true;
+      var gone=pvId;
+      if(!await window.TPConfirm({title:'사진 삭제',message:'이 기기의 사진을 삭제합니다. 삭제하면 되돌릴 수 없습니다.',accept:'삭제',danger:true}))return;
+      if(photoDeleting||photoWriting||photoState!=='ready'||pvId!==gone||!pv.open)return;
+      photoDeleting=true;a.disabled=true;
       tx('readwrite',function(s){return s.delete(gone)}).then(function(){
         var removed=photos.find(function(x){return x.id===gone;});if(removed)URL.revokeObjectURL(removed.url);
         photos=photos.filter(function(x){return x.id!==gone});paintJr();
@@ -1042,7 +1066,7 @@ function tpEqualSettlement(summary,names,scale){
         writes['tp-'+group+'-'+slug]=JSON.stringify(data.records[group]);
       });
       if(!validateSync(payload,true)||Object.values(data.records).some(function(v){return v===null})) throw new Error('backup records');
-      if(confirm('백업에 있는 항목으로 이 기기의 기록을 바꿀까요?')&&commitRecords(writes)) location.reload();
+      if(await window.TPConfirm({title:'백업 복원',message:'백업에 있는 항목으로 이 기기의 기록을 바꿉니다. 현재 기록 중 같은 항목이 덮어써질 수 있습니다.',accept:'기록 복원',danger:true})&&commitRecords(writes)) location.reload();
     }catch(err){say('이 백업을 열 수 없어요. 같은 여행에서 만든 파일인지 확인해 주세요.');}
   });
   var syncMe=document.querySelector('.sync-me');
