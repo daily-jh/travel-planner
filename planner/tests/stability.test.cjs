@@ -216,3 +216,9 @@ test('loading placeholder is bounded and does not expose fake travel data',()=>{
  const src=read('app.js');const start=src.indexOf('function tpLoadingMarkup('),end=src.indexOf('\n// 11.2:',start);const f=vm.runInNewContext(src.slice(start,end)+'\ntpLoadingMarkup');
  assert.equal((f(99,'photo').match(/<span>/g)||[]).length,6);assert.equal((f(-1,'rows').match(/<span>/g)||[]).length,1);assert.ok(f(3,'photo').includes('aria-hidden="true"'));assert.ok(!f(3,'rows').includes('tp-skeleton-photo'));
 });
+
+
+test('reflow movement uses old minus new position and ignores unchanged coordinates',()=>{
+ const src=read('app.js');const start=src.indexOf('function tpReflowDelta('),end=src.indexOf('window.TPReflow=',start);const f=vm.runInNewContext(src.slice(start,end)+'\ntpReflowDelta');
+ assert.deepEqual(Array.from(f({left:30,top:40},{left:10,top:80})),[20,-40]);assert.equal(f({left:0,top:0},{left:0,top:.4}),null);assert.equal(f(null,{left:0,top:0}),null);assert.equal(f({left:NaN,top:0},{left:0,top:0}),null);
+});
