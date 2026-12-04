@@ -187,3 +187,10 @@ test('candidate coordinate validation and zoom-dependent clustering',()=>{
  assert.deepEqual(Array.from(f.cluster(rows,project(100),54),g=>Array.from(g,p=>p.id)),[[1,2],[3]]);
  assert.deepEqual(Array.from(f.cluster(rows,project(1000),54),g=>Array.from(g,p=>p.id)),[[1],[2],[3]]);
 });
+
+
+test('near map clusters adjacent cell boundary points consistently regardless of filter sort',()=>{
+ const src=read('live.js');const f=vm.runInNewContext(src.slice(src.indexOf('function tpCoordValid('))+'\ntpClusterPoints');
+ const p=[{id:2,xy:[37,127],q:[55,0]},{id:1,xy:[37,127],q:[53,0]},{id:3,xy:[37,127],q:[160,0]}];
+ assert.deepEqual(Array.from(f(p,x=>x.q,54),g=>Array.from(g,x=>x.id)),[[1,2],[3]]);
+});
