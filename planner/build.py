@@ -815,17 +815,17 @@ def render_trip(slug, t):
         w(budget_chart(t, b) + '</section>')
 
     # 6. 출발 전 확인
-    bf = t.get("before")
+    bf = t.get("before") or {}
+    w(f'<section id="before"><h2>출발 전 확인</h2><p class="lead">{rich(bf.get("note", ""))}</p><div class="grid2">')
     if bf:
-        w(f'<section id="before"><h2>출발 전 확인</h2><p class="lead">{rich(bf.get("note", ""))}</p><div class="grid2">')
         dlk = deadlines.before_links(t)  # 예약 알림과 같은 항목은 '했어요'와 체크가 함께 움직인다
-        for title, items in bf["lists"]:
+        for title, items in bf.get("lists", []):
             w(f'<div class="card"><h3>{e(title)}</h3><ul class="todo" role="group" aria-label="{e(title)}">'
               + "".join(f'<li tabindex="0" role="checkbox" aria-checked="false" data-ck="{e(title)}-{n}"'
                         + (f' data-dlid="{e(dlk[(title, n)])}"' if (title, n) in dlk else "")
                         + f'><span class="box"></span><span>{rich(x)}'
                         + ('<em class="dl-tag" hidden></em>' if (title, n) in dlk else "") + '</span></li>' for n, x in enumerate(items)) + '</ul></div>')
-        w('</div></section>')
+    w('</div></section>')
     w(extras.export_section(slug, t))
     w('<p><a class="btn" href="../../#travel-work">전체 장소 보관함 · 여행 만들기</a></p></main>')
     if FEEDBACK:

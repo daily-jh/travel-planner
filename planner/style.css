@@ -1874,3 +1874,6 @@ dialog.sheet .sheet-b{min-height:0;overscroll-behavior:contain}
 .near-sheet-sizes .btn:focus-visible,.nm-controls .btn:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 @media(max-width:640px){dialog#tool-near[data-near-size=compact]{max-height:45vh}dialog#tool-near[data-near-size=medium]{max-height:85vh}dialog#tool-near[data-near-size=full]{max-height:96vh}
 @supports(height:100dvh){dialog#tool-near[data-near-size=compact]{max-height:45dvh}dialog#tool-near[data-near-size=medium]{max-height:85dvh}dialog#tool-near[data-near-size=full]{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 8px)}}}
+
+/* 10.1 stability: explicit status, readable empty states. */
+.prep-filter button:disabled{opacity:.5;cursor:default}.album-empty [data-album-retry]{margin-top:8px;min-height:44px}.album-empty{line-height:1.6}.pv-bar button:disabled{opacity:.5;cursor:wait}
