@@ -97,7 +97,7 @@ function tpNearOrder(a,b,mode){
     coordForm.querySelector('[data-ncoord-clear]').disabled=!tpCoordValid(localCoords[coordKey(x)]);
     coordForm.scrollIntoView({block:'nearest'});coordForm.elements.lat.focus({preventScroll:true});
   }
-  function clusterStatus(msg){if(clusterView)clusterView.querySelector('.near-cluster-status').textContent=msg;}
+  function clusterStatus(msg){if(clusterView){clusterView.querySelector('.near-cluster-status').textContent=msg;var loading=clusterView.querySelector('.near-cluster-loading');if(loading)loading.hidden=!clusterLoading;clusterView.setAttribute('aria-busy',String(clusterLoading));}}
   function resetCluster(){clusterGeneration++;clusterLoading=false;lastClusterKey='';lastSelectedId=null;tileFailed=false;if(clusterResize){clusterResize.disconnect();clusterResize=null;}if(clusterMap){clusterMap.remove();clusterMap=null;clusterLayer=null;}if(clusterView)clusterView.querySelector('.near-cluster-members').replaceChildren();}
   function closeCluster(){clusterOpen=false;resetCluster();if(clusterView)clusterView.hidden=true;if(coordPanel){coordPanel.querySelector('[data-ncluster-open]').setAttribute('aria-expanded','false');coordPanel.querySelector('[data-ncluster-close]').hidden=true;coordPanel.querySelector('[data-ncluster-fit]').hidden=true;}}
   function loadClusterLibrary(){
@@ -291,9 +291,13 @@ function tpNearOrder(a,b,mode){
         function(){ if(generation!==gpsGeneration||!nd||!nd.open)return;say('위치를 못 가져왔어요. 설정에서 이 사이트 위치 허용을 켜 주세요. 지금은 '+(nowArea?nowArea+' 기준':'권역 기준')+'으로 보여 줄게요.'); },{enableHighAccuracy:true,timeout:10000,maximumAge:120000}); }
     var s=ev.target.closest('[data-swapto]'); if(s&&swapFor){ var original=blockFor(swapFor);if(!original)return;
       var caution=original.alert||(original.fl||[]).indexOf('rsv')>=0;
-      if(!window.confirm((caution?'예약·도착 마감이 있는 일정입니다. 실제 예약은 변경되지 않습니다.\n':'')+original.time+' · '+(PL.w[swapFor]||original.place)+' → '+s.dataset.swapto+'\n장소만 변경합니다. 이동시간·영업시간·기존 예약은 별도 확인해 주세요. 계속할까요?'))return;
-      PL.w[swapFor]=s.dataset.swapto; delete PL.s[swapFor]; var id=swapFor; swapFor=null; savePlan();
-      var d=document.getElementById('tool-near'); if(d&&d.open) d.close(); say(s.dataset.swapto+'(으)로 바꿨어요.'); setTimeout(function(){ openSheet(id); },300); }
+      var targetId=swapFor, targetName=s.dataset.swapto, previousName=PL.w[targetId]||original.place;
+      window.TPConfirm({title:'일정 장소 변경',message:(caution?'예약·도착 마감이 있는 일정입니다. 실제 예약은 변경되지 않습니다.\n':'')+original.time+' · '+previousName+' → '+targetName+'\n장소만 변경합니다. 이동시간·영업시간·기존 예약은 별도 확인해 주세요.',accept:'장소 변경'}).then(function(ok){
+        if(!ok||swapFor!==targetId||!nd||!nd.open||(PL.w[targetId]||original.place)!==previousName)return;
+        PL.w[targetId]=targetName;delete PL.s[targetId];swapFor=null;savePlan();
+        nd.close();say(targetName+'(으)로 바꿨어요.');setTimeout(function(){openSheet(targetId);},350);
+      }); }
+
   });
   document.addEventListener('change',function(ev){ var se=ev.target.closest('[data-nsel]'); if(!se||!nearUl._list) return; var x=nearUl._list[+se.dataset.nsel].x; if(se.value) NA[x.n]=se.value; else delete NA[x.n]; LS.set(NAK,NA); renderNear(); say(se.value?x.n+' → '+se.value+'(으)로 기억할게요.':'지웠어요.'); });
   var nd=document.getElementById('tool-near'), sheetDrag=null;
@@ -375,7 +379,9 @@ function tpNearOrder(a,b,mode){
     }
     function loadPics(){ return tx('readonly',function(s){return s.getAll()}).then(function(rows){ Object.keys(pics).forEach(function(k){ pics[k].forEach(drop); }); pics={};
       (rows||[]).filter(function(r){return r.trip===slug}).sort(function(a,b){return a.t-b.t}).forEach(function(r){ (pics[r.slot]=pics[r.slot]||[]).push(addUrl(r)); }); paintVault(); }); }
-    loadPics().then(function(){vaultReady=true;}).catch(function(){say('보관함 파일을 읽지 못했습니다. 새로고침 후 다시 확인해 주세요.');});
+    vUl.setAttribute('aria-busy','true');vUl.innerHTML='<li class="vault-load">'+tpLoadingMarkup(3,'rows')+'<p role="status">보관함 파일을 불러오는 중입니다.</p></li>';
+    loadPics().then(function(){vaultReady=true;}).catch(function(){vUl.innerHTML='<li class="vault-load"><p role="status">보관함 파일을 읽지 못했습니다. 저장된 파일이 없다는 뜻은 아닙니다. 새로고침 후 다시 확인해 주세요.</p><button type="button" class="btn" data-vreload>새로고침</button></li>';}).finally(function(){vUl.setAttribute('aria-busy','false');});
+    vUl.addEventListener('click',function(ev){if(ev.target.closest('[data-vreload]'))location.reload();});
     vUl.addEventListener('input',function(ev){ var i=ev.target.closest('.v-num'); if(!i) return; if(vaultBusy){i.value=V.t[i.closest('li').dataset.v]||'';return;} var id=i.closest('li').dataset.v; if(i.value) V.t[id]=i.value.slice(0,80); else delete V.t[id]; LS.set(VK,V); });
     vUl.addEventListener('change',function(ev){ var i=ev.target.closest('.v-num'); if(i){ paintVault(); return; }
       var inp=ev.target.closest('input[type=file]'); if(!inp||!inp.files.length) return; var id=inp.closest('li').dataset.v, fs=[].slice.call(inp.files,0,6); inp.value='';
@@ -394,10 +400,11 @@ function tpNearOrder(a,b,mode){
       var remove=!!ev.target.closest('[data-vrm]'), empty=!!ev.target.closest('[data-vdel]');
       if(remove||empty){deleteVaultSlot(id,remove);return;}
     });
-    function deleteVaultSlot(id,remove){
+    async function deleteVaultSlot(id,remove){
       if(!vaultReady||vaultBusy){say('보관함 작업이 끝난 뒤 다시 시도해 주세요.');return;}
       var slot=slots().find(function(s){return s.id===id;});if(!slot||remove&&!slot.mine)return;
-      if(!window.confirm('「'+slot.label+'」 '+(remove?'칸을 삭제':'내용을 비우기')+'할까요? 이 기기의 파일과 메모가 지워지며 되돌릴 수 없습니다.'))return;
+      if(!await window.TPConfirm({title:remove?'보관함 칸 삭제':'보관함 내용 비우기',message:'「'+slot.label+'」의 이 기기 파일과 메모가 지워지며 되돌릴 수 없습니다.',accept:remove?'칸 삭제':'내용 비우기',danger:true}))return;
+      if(!vaultReady||vaultBusy||!slots().some(function(s){return s.id===id;}))return;
       vaultBusy=true;
       tx('readwrite',function(s){
         var request=s.openCursor();request.onsuccess=function(){var cursor=request.result;if(!cursor)return;var row=cursor.value;if(row.trip===slug&&row.slot===id)cursor.delete();cursor.continue();};
