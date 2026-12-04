@@ -152,17 +152,17 @@ def sheets(t):
         kws = NEAR_KW["ko-KR" if B.domestic(t) else B.lang(t)["code"]] if (B.domestic(t) or B.lang(t)["code"] in NEAR_KW) else []
         chips = "".join(f'<button type="button" data-nkw="{e(q)}" aria-pressed="false">{e(k)}</button>' for k, q in kws)
         visit_filter = '<button type="button" data-nf="visit" aria-pressed="false">관광·핫플</button>' if any(c.get("near_kind") == "visit" for c in t.get("candidates", [])) else ""
-        out.append(B.sheet("tool-near", "주변 대안", "줄이 너무 길거나 문을 닫았을 때", f'''<div class="near-top"><div class="seg near-f" role="group" aria-label="종류"><button type="button" data-nf="all" aria-pressed="true">전체</button><button type="button" data-nf="eat" aria-pressed="false">식사</button><button type="button" data-nf="cafe" aria-pressed="false">카페</button><button type="button" data-nf="shop" aria-pressed="false">쇼핑</button>{visit_filter}</div>
+        out.append(B.sheet("tool-near", "주변 대안", "줄이 너무 길거나 문을 닫았을 때", f'''<div class="near-sheet-sizes" role="group" aria-label="주변 대안 창 높이"><button type="button" class="btn" data-nsize="compact" aria-pressed="false">작게</button><button type="button" class="btn" data-nsize="medium" aria-pressed="true">기본</button><button type="button" class="btn" data-nsize="full" aria-pressed="false">크게</button></div><div class="near-top"><div class="seg near-f" role="group" aria-label="종류"><button type="button" data-nf="all" aria-pressed="true">전체</button><button type="button" data-nf="eat" aria-pressed="false">식사</button><button type="button" data-nf="cafe" aria-pressed="false">카페</button><button type="button" data-nf="shop" aria-pressed="false">쇼핑</button>{visit_filter}</div>
 <button type="button" class="btn near-gps">◎ 내 위치로 찾기</button></div>
 <div class="near-tools">
 <label>후보 검색<input type="search" class="near-q" placeholder="장소·권역·종류" autocomplete="off"></label>
-<label>정렬<select class="near-sort"><option value="recommended">기존 추천순</option><option value="distance">권역 거리순</option><option value="rating">등록 평점순</option></select></label>
+<label>권역별 후보<select class="near-area-filter"><option value="">전체 권역</option></select></label><label>정렬<select class="near-sort"><option value="recommended">기존 추천순</option><option value="distance">권역 거리순</option><option value="rating">등록 평점순</option></select></label>
 <label class="near-open-filter"><input type="checkbox" class="near-open-only"> 영업 중 추정 후보만</label>
 <button type="button" class="btn near-reset">필터 초기화</button><span class="near-count" role="status"></span></div>
 <div class="near-swap-context" hidden></div>
 <section class="near-compare card" hidden aria-label="후보 비교"><div class="near-compare-head"><b>후보 비교 (최대 3곳)</b><button type="button" class="btn near-clear">비교 비우기</button></div><div class="near-compare-list"></div></section>
-<div class="near-map" hidden><div class="nm-frame"><iframe title="내 위치 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
-<div class="nm-bar"><span class="nm-cap"></span><button type="button" class="nm-me">내 위치만</button><a class="nm-open" href="#" target="_blank" rel="noopener">{B.MAP["name"]} 앱 ↗</a></div>
+<div class="near-map" hidden><div class="nm-frame"><iframe title="선택 장소 또는 내 위치 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+<div class="nm-bar"><span class="nm-cap" role="status"></span><button type="button" class="nm-me">내 위치만</button><a class="nm-open" href="#" target="_blank" rel="noopener">{B.MAP["name"]} 앱 ↗</a></div><div class="nm-controls"><button type="button" class="btn" data-nstep="-1">‹ 이전 후보</button><button type="button" class="btn" data-nstep="1">다음 후보 ›</button><button type="button" class="btn" data-nlocate>목록에서 보기</button><button type="button" class="btn" data-nclose>지도 닫기</button></div>
 {f'<p class="nm-kh">내 위치 근처에서 바로 찾기 · 실제 영업 여부는 지도 앱이 보여 줘요</p><div class="nm-kw">{chips}</div>' if chips else ''}</div>
 <p class="near-where lead"></p><ul class="near" aria-live="polite"></ul>
 <p class="lead" style="font-size:12.5px;margin:12px 0 0">아직 일정에 넣지 않은 후보예요. 영업 상태는 등록 또는 추정 시간으로 계산한 값이며 휴무·임시변경은 반영하지 못할 수 있어요. <span class="chk">확인 필요</span> 지도에서 오늘 영업을 확인하세요. 거리는 실제 이동거리가 아닌 권역 중심까지의 직선거리예요. 구글 지도는 도보 길찾기, 네이버 지도는 장소 검색을 열어요. 위치는 이 휴대폰 안에서만 쓰고, 페이지 안 지도를 그릴 때만 구글 지도에 넘겨요.</p>'''))

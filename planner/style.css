@@ -1861,3 +1861,16 @@ dialog.sheet .sheet-b{min-height:0;overscroll-behavior:contain}
 .album-empty{grid-column:1/-1;padding:14px;background:var(--fill);border-radius:var(--r-ctl)}
 @media(prefers-reduced-motion:no-preference){.album-photo .album-loaded{animation:album-appear .24s ease-out both}}
 @keyframes album-appear{from{opacity:.45}to{opacity:1}}
+
+
+/* Phase 10: Lucian #262/#336/#381 adapted to iframe maps and recorded area data. */
+.near-sheet-sizes,.nm-controls{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.near-sheet-sizes .btn{flex:1;min-height:44px}
+.near-sheet-sizes .btn[aria-pressed=true]{outline:2px solid var(--pri);outline-offset:-2px}
+.nm-controls{padding:0 10px 10px;margin:0}.nm-controls .btn{min-height:44px;flex:1 1 auto}
+.nm-controls .btn:disabled{opacity:.4;cursor:default}
+.near-map[hidden],.nm-me[hidden],.nm-kw[hidden],.nm-kh[hidden]{display:none!important}
+.near-map .nm-cap{white-space:normal;overflow-wrap:anywhere}
+.near-sheet-sizes .btn:focus-visible,.nm-controls .btn:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+@media(max-width:640px){dialog#tool-near[data-near-size=compact]{max-height:45vh}dialog#tool-near[data-near-size=medium]{max-height:85vh}dialog#tool-near[data-near-size=full]{max-height:96vh}
+@supports(height:100dvh){dialog#tool-near[data-near-size=compact]{max-height:45dvh}dialog#tool-near[data-near-size=medium]{max-height:85dvh}dialog#tool-near[data-near-size=full]{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 8px)}}}
