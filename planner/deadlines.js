@@ -42,6 +42,7 @@
       var src=document.querySelector('li.dl[data-id="'+t.dataset.dlid+'"]'), tag=t.querySelector('.dl-tag'); if(!src||!tag) return;
       var lab=src.querySelector('.dl-left').textContent; tag.hidden=src.classList.contains('done')||!lab; tag.textContent=(src.classList.contains('k-open')?'오픈 ':'마감 ')+lab; tag.dataset.st=src.dataset.st||'';
     });
+    document.dispatchEvent(new Event('tp-dl-painted'));
     clearTimeout(paint.t); paint.t=setTimeout(paint,fast?1000:30000);
   }
   document.addEventListener('click',function(ev){
