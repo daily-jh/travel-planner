@@ -1782,3 +1782,21 @@ ul.near .nr-b small{white-space:normal;overflow-wrap:anywhere}
 .pool-go{gap:8px;flex-wrap:wrap;margin:10px 0}
 .pool-go .btn{min-height:44px}
 @media(max-width:390px){.spend-tiles{grid-template-columns:1fr}.spend-tiles>div{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap}}
+
+
+/* Phase 6: searchable tool library and more usable mobile sheets. */
+.tool-finder{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;padding:12px;margin:10px 0 16px;background:var(--card);border:1px solid var(--sep);border-radius:var(--r-card)}
+.tool-finder label{display:grid;gap:5px;min-width:0;font-size:var(--fs-foot);font-weight:650;color:var(--label2)}
+.tool-finder input,.tool-finder select{box-sizing:border-box;width:100%;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:8px 10px;background:var(--fill);color:var(--ink);border:1px solid var(--sep);border-radius:var(--r-ctl)}
+.tool-finder-foot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--label2);font-size:var(--fs-foot)}
+.tool-finder-foot button{min-height:44px}.tool-finder-foot button:disabled{opacity:.45;cursor:default}
+#tools .tool-filtered,.tool-finder-empty[hidden]{display:none!important}
+.tool-finder-empty{padding:16px;color:var(--label2);background:var(--card);border-radius:var(--r-card);text-align:center;font-size:var(--fs-foot)}
+.tool-finder :is(input,select,button):focus-visible,.sheet-h .x:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+dialog.sheet .sheet-h{flex:none;min-width:0;align-items:center}
+dialog.sheet .sheet-h>div{min-width:0;overflow-wrap:anywhere}
+dialog.sheet .sheet-h .x{width:44px;height:44px;min-width:44px;min-height:44px}
+dialog.sheet .sheet-b{min-height:0;overscroll-behavior:contain}
+@supports (height:100dvh){@media(max-width:640px){dialog.sheet{max-height:min(85dvh,calc(100dvh - env(safe-area-inset-top,0px) - 12px));box-sizing:border-box}}}
+@media(max-width:390px){.tool-finder{grid-template-columns:minmax(0,1fr)}.tool-finder-foot{grid-column:1}.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.tool small{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){dialog.sheet[open],dialog.sheet::backdrop{animation:none!important}}
