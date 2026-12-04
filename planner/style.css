@@ -1816,3 +1816,25 @@ dialog.sheet .sheet-b{min-height:0;overscroll-behavior:contain}
 .prep-filter button:focus-visible,.prep-metric .btn:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 #before .prep-filtered{display:none!important}
 .prep-group-count{margin:0 0 8px}
+
+
+/* Phase 8: Lucian #318 / #328 adapted to existing ordered days and original cover artwork. */
+.journey-cover{margin:16px 0 4px;max-width:560px;border-radius:var(--r-card);overflow:hidden;background:rgba(255,255,255,.12)}
+.journey-cover img{display:block;width:100%;height:auto;max-height:260px;object-fit:contain}
+.journey-overview{margin:12px 0 16px;display:grid;gap:10px;min-width:0}
+.journey-overview h3{margin:0}.journey-caption{margin:0;font-size:var(--fs-foot);line-height:1.5;color:var(--label2)}
+.journey-days{list-style:none;margin:0;padding:0;display:grid;gap:10px;position:relative}
+.journey-days li{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start;gap:10px}
+.journey-days li:not(:last-child)::before{content:"";position:absolute;left:15px;top:30px;bottom:-10px;width:2px;background:var(--sep)}
+.journey-days li:not(:last-child)::after{content:"";position:absolute;left:15px;top:30px;bottom:-10px;width:2px;background:var(--pri);transform-origin:top;opacity:.65}
+.journey-node{display:grid;place-items:center;position:relative;z-index:1;border:1px solid var(--sep);background:var(--card);color:var(--ink);border-radius:50%;height:32px;width:32px;font-weight:750;font-variant-numeric:tabular-nums}
+.journey-day{display:grid;min-width:0;gap:5px;text-align:left;font:inherit;color:var(--ink);background:var(--fill);border:1px solid var(--sep);border-radius:var(--r-ctl);padding:11px 12px;cursor:pointer}
+.journey-day b,.journey-day span{overflow-wrap:anywhere}.journey-day small,.journey-day span{font-size:var(--fs-foot);color:var(--label2)}
+.journey-day .journey-action{color:var(--ink);font-weight:650;padding-top:3px}
+.journey-day:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+@supports (animation-timeline:view()){
+ @media(prefers-reduced-motion:no-preference){.journey-days li:not(:last-child)::after{animation:journey-line linear both;animation-timeline:view();animation-range:entry 0% cover 55%}}
+}
+@keyframes journey-line{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media(max-width:480px){.journey-cover img{max-height:180px}.journey-day{padding:10px}}
+@media(prefers-reduced-motion:reduce){.journey-days li::after{animation:none!important;transform:none!important}}
