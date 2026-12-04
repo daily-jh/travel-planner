@@ -837,7 +837,7 @@ def render_trip(slug, t):
           f'<div class="row">{fb(t.get("short", "") + " 여행 전체", "문자로 의견 보내기")}</div></div></section>')
     w(f'<footer><div class="wrap">출처: {rich(t.get("source", ""))} <span class="chk">확인 필요</span> 표시는 아직 확정되지 않은 정보예요.</div></footer>')
     names = " · ".join(x["name"] for x in t.get("travelers", []))
-    steps = [("아래 탭 4개", "홈은 지금 일정과 여행 도구, 일정은 날짜별 동선과 지도, 장소는 픽과 후보, 준비는 예약·비용·체크예요."),
+    steps = [("아래 탭 5개", "홈은 지금 일정과 여행 도구, 일정은 날짜별 동선과 지도, 장소는 픽과 후보, 예산은 비용과 지출, 준비는 예약·체크예요."),
              ("누르면 팝업", "시간표 한 줄, 장소, 숙소·예약 칩을 누르면 자세한 내용이 아래에서 올라와요. 바깥을 누르거나 ✕로 닫아요."),
              ("우리의 픽", "가고 싶은 곳에 하트를 눌러 저장하면 누가 고른 곳인지" + (f"({names})" if names else "") + " 장소마다 보여요. 나중에 '픽 수정'으로 바꿀 수 있어요."),
              ("찾기", "맨 위 돋보기를 누르면 장소·일정·도구·준비물을 한 번에 찾아요."),
@@ -847,8 +847,9 @@ def render_trip(slug, t):
             '<ol class="steps">' + "".join(f'<li><b>{e(a)}</b><span>{e(b)}</span></li>' for a, b in steps) + '</ol>'
             '<div class="row"><button type="button" class="btn primary" data-close>시작하기</button></div>').replace('<dialog class="sheet"', f'<dialog class="sheet welcome" data-auto="tp-welcome-{e(slug)}"', 1))
     days_txt = " / ".join(d["theme"] for d in t["days"])
+    share_image = f"trips/{slug}/og.png" if os.path.isfile(os.path.join(ROOT, "trips", slug, "og.png")) else "assets/og-home.png"
     og = {"title": t.get("short", t["title"]) + " 여행 · " + t["start"].replace("-", ".") + "~",
-          "desc": f'{nights}박 {nights + 1}일 일정과 지도: {days_txt}', "image": f"trips/{slug}/og.png", "path": f"trips/{slug}/"}
+          "desc": f'{nights}박 {nights + 1}일 일정과 지도: {days_txt}', "image": share_image, "path": f"trips/{slug}/"}
     body = "\n".join(P)
     views = {"simple": "home", "original": "home", "tools": "home", "detail": "plan", "picks": "places", "cands": "places",
              "overview": "prep", "money": "money", "budget": "money", "before": "prep", "export": "prep", "feedback": "prep"}
