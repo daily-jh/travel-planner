@@ -426,7 +426,15 @@
       "near_kind": "visit",
       "visit_window": "토 10:00~11:30",
       "open": "10:00-18:00",
-      "hours_source": "https://www.jjnanjang.com/"
+      "hours_source": "https://www.jjnanjang.com/",
+      "lat": 35.818539,
+      "lng": 127.152555,
+      "coordinate_source": {
+        "url": "https://heritage.ayo.pe.kr/museum/28192",
+        "label": "공공 박물관 데이터",
+        "checked": "2026-12-04",
+        "precision": "place_reference"
+      }
     },
     {
       "group": "카페",
@@ -555,7 +563,15 @@
       "near_kind": "visit",
       "visit_window": "10:30~15:30",
       "open": "10:00-17:00",
-      "hours_source": "https://www.jjhyanggyo.or.kr/"
+      "hours_source": "https://www.jjhyanggyo.or.kr/",
+      "lat": 35.8125189,
+      "lng": 127.1572064,
+      "coordinate_source": {
+        "url": "https://findby.co.kr/details/55045-521114598412-st-652c0773f27008be2c47bb6a",
+        "label": "도로명주소 건물 위치",
+        "checked": "2026-12-04",
+        "precision": "place_reference"
+      }
     },
     {
       "name": "자만벽화마을",
@@ -643,7 +659,15 @@
       "near_kind": "visit",
       "visit_window": "11:00~15:30",
       "open": "10:00-17:00",
-      "hours_source": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000003&dataSid=9793&menuCd=DOM_000000101010000000&paging=ok&startPage=2"
+      "hours_source": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000003&dataSid=9793&menuCd=DOM_000000101010000000&paging=ok&startPage=2",
+      "lat": 35.811962,
+      "lng": 127.15798,
+      "coordinate_source": {
+        "url": "https://heritage.ayo.pe.kr/museum/28185",
+        "label": "공공 박물관 데이터",
+        "checked": "2026-12-04",
+        "precision": "place_reference"
+      }
     },
     {
       "name": "전주전통술박물관",
@@ -659,7 +683,15 @@
       "near_kind": "visit",
       "visit_window": "11:00~15:30",
       "open": "10:00-17:50",
-      "hours_source": "https://www.much.go.kr/cooperation/net/jkm.do"
+      "hours_source": "https://www.much.go.kr/cooperation/net/jkm.do",
+      "lat": 35.81685,
+      "lng": 127.153467,
+      "coordinate_source": {
+        "url": "https://heritage.ayo.pe.kr/museum/28198",
+        "label": "공공 박물관 데이터",
+        "checked": "2026-12-04",
+        "precision": "place_reference"
+      }
     },
     {
       "name": "전주한옥마을역사관",
@@ -675,7 +707,15 @@
       "near_kind": "visit",
       "visit_window": "10:30~15:30",
       "open": "10:00-17:45",
-      "hours_source": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000003&dataSid=9810&menuCd=DOM_000000101010000000"
+      "hours_source": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000003&dataSid=9810&menuCd=DOM_000000101010000000",
+      "lat": 35.815891,
+      "lng": 127.153035,
+      "coordinate_source": {
+        "url": "https://heritage.ayo.pe.kr/museum/28199",
+        "label": "공공 박물관 데이터",
+        "checked": "2026-12-04",
+        "precision": "place_reference"
+      }
     },
     {
       "name": "국립무형유산원",
@@ -707,7 +747,15 @@
       "near_kind": "visit",
       "visit_window": "14:00~15:00",
       "open": "09:00-18:00",
-      "hours_source": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000003&dataSid=10114&menuCd=DOM_000000101006001000"
+      "hours_source": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000003&dataSid=10114&menuCd=DOM_000000101006001000",
+      "lat": 35.81626,
+      "lng": 127.1462,
+      "coordinate_source": {
+        "url": "https://kaienpolice.tistory.com/entry/%EA%B3%B5%EA%B3%B5%EB%8D%B0%EC%9D%B4%ED%84%B0-%EC%A0%84%EB%B6%81%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84-%EC%A0%84%EC%A3%BC%EC%8B%9C-%EA%B4%80%EA%B4%91-%EB%AA%85%EC%86%8C?category=937478",
+        "label": "전주시 관광명소 공공데이터 재게시(2024-01-12)",
+        "checked": "2026-12-04",
+        "precision": "place_reference"
+      }
     },
     {
       "name": "전주 풍패지관",
@@ -781,7 +829,15 @@
       "near_kind": "visit",
       "visit_window": "10:00~12:00 또는 13:00~15:00",
       "open": "09:00-17:00",
-      "hours_source": "https://access.visitkorea.or.kr/opentour/detail.do?cotId=455a7295-4352-4f7c-bf4a-a0a9e5e023e0"
+      "hours_source": "https://access.visitkorea.or.kr/opentour/detail.do?cotId=455a7295-4352-4f7c-bf4a-a0a9e5e023e0",
+      "lat": 35.85596,
+      "lng": 127.1447,
+      "coordinate_source": {
+        "url": "https://kaienpolice.tistory.com/entry/%EA%B3%B5%EA%B3%B5%EB%8D%B0%EC%9D%B4%ED%84%B0-%EC%A0%84%EB%B6%81%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84-%EC%A0%84%EC%A3%BC%EC%8B%9C-%EA%B4%80%EA%B4%91-%EB%AA%85%EC%86%8C?category=937478",
+        "label": "전주시 관광명소 공공데이터 재게시(2024-01-12)",
+        "checked": "2026-12-04",
+        "precision": "place_reference"
+      }
     },
     {
       "name": "전주한지박물관",
