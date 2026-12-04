@@ -494,6 +494,9 @@
     {
       "group": "문화유산·야경",
       "name": "풍남문",
+      "lat": 35.813508,
+      "lng": 127.14757,
+      "coordinate_source": {"url":"https://data.star365.site/p/%EC%A7%80%EC%97%AD/%EC%A0%84%EC%A3%BC-%EA%B0%80%EB%B3%BC%EB%A7%8C%ED%95%9C%EA%B3%B3","label":"관광 공개자료 주소 대조: 풍남문3길 1","checked":"2026-12-04","precision":"place_reference"},
       "category": "문화유산·야경",
       "memo": "남부시장과 함께 둘러보는 성문. 차도에서 떨어진 안전한 위치에서 촬영.",
       "status": "alt",
@@ -593,6 +596,9 @@
     },
     {
       "name": "한벽당",
+      "lat": 35.811928,
+      "lng": 127.16066,
+      "coordinate_source": {"url":"https://data.star365.site/p/%EC%A7%80%EC%97%AD/%EC%A0%84%EC%A3%BC-%EA%B0%80%EB%B3%BC%EB%A7%8C%ED%95%9C%EA%B3%B3","label":"관광 공개자료: 교동 산7-3 한벽당","checked":"2026-12-04","precision":"place_reference"},
       "group": "가볼 만한 곳 · 한옥마을",
       "category": "풍경·사진",
       "area": "한옥마을",
