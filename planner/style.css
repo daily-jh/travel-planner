@@ -1825,19 +1825,14 @@ dialog.sheet .sheet-b{min-height:0;overscroll-behavior:contain}
 .journey-overview h3{margin:0}.journey-caption{margin:0;font-size:var(--fs-foot);line-height:1.5;color:var(--label2)}
 .journey-days{list-style:none;margin:0;padding:0;display:grid;gap:10px;position:relative}
 .journey-days li{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start;gap:10px}
-.journey-days li:not(:last-child)::before{content:"";position:absolute;left:15px;top:30px;bottom:-10px;width:2px;background:var(--sep)}
-.journey-days li:not(:last-child)::after{content:"";position:absolute;left:15px;top:30px;bottom:-10px;width:2px;background:var(--pri);transform-origin:top;opacity:.65}
+
 .journey-node{display:grid;place-items:center;position:relative;z-index:1;border:1px solid var(--sep);background:var(--card);color:var(--ink);border-radius:50%;height:32px;width:32px;font-weight:750;font-variant-numeric:tabular-nums}
 .journey-day{display:grid;min-width:0;gap:5px;text-align:left;font:inherit;color:var(--ink);background:var(--fill);border:1px solid var(--sep);border-radius:var(--r-ctl);padding:11px 12px;cursor:pointer}
 .journey-day b,.journey-day span{overflow-wrap:anywhere}.journey-day small,.journey-day span{font-size:var(--fs-foot);color:var(--label2)}
 .journey-day .journey-action{color:var(--ink);font-weight:650;padding-top:3px}
 .journey-day:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
-@supports (animation-timeline:view()){
- @media(prefers-reduced-motion:no-preference){.journey-days li:not(:last-child)::after{animation:journey-line linear both;animation-timeline:view();animation-range:entry 0% cover 55%}}
-}
-@keyframes journey-line{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
 @media(max-width:480px){.journey-cover img{max-height:180px}.journey-day{padding:10px}}
-@media(prefers-reduced-motion:reduce){.journey-days li::after{animation:none!important;transform:none!important}}
 
 
 /* Phase 9: local photo gallery and page-by-page album. */
@@ -1872,14 +1867,12 @@ dialog.sheet .sheet-b{min-height:0;overscroll-behavior:contain}
 .near-map[hidden],.nm-me[hidden],.nm-kw[hidden],.nm-kh[hidden]{display:none!important}
 .near-map .nm-cap{white-space:normal;overflow-wrap:anywhere}
 .near-sheet-sizes .btn:focus-visible,.nm-controls .btn:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
-@media(max-width:640px){dialog#tool-near[data-near-size=compact]{max-height:45vh}dialog#tool-near[data-near-size=medium]{max-height:85vh}dialog#tool-near[data-near-size=full]{max-height:96vh}
-@supports(height:100dvh){dialog#tool-near[data-near-size=compact]{max-height:45dvh}dialog#tool-near[data-near-size=medium]{max-height:85dvh}dialog#tool-near[data-near-size=full]{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 8px)}}}
+/* Sheet detents are defined once in the 10.2 motion block below. */
 
 /* 10.1 stability: explicit status, readable empty states. */
 .prep-filter button:disabled{opacity:.5;cursor:default}.album-empty [data-album-retry]{margin-top:8px;min-height:44px}.album-empty{line-height:1.6}.pv-bar button:disabled{opacity:.5;cursor:wait}
 
 /* 10.2 original interaction refinements, progressive enhancement. */
-.journey-days li:not(:last-child)::before,.journey-days li:not(:last-child)::after{display:none}
 .journey-motion{position:absolute;left:0;top:31px;bottom:-10px;width:32px;pointer-events:none}
 .journey-motion svg{width:100%;height:100%;display:block;overflow:visible}
 .journey-motion path{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
@@ -1928,3 +1921,17 @@ dialog.sheet .sheet-b{min-height:0;overscroll-behavior:contain}
 .near-coord-inputs label{display:grid;gap:4px;font-size:var(--fs-foot)}
 .near-coord-inputs input{min-width:0;width:100%;box-sizing:border-box;min-height:44px;color:var(--ink);background:var(--card);border:1px solid var(--sep);border-radius:var(--r-ctl);padding:8px;font:inherit}
 .near-coord-check{display:flex;gap:8px;align-items:center;min-height:44px;font-size:var(--fs-foot)}
+
+/* 10.4 shared UX controls: scoped to new components, preserving older trip views. */
+:root{--ux-control-min:44px;--ux-gap:var(--sp-2,8px);--ux-panel-padding:var(--sp-3,12px)}
+:where(.tool-finder,.prep-overview,.album-panel,.near-coord-panel,.near-sheet-sizes,.nm-controls,.near-compare,.spend-dashboard) :is(.btn,input:not([type=checkbox]),select){min-height:var(--ux-control-min);box-sizing:border-box}
+:where(.tool-finder,.prep-overview,.album-panel,.near-coord-panel,.near-sheet-sizes,.nm-controls,.near-compare,.spend-dashboard) :is(button,input,select,a):focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+:where(.tool-finder,.prep-overview,.album-panel,.near-coord-panel,.near-sheet-sizes,.nm-controls,.near-compare,.spend-dashboard) .btn[aria-pressed=true]{outline:2px solid var(--pri);outline-offset:-2px}
+:where(.tool-finder,.prep-overview,.album-panel,.near-coord-panel,.near-sheet-sizes,.nm-controls,.near-compare,.spend-dashboard) .btn:disabled{opacity:.5;cursor:default}
+:where(.album-panel,.near-coord-panel,.journey-overview,.prep-overview,.spend-dashboard){min-width:0;overflow-wrap:anywhere}
+:where(.album-panel,.near-coord-panel){padding:var(--ux-panel-padding);gap:var(--ux-gap);border-radius:var(--r-card)}
+.near-coord-source a{color:var(--pri);text-decoration:underline}
+.near-coord-check input{flex:none;width:20px;height:20px;accent-color:var(--pri)}
+.near-cluster-dot{border-color:var(--card);box-shadow:var(--elev-1);width:36px;height:36px}
+@media(max-width:360px){.near-coord-inputs{grid-template-columns:minmax(0,1fr)}.album-tools{align-items:stretch}.album-tools label{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){:where(.tool-finder,.prep-overview,.album-panel,.near-coord-panel,.near-sheet-sizes,.nm-controls) *{scroll-behavior:auto!important}}
