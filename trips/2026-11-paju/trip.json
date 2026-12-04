@@ -621,6 +621,9 @@
     },
     {
       "name": "미메시스 아트 뮤지엄",
+      "lat": 37.716649,
+      "lng": 126.689097,
+      "coordinate_source": {"url":"https://heritage.ayo.pe.kr/museum/27929","label":"공공 박물관 데이터","checked":"2026-12-04","precision":"place_reference"},
       "query": "파주 미메시스 아트 뮤지엄",
       "group": "관광·쇼핑",
       "status": "alt",
@@ -628,18 +631,13 @@
       "area": "출판도시",
       "category": "미술관·아트숍",
       "open": "",
-      "memo": "",
-      "lat": 37.716649,
-      "lng": 126.689097,
-      "coordinate_source": {
-        "url": "https://heritage.ayo.pe.kr/museum/27929",
-        "label": "공공 박물관 데이터",
-        "checked": "2026-12-04",
-        "precision": "place_reference"
-      }
+      "memo": ""
     },
     {
       "name": "벽봉한국장신구박물관",
+      "lat": 37.787630289,
+      "lng": 126.7000613546,
+      "coordinate_source": {"url":"https://www.data.go.kr/data/15017323/standard.do","label":"전국박물관미술관정보표준데이터","checked":"2026-12-04","precision":"place_reference"},
       "query": "파주 벽봉한국장신구박물관",
       "group": "관광·쇼핑",
       "status": "alt",
@@ -647,15 +645,7 @@
       "area": "헤이리",
       "category": "장신구 박물관",
       "open": "10:00-18:00",
-      "memo": "",
-      "lat": 37.787630289,
-      "lng": 126.7000613546,
-      "coordinate_source": {
-        "url": "https://www.data.go.kr/data/15017323/standard.do",
-        "label": "전국박물관미술관정보표준데이터",
-        "checked": "2026-12-04",
-        "precision": "place_reference"
-      }
+      "memo": ""
     },
     {
       "name": "좋은날189 헤이리",
