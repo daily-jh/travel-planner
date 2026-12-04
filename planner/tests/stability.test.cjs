@@ -81,3 +81,18 @@ test('trip library uses inclusive travel dates and hold overrides historical dat
   assert.equal(status('2026-12-04','2026-12-04',false,'2026-12-04'),'active');
   assert.equal(status('2026-12-04','2026-12-05',true,'2026-12-06'),'hold');
 });
+
+test('route workspace navigation clamps at boundaries and handles a separate place', () => {
+  const source = read('app.js');
+  const start = source.indexOf('function tpRouteIndex(');
+  const end = source.indexOf('\n(function(){', start);
+  const {tpRouteIndex: index, tpRouteStep: step} = vm.runInNewContext(source.slice(start,end)+'\n({tpRouteIndex,tpRouteStep})');
+  assert.equal(index(['a','b'],'b'),1);
+  assert.equal(index(['a','b'],'c'),-1);
+  assert.equal(step(0,-1,2),0);
+  assert.equal(step(0,1,2),1);
+  assert.equal(step(1,1,2),1);
+  assert.equal(step(-1,1,2),0);
+  assert.equal(step(-1,-1,2),1);
+  assert.equal(step(0,1,0),-1);
+});
