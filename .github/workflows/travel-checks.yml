@@ -24,3 +24,8 @@ jobs:
       - run: node --check _site/sw.js
       - run: python -m unittest discover -s planner/tests
       - run: node --test planner/tests/stability.test.cjs
+      - name: Browser regression (three viewport sizes, light and dark)
+        run: |
+          pip install playwright==1.56.0 cryptography==44.0.0
+          python -m playwright install --with-deps chromium
+          python planner/tests/browser_audit.py
