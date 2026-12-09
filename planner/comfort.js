@@ -48,7 +48,9 @@
   if(carry){
     carry.addEventListener('click',function(ev){
       var tb=ev.target.closest('[data-cd]'); if(tb){ cdi=+tb.dataset.cd; renderCarry(); return; }
-      var del=ev.target.closest('[data-cdel]'); if(del){ var ds=days[cdi].date, k=+del.dataset.cdel.slice(2); (cs.a[ds]||[]).splice(k,1); if(cs.c[ds]) Object.keys(cs.c[ds]).forEach(function(id){ if(/^a-/.test(id)) delete cs.c[ds][id]; }); LS.set(CK,cs); renderCarry(); return; }
+      var del=ev.target.closest('[data-cdel]'); if(del){ var ds=days[cdi].date, k=+del.dataset.cdel.slice(2), snapA=(cs.a[ds]||[]).slice(), snapC=JSON.parse(JSON.stringify(cs.c[ds]||{})), gone=snapA[k]; (cs.a[ds]||[]).splice(k,1); if(cs.c[ds]) Object.keys(cs.c[ds]).forEach(function(id){ if(/^a-/.test(id)) delete cs.c[ds][id]; }); LS.set(CK,cs); renderCarry();
+        // Lucian #470: 직접 추가한 챙길 것을 지우면 '실행 취소'로 되돌린다.
+        if(gone&&window.TPNotify) TPNotify('‘'+gone+'’을(를) 지웠어요',6000,{label:'실행 취소',run:function(){ cs.a[ds]=snapA; cs.c[ds]=snapC; LS.set(CK,cs); renderCarry(); }}); return; }
       if(ev.target.closest('[data-open]')) return;
       var l=ev.target.closest('li[data-cid]'); if(!l) return; var ds2=days[cdi].date, id=l.dataset.cid; cs.c[ds2]=cs.c[ds2]||{};
       if(cs.c[ds2][id]) delete cs.c[ds2][id]; else cs.c[ds2][id]=1; LS.set(CK,cs);

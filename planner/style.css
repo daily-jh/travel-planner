@@ -2006,3 +2006,8 @@ dialog.sheet .sheet-b[role="region"]:focus-visible{outline:2px solid var(--pri);
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }
+
+/* Lucian #450: 맨 위로 버튼 둘레에 읽은 만큼 차오르는 링 */
+.totop{--read:0%;isolation:isolate}
+.totop::before{content:"";position:absolute;inset:-3px;border-radius:50%;z-index:-1;background:conic-gradient(var(--acc-ink) var(--read),color-mix(in srgb,var(--ink) 14%,transparent) 0)}
+.totop::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:-1;background:var(--card,var(--surface))}

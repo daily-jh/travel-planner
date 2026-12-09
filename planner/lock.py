@@ -94,6 +94,7 @@ LOCK = """<!doctype html>
 <meta property="og:image" content="{site}assets/og-home.png">
 <meta name="twitter:card" content="summary_large_image">
 <title>여행 플래너</title>
+<script>try{{var t=localStorage.getItem("tp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
 <style>
 :root{{--paper:#f5f6f9;--surface:#fff;--ink:#1b2238;--muted:#5b6278;--line:#dcdfe8;--pri:#24346b;--bad:#b3261e;color-scheme:light dark}}
 @media (prefers-color-scheme:dark){{:root{{--paper:#0f121b;--surface:#171b27;--ink:#e9ebf2;--muted:#a2a8bb;--line:#2b3146;--pri:#9fb3ff;--bad:#ffb4ab}}}}
@@ -113,6 +114,10 @@ input[type=password]:focus{{border-color:var(--pri);box-shadow:0 0 0 3px color-m
 .keep input{{width:18px;height:18px;accent-color:var(--pri)}}
 button{{width:100%;font:inherit;font-size:16px;font-weight:700;padding:13px;border:0;border-radius:10px;background:var(--pri);color:#fff;cursor:pointer}}
 @media (prefers-color-scheme:dark){{button{{color:#0f121b}}}}
+:root[data-theme=dark]{{--paper:#0f121b;--surface:#171b27;--ink:#e9ebf2;--muted:#a2a8bb;--line:#2b3146;--pri:#9fb3ff;--bad:#ffb4ab;color-scheme:dark}}
+:root[data-theme=dark] button{{color:#0f121b}}
+:root[data-theme=light]{{--paper:#f5f6f9;--surface:#fff;--ink:#1b2238;--muted:#5b6278;--line:#dcdfe8;--pri:#24346b;--bad:#b3261e;color-scheme:light}}
+:root[data-theme=light] button{{color:#fff}}
 button:disabled{{opacity:.6}}
 .shake{{animation:sh .35s}}
 @keyframes sh{{20%,60%{{transform:translateX(-6px)}}40%,80%{{transform:translateX(6px)}}}}

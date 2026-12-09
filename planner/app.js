@@ -217,8 +217,13 @@ function tpRouteStep(current,delta,count){
 // 맨 위로 버튼
 (function(){
   var b=document.querySelector('.totop'); if(!b) return;
-  var on=function(){b.classList.toggle('show',window.scrollY>800)};
-  window.addEventListener('scroll',on,{passive:true}); on();
+  // Lucian #450: 읽은 만큼 버튼 둘레의 링이 차오른다(값은 CSS 변수 하나로만 갱신, 레이아웃 계산 없음).
+  var tick=0;
+  var on=function(){
+    var max=document.documentElement.scrollHeight-innerHeight, p=max>0?Math.min(1,Math.max(0,scrollY/max)):0;
+    b.classList.toggle('show',window.scrollY>800); b.style.setProperty('--read',(p*100).toFixed(1)+'%');
+  };
+  window.addEventListener('scroll',function(){ if(tick) return; tick=requestAnimationFrame(function(){tick=0;on();}); },{passive:true}); on();
   b.addEventListener('click',function(ev){ev.preventDefault();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 })();
 
@@ -808,7 +813,9 @@ function tpEqualSettlement(summary,names,scale){
   }
   if(bagRoot){
     bagRoot.addEventListener('click',function(ev){
-      var d=ev.target.closest('[data-bdel]'); if(d){ var it=bag.mine.splice(+d.dataset.bdel,1)[0]; if(it) delete bag.c['m-'+it.id]; LS.set(BK,bag); renderBag(); return; }
+      var d=ev.target.closest('[data-bdel]'); if(d){ var at=+d.dataset.bdel, it=bag.mine.splice(at,1)[0], was=it&&bag.c['m-'+it.id]; if(it) delete bag.c['m-'+it.id]; LS.set(BK,bag); renderBag();
+        // Lucian #470: 지운 짐은 몇 초 동안 되돌릴 수 있다.
+        if(it) TPNotify('‘'+it.it+'’을(를) 지웠어요',6000,{label:'실행 취소',run:function(){ bag.mine.splice(Math.min(at,bag.mine.length),0,it); if(was) bag.c['m-'+it.id]=was; LS.set(BK,bag); renderBag(); nowMode(); }}); return; }
       var f=ev.target.closest('[data-bf]'); if(f){ bf=f.dataset.bf; bagRoot.querySelectorAll('[data-bf]').forEach(function(x){x.setAttribute('aria-pressed',x===f)}); renderBag(); return; }
       if(ev.target.closest('.bag-reset')){ bag.c={}; LS.set(BK,bag); renderBag(); return; }
       var li=ev.target.closest('li[data-bag]'); if(li){ bag.c[li.dataset.bag]=!bag.c[li.dataset.bag]; LS.set(BK,bag); renderBag(); nowMode(); } });
