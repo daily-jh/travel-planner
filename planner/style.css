@@ -1646,16 +1646,6 @@ ul.near li.on{box-shadow:inset 0 0 0 1.5px var(--pri)}
 .seat-addf input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);color:var(--ink);min-width:0;flex:1 1 120px}
 .seat-note{font-size:12.5px;color:var(--muted);line-height:1.55}
 
-#travel-work > details { margin-block: .75rem; }
-#travel-work summary { cursor: pointer; padding-block: .65rem; }
-#travel-work label { display: inline-grid; gap: .3rem; margin: .4rem .6rem .4rem 0; max-width: 100%; }
-#travel-work input:not([type=checkbox]), #travel-work select {
-  font: inherit; color: inherit; border: 1px solid #bbc3c9; border-radius: .5rem;
-  padding: .45rem; max-width: 100%; min-width: 0; box-sizing: border-box;
-}
-#travel-work .btn { margin: .25rem .35rem .25rem 0; }
-#travel-work details details { border-top: 1px solid #ddd; padding-block: .25rem; }
-#travel-work img { display: block; max-width: 100%; height: auto; }
 
 /* Lucian UI review: 001, 019, 027, 039, 041, 049, 092, 124 — existing components, not new navigation. */
 :where(.find-btn,.nm-me,.nm-kw button,.nm-open,.seg button,.daytabs button,.tabbar button,.nr-a .btn,.qk,.ux-more){min-height:44px;box-sizing:border-box}
@@ -2011,3 +2001,53 @@ dialog.sheet .sheet-b[role="region"]:focus-visible{outline:2px solid var(--pri);
 .totop{--read:0%;isolation:isolate}
 .totop::before{content:"";position:absolute;inset:-3px;border-radius:50%;z-index:-1;background:conic-gradient(var(--acc-ink) var(--read),color-mix(in srgb,var(--ink) 14%,transparent) 0)}
 .totop::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:-1;background:var(--card,var(--surface))}
+
+/* 일정 직접 고치기·대안 넣기 (planner/edit.js) */
+.ed-addrow{margin:6px 0 0}
+.ed-addrow .day-go{border-style:dashed}
+.ed-badge{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;font-size:11px;font-weight:700;vertical-align:1px;background:var(--acc-soft);color:var(--acc-ink)}
+tr.ed-added>td{background:color-mix(in srgb,var(--acc-soft) 45%,transparent)}
+.ed-ctl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.ed-ctl>button{font:inherit;font-weight:600;font-size:14px;cursor:pointer;border:none;border-radius:999px;padding:8px 14px;min-height:44px;background:var(--fill);color:var(--ink)}
+.ed-ctl>button[hidden]{display:none}
+.ed-f{display:grid;gap:12px}
+.ed-f label,.ed-f fieldset{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--label2);margin:0;padding:0;border:none;min-width:0}
+.ed-f input:not([type=radio]),.ed-f select,.ed-f textarea{font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--fill);border:1px solid transparent;border-radius:12px;padding:11px 12px;min-height:44px;box-sizing:border-box;width:100%;max-width:100%}
+.ed-f textarea{resize:vertical;line-height:1.5}
+.ed-f input:focus-visible,.ed-f select:focus-visible,.ed-f textarea:focus-visible{outline:2px solid var(--pri);outline-offset:1px;border-color:var(--pri)}
+.ed-f legend{padding:0;margin-bottom:4px}
+.ed-f .ed-r{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--ink);min-height:44px}
+.ed-f .ed-r input{width:20px;height:20px;min-height:0;accent-color:var(--pri)}
+.ed-btns{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.ed-btns .btn{min-height:44px}
+.ed-err{margin:0;color:var(--red-ink);font-size:13px}
+.ed-note{margin:0;font-size:12.5px;color:var(--label2);line-height:1.5}
+.pb-places .pb-act{display:grid;gap:6px;flex:none}
+.pb-places .pb-act .btn{text-align:center}
+.cand .ed-cand{grid-column:1/-1}
+.cand .ed-cand .btn,.row .ed-place{min-height:44px}
+.ed-f [hidden],.ed-ctl [hidden]{display:none!important}
+
+/* 끝난 여행은 흑백, 마우스를 올리거나 키보드로 고르거나 누르는 동안 색이 돌아온다 */
+a.trip[data-trip-status="past"]{filter:grayscale(1);transition:filter .35s ease,transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+a.trip[data-trip-status="past"]:hover,a.trip[data-trip-status="past"]:focus-visible,a.trip[data-trip-status="past"]:active{filter:none}
+@media (prefers-reduced-motion: reduce){a.trip[data-trip-status="past"]{transition:none}}
+.trip-list-head{flex-wrap:wrap;align-items:center;gap:8px}
+.trip-manage{margin-left:auto;font-size:13px;min-height:36px;padding:4px 12px}
+#trip-library.is-managing a.trip{outline:2px dashed var(--line);outline-offset:3px;cursor:pointer}
+#trip-library a.trip.is-hidden-trip{opacity:.55;filter:grayscale(1)}
+#trip-library a.trip.is-hidden-trip::before{content:"숨김 · 눌러서 되살리기";justify-self:start;font-size:12px;font-weight:700;color:var(--ink);background:var(--surface2);border-radius:5px;padding:1px 8px}
+
+/* 새 여행 만들기(AI) */
+#aitrip{display:grid;gap:12px}
+#aitrip .ai-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#aitrip .ai-f{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--ink)}
+#aitrip input,#aitrip textarea{font:inherit;font-weight:400;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0;width:100%;box-sizing:border-box}
+#aitrip textarea{resize:vertical;font-size:13px;line-height:1.5}
+#aitrip .ai-row{display:flex;flex-wrap:wrap;gap:8px}
+#aitrip .ai-result:empty{display:none}
+#aitrip .ai-result{border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;border:1px solid var(--line)}
+#aitrip .ai-result.ok{background:var(--surface2);border-color:var(--ok-ink,var(--ok))}
+#aitrip .ai-result.bad{background:var(--surface2);border-color:var(--warn-ink,var(--warn))}
+#aitrip .ai-result ul{margin:6px 0 0;padding-left:18px}
+#aitrip [hidden]{display:none!important}

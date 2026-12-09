@@ -34,7 +34,7 @@ def asset_ver(*paths):
 
 _P = os.path.dirname(os.path.abspath(__file__))
 ASSET_V = {"css": asset_ver(*(os.path.join(_P, f) for f in ("style.css", "themes.json", "extras.py", "guide.py", "together.py", "seat.py"))),
-           "js": asset_ver(*(os.path.join(_P, f) for f in ("app.js", "live.js", "deadlines.js", "guide.js", "together.js", "seat.js", "day-adjust.js", "workspace.js")))}
+           "js": asset_ver(*(os.path.join(_P, f) for f in ("edit.js", "app.js", "live.js", "deadlines.js", "guide.js", "together.js", "seat.js", "day-adjust.js", "aitrip.js")))}
 
 
 def fb(subject, label="의견 보내기"):
@@ -226,7 +226,13 @@ def pb_name(pb):
     return (pb["label"] + " · " if pb.get("label") else "") + pb["title"]
 
 
-def planb_html(d):
+def ed_btn(name, query="", cat="", note="", day=0, label="일정에 넣기"):
+    """대안 장소를 일정에 추가·교체하는 단추 (planner/edit.js 가 시트를 열어 준다)."""
+    return (f'<button type="button" class="btn ed-place" data-ed="place" data-name="{e(name)}" data-q="{e(query or name)}" '
+            f'data-cat="{e(cat)}" data-note="{e(note)}" data-day="{day or ""}">{label}</button>')
+
+
+def planb_html(d, day=0):
     """플랜 B 팝업: 하루 대안 일정(6칸·장소) + 상황별 짧은 대안. 대안이 여러 개면 차례로."""
     out = ""
     for pb in plan_bs(d):
@@ -240,7 +246,8 @@ def planb_html(d):
             for p in pb["places"]:
                 out += (f'<li><div><b>{e(p["name"])}</b>' + (f' <small>{e(p.get("local", ""))}</small>' if p.get("local") else "")
                         + f'<p>{rich(p.get("why", ""))}</p><p class="hrs">{rich(p.get("hours", ""))}' + (f' · {rich(p["cost"])}' if p.get("cost") else "")
-                        + f'</p></div><a class="btn" href="{gmap(p.get("query") or p["name"])}" target="_blank" rel="noopener">지도</a></li>')
+                        + f'</p></div><div class="pb-act"><a class="btn" href="{gmap(p.get("query") or p["name"])}" target="_blank" rel="noopener">지도</a>'
+                        + ed_btn(p["name"], p.get("query"), p.get("category", ""), plain(p.get("hours", "")), day, "일정에 넣기") + '</div></li>')
             out += '</ul>'
         out += '</div>'
     if d.get("alternatives"):
@@ -771,7 +778,7 @@ def render_trip(slug, t):
             pbs = plan_bs(d)
             nm = " / ".join(pb_name(x) for x in pbs) if pbs else " · ".join(a["when"] for a in d["alternatives"])
             w(f'<button type="button" class="gchip ov wide planb" data-open="alt-{i}"><span class="k">{"대안 일정 " + str(len(pbs)) + "개" if len(pbs) > 1 else "플랜 B"}</span><span class="nm">{e(nm)}</span><small>{"하루 대안 일정 · 휴무 요일 확인" if pbs else "날씨나 컨디션이 안 좋을 때 바꿀 일정"}</small></button>')
-            w(sheet(f"alt-{i}", "대안 일정" if len(plan_bs(d)) > 1 else "플랜 B", f"{i}일차 · {md(d['date'])}", planb_html(d)))
+            w(sheet(f"alt-{i}", "대안 일정" if len(plan_bs(d)) > 1 else "플랜 B", f"{i}일차 · {md(d['date'])}", planb_html(d, i)))
         if d.get("places"):
             w('<div><div class="sub">장소 ' + str(len(d["places"])) + '곳 · 누르면 상세</div><div class="pchips">')
             dlgs = []
@@ -781,7 +788,8 @@ def render_trip(slug, t):
                 w(f'<div class="pitem"><button type="button" class="pchip" data-open="{did}"><span class="nm">{e(p["name"])}</span><span class="cost">{rich(p.get("cost", ""))}</span></button>{pick_bar(p["name"], ai_for(p["name"]))}</div>')
                 inner = (f'<dl class="kv"><dt>주소</dt><dd>{rich(p.get("address", ""))}</dd><dt>영업·휴무</dt><dd>{rich(p.get("hours", ""))}</dd><dt>추천 이유</dt><dd>{rich(p.get("why", ""))}</dd>'
                          + (f'<dt>팁</dt><dd>{rich(p["tip"])}</dd>' if p.get("tip") else "")
-                         + f'<dt>예상 비용</dt><dd>{rich(p.get("cost", ""))}</dd></dl><div class="row"><a class="btn primary" href="{gmap(p.get("query") or p["name"])}" target="_blank" rel="noopener">{MAP["name"]}에서 보기</a>{place_fb}</div>')
+                         + f'<dt>예상 비용</dt><dd>{rich(p.get("cost", ""))}</dd></dl><div class="row"><a class="btn primary" href="{gmap(p.get("query") or p["name"])}" target="_blank" rel="noopener">{MAP["name"]}에서 보기</a>{place_fb}'
+                         + ed_btn(p["name"], p.get("query"), p.get("category", ""), plain(p.get("hours", "")), i) + '</div>')
                 if stops:
                     pq = p.get("query") or p["name"]
                     inner += f'<div class="row"><button type="button" class="btn" data-route-day="day{i}" data-route-query="{e(pq)}" data-route-label="{e(p["name"])}" data-route-href="{e(gmap(pq))}">일정 지도에서 보기</button></div>'
@@ -811,7 +819,8 @@ def render_trip(slug, t):
                 meta = " · ".join(x for x in [c.get("rating") and "★ " + c["rating"], c.get("category"), c.get("memo")] if x)
                 nm = f'<a href="{gmap(c["query"])}" target="_blank" rel="noopener">{e(c["name"])}</a>' if c.get("query") else e(c["name"])
                 rows.append(f'<div class="cand"><span class="nm">{nm}</span><span class="st {c["status"]}">{STATUS[c["status"]]}</span>{pick_bar(c["name"], AI.get(c["name"], ""))}'
-                            + (f'<span class="meta">{e(meta)}</span>' if meta else "") + f'<span class="why">{rich(c.get("reason", ""))}</span></div>')
+                            + (f'<span class="meta">{e(meta)}</span>' if meta else "") + f'<span class="why">{rich(c.get("reason", ""))}</span>'
+                            + f'<span class="ed-cand">{ed_btn(c["name"], c.get("query"), c.get("category", ""), c.get("memo", ""))}</span></div>')
             chips.append(f'<button type="button" class="gchip" data-open="cg-{k}"><span class="nm">{e(g)}</span><small>{len(items)}곳 · 선정 {nsel}</small></button>')
             dlgs.append(sheet(f"cg-{k}", e(g), f"{len(items)}곳 중 선정 {nsel}", "".join(rows)))
         w('<label class="search"><input type="search" class="cand-q" placeholder="장소 찾기 (이름, 종류, 메모)" aria-label="장소 찾기" autocomplete="off"></label><div class="cand-res card" hidden></div>')
@@ -839,7 +848,7 @@ def render_trip(slug, t):
                         + ('<em class="dl-tag" hidden></em>' if (title, n) in dlk else "") + '</span></li>' for n, x in enumerate(items)) + '</ul></div>')
     w('</div></section>')
     w(extras.export_section(slug, t))
-    w('<p><a class="btn" href="../../#travel-work">전체 장소 보관함 · 여행 만들기</a></p></main>')
+    w('</main>')
     if FEEDBACK:
         w(f'<section id="feedback"><div class="card fbcard"><h3>의견 보내기</h3><p class="lead" style="margin:0 0 10px">바꾸고 싶은 곳, 가고 싶은 곳이 있으면 {e(SITE.get("feedback_name", ""))}에게 문자로 알려 주세요. 버튼을 누르면 내용이 적힌 문자 창이 열리고, 받는 사람은 연락처에서 고르면 돼요.</p>'
           f'<div class="row">{fb(t.get("short", "") + " 여행 전체", "문자로 의견 보내기")}</div></div></section>')
@@ -1010,41 +1019,17 @@ def render_home(trips):
         cards.append(f'<a class="trip theme-{e(t.get("theme", "hakata"))} c-{e(color)}{" has-cover" if has_og else ""}" {trip_meta} style="view-transition-name:trip-card-{slug.encode().hex()}" href="trips/{e(slug)}/">{cover}{badge}'
                      f'<span class="ttl" style="view-transition-name:trip-title-{slug.encode().hex()}">{e(t["title"].replace("*", ""))}</span><span class="when">{when}</span>{trip_info}'
                      f'<span class="intro">{e(t.get("intro", ""))}</span>{trip_action}</a>')
-    catalog = []
-    for slug, trip in trips:
-        spots = {p["name"]: p for day in trip["days"] for p in day.get("places", [])}
-        for candidate in trip.get("candidates", []):
-            name = candidate["name"]
-            spots[name] = {**spots.get(name, {}), **candidate}
-        for name, spot in spots.items():
-            catalog.append({"name": name, "trip": slug, "city": trip["short"], "query": spot.get("query") or name,
-                            "hours": spot.get("hours") or spot.get("open", ""), "category": spot.get("category", ""),
-                            "area": spot.get("area", ""), "source": spot.get("source_url", "")})
-    originals = []
-    for slug, trip in trips:
-        for day in trip["days"]:
-            visits = []
-            for block in day["blocks"]:
-                times = re.findall(r"\d{1,2}:\d{2}", block["time"])
-                if len(times) != 2 or block["type"] == "이동":
-                    continue
-                minutes = lambda value: sum(int(n)*m for n, m in zip(value.split(":"), (60, 1)))
-                duration = minutes(times[1]) - minutes(times[0])
-                if 5 <= duration <= 720:
-                    visits.append({"name": plain(block["place"]), "minutes": duration, "fixed": ""})
-            if visits:
-                originals.append({"title": trip["short"] + " · " + day["theme"], "city": trip["short"],
-                                "origin": day["route"]["stops"][0]["label"], "date": day["date"],
-                                "start": "09:00", "end": "21:00", "mode": MODE_KO.get(day["route"]["mode"], "자동차"),
-                                "gap": 20, "stops": visits})
-    originals_json = json.dumps(originals, ensure_ascii=False).replace("<", "\\u003c")
-    units = e(json.dumps({slug: (trip.get("currency") or {}).get("symbol", "₩") for slug, trip in trips}, ensure_ascii=False))
-    catalog_json = json.dumps(catalog, ensure_ascii=False).replace("<", "\\u003c")
-    howto_sheet = sheet("howto", "새 여행 추가하기", "3단계", '''<ol>
-<li><code>trips/2027-03-fukuoka/trip.json</code>을 복사해서 <code>trips/연도-월-도시/trip.json</code>을 만들어요.</li>
-<li>날짜, 동선(<code>route.stops</code>의 이름과 지도 검색어. 해외는 구글, 국내는 네이버 지도), 시간표를 채워요. 일정 메모를 Claude에게 주면 이 형식으로 바꿔 줘요.</li>
-<li>GitHub에 올리면 1~2분 뒤 이 목록과 캘린더 파일이 자동으로 바뀌어요.</li>
-</ol>''')
+    inp = lambda n, lab, ph="", t="text": f'<label class="ai-f">{lab}<input name="{n}" type="{t}" placeholder="{ph}" autocomplete="off"></label>'
+    howto_sheet = sheet("howto", "새 여행 만들기", "AI에게 초안 받기", f'''<div id="aitrip">
+<p class="lead">조건을 적으면 GPT·Claude에게 보낼 질문글이 만들어져요. 받은 답을 붙여 넣으면 형식을 점검하고, 사이트에 추가할 초안으로 정리해 줘요. 비밀번호나 키는 필요 없어요.</p>
+<div class="ai-grid">{inp("place", "여행지", "예: 오사카")}{inp("people", "인원", "예: 2명")}{inp("start", "시작일", "", "date")}{inp("end", "끝나는 날", "", "date")}{inp("mood", "분위기·관심사", "예: 먹방, 느긋하게")}{inp("budget", "1인 예산", "예: 80만원")}{inp("must", "꼭 넣을 곳", "")}{inp("avoid", "피할 것", "예: 오래 걷기")}</div>
+<label class="ai-f">AI에게 보낼 질문글<textarea class="ai-prompt" rows="6" readonly></textarea></label>
+<div class="ai-row"><button type="button" class="btn" data-ai="gpt">복사하고 GPT 열기</button><button type="button" class="btn" data-ai="claude">복사하고 Claude 열기</button><button type="button" class="btn" data-ai="copy">질문글만 복사</button></div>
+<label class="ai-f">AI의 답 붙여 넣기<textarea class="ai-paste" rows="6" placeholder="AI가 준 JSON을 여기에 붙여 넣어요"></textarea></label>
+<div class="ai-row"><button type="button" class="btn primary" data-ai="check">형식 점검</button></div>
+<div class="ai-result" role="status" aria-live="polite"></div>
+<div class="ai-row ai-after" hidden><button type="button" class="btn" data-ai="download">초안 파일 내려받기</button><button type="button" class="btn" data-ai="ask">Claude에게 추가 요청하기</button></div>
+<p class="lead small">초안은 이 기기 안에서만 읽어요. 사이트에 올리는 일(여행 파일 만들기·지도·점검)은 Claude에게 요청하면 이어서 해 드려요. 영업시간·요금은 AI가 틀릴 수 있어서 \'확인 필요\'로 표시해 달라고 적어 뒀어요.</p></div>''')
     body = f'''<header class="hero"><div class="wrap">
 <div class="topbar">{brand("")}{THEME_BTN}</div>
 <div class="eyebrow">TRAVEL PLANNER</div>
@@ -1054,13 +1039,12 @@ def render_home(trips):
 </div><div class="kenjo" aria-hidden="true"></div></header>
 <main class="wrap">
 {deadlines.home_section([(slug, t) for slug, t in trips if t.get("schedule_status") != "hold"])}
-<section id="trip-library"><div class="trip-list-head"><div><h2>우리 여행</h2><p class="lead">다가오는 여행부터, 지난 여행의 기억까지.</p></div><span class="trip-total">{len(trips)}개</span></div>
+<section id="trip-library"><div class="trip-list-head"><div><h2>우리 여행</h2><p class="lead">다가오는 여행부터, 지난 여행의 기억까지.</p></div><span class="trip-total">{len(trips)}개</span><button type="button" class="btn trip-manage" aria-pressed="false" hidden>여행 정리</button></div>
 <div class="trip-controls" hidden><label class="search"><span class="trip-label">여행 검색</span><input type="search" class="trip-q" placeholder="여행지, 나라, 날짜" autocomplete="off"></label>
 <div class="seg trip-status" role="group" aria-label="여행 상태"><button type="button" data-trip-filter="all" aria-pressed="true">전체</button><button type="button" data-trip-filter="active" aria-pressed="false">여행 중</button><button type="button" data-trip-filter="upcoming" aria-pressed="false">예정</button><button type="button" data-trip-filter="past" aria-pressed="false">완료</button><button type="button" data-trip-filter="hold" aria-pressed="false">보류</button></div>
 <div class="trip-region-row"><label>지역 <select class="trip-region"><option value="all">국내·해외 전체</option><option value="domestic">국내</option><option value="abroad">해외</option></select></label><span class="trip-results" role="status"></span></div></div>
 <div class="trips">{"".join(cards)}</div><div class="trip-empty card" hidden><b>조건에 맞는 여행이 없어요.</b><p class="lead">다른 검색어 또는 여행 상태를 골라 보세요.</p><button type="button" class="btn trip-reset">검색·필터 초기화</button></div></section>
-<section id="travel-work" data-units="{units}"><h2>내 여행 작업실</h2><script type="application/json" id="travel-catalog">{catalog_json}</script><script type="application/json" id="travel-originals">{originals_json}</script></section>
-<section class="howto"><button type="button" class="gchip ov wide" data-open="howto"><span class="k">관리자용</span><span class="nm">새 여행 추가하는 방법</span><small>여행 파일을 하나 만들면 이 목록과 캘린더가 자동으로 바뀌어요</small></button></section>
+<section class="howto"><button type="button" class="gchip ov wide" data-open="howto"><span class="k">AI 연계</span><span class="nm">새 여행 만들기</span><small>GPT·Claude로 일정 초안을 받아 사이트에 추가해요</small></button></section>
 </main>
 {howto_sheet}
 <footer><div class="wrap">각 여행의 '캘린더에 추가'를 아이폰에서 누르면 애플 캘린더에 일정이 들어가요.</div></footer>'''
@@ -1074,7 +1058,7 @@ def main():
     os.makedirs(os.path.join(OUT, "assets"))
     here = os.path.dirname(os.path.abspath(__file__))
     open(os.path.join(OUT, "assets", "app.js"), "w", encoding="utf-8").write(
-        "\n".join(open(os.path.join(here, f), encoding="utf-8").read() for f in ("app.js", "live.js", "deadlines.js", "guide.js", "together.js", "seat.js", "day-adjust.js", "workspace.js")))
+        "\n".join(open(os.path.join(here, f), encoding="utf-8").read() for f in ("edit.js", "app.js", "live.js", "deadlines.js", "guide.js", "together.js", "seat.js", "day-adjust.js", "aitrip.js")))
     open(os.path.join(OUT, "assets", "style.css"), "w", encoding="utf-8").write(extras.mirror_dark(extras.theme_css() + open(os.path.join(here, "style.css"), encoding="utf-8").read()))
     for f in ("favicon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og-home.png"):
         shutil.copy(os.path.join(here, "brand", f), os.path.join(OUT, "assets", f))
