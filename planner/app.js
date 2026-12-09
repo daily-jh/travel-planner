@@ -1121,6 +1121,9 @@ function tpEqualSettlement(summary,names,scale){
         &&optional(v.f,function(x){return fields(x,function(y){return map(y)&&index(y.i)&&str(y.by,80)&&optional(y.t,stamp)})})
         &&optional(v.r,function(x){return fields(x,stamp)})&&optional(v.n,function(x){return fields(x,index)})})
       &&optional(p.mem,function(v){return map(v)&&optional(v.a,function(x){return fields(x,function(y){return fields(y,function(z){return str(z,300)})})})})
+      &&optional(p.ed,function(v){return map(v)&&optional(v.n,index)
+        &&optional(v.e,function(x){return fields(x,function(y){return map(y)&&Object.values(y).every(function(z){return str(z,400)})})})
+        &&optional(v.a,function(x){return fields(x,function(y){return list(y,function(r){return map(r)&&ids(r.id)&&str(r.place,80)&&optional(r.time,function(z){return str(z,40)})&&optional(r.type,function(z){return str(z,8)})&&optional(r.what,function(z){return str(z,200)})&&optional(r.move,function(z){return str(z,120)})&&optional(r.note,function(z){return str(z,400)})&&optional(r.q,function(z){return str(z,100)})})})})})
       &&optional(p.seat,function(v){return map(v)&&optional(v.f,function(x){return fields(x,function(y){return map(y)&&optional(y.ac,function(z){return str(z,20)})
         &&optional(y.s,function(z){return fields(z,function(w){return str(w,3)&&/^(?:\d{1,2}[A-Z])?$/.test(w)})})})})
         &&optional(v.x,function(x){return list(x,function(y){return map(y)&&str(y.no,8)&&optional(y.date,function(z){return str(z,10)})&&optional(y.route,function(z){return str(z,30)})})})});
@@ -1137,7 +1140,7 @@ function tpEqualSettlement(summary,names,scale){
       }
     return true;
   }
-  var backupGroups={exp:'ex',exdel:'exdel',ck:'ck',dl:'dl','check-time':'checkTime',pool:'pool',ch:'ch',mem:'mem',seat:'seat',picks:'picks'};
+  var backupGroups={exp:'ex',exdel:'exdel',ck:'ck',dl:'dl','check-time':'checkTime',pool:'pool',ch:'ch',mem:'mem',seat:'seat',picks:'picks',ed:'ed'};
   document.addEventListener('click',function(e){
     if(!e.target.closest('[data-backup="export"]')) return;
     try{
@@ -1901,21 +1904,46 @@ function tpTripStatus(start,end,held,today){
   var root=document.getElementById('trip-library');if(!root)return;
   var controls=root.querySelector('.trip-controls'), q=root.querySelector('.trip-q'), region=root.querySelector('.trip-region'), count=root.querySelector('.trip-results'), empty=root.querySelector('.trip-empty');
   var cards=[].slice.call(root.querySelectorAll('.trips > a.trip')), buttons=[].slice.call(root.querySelectorAll('[data-trip-filter]')), filter='all';
+  // 여행 정리: 목록에서 숨기기(이 기기에만 저장, 언제든 되돌리기). 저장소의 여행 파일 자체는 지워지지 않는다.
+  var HKEY='tp-hidden-trips', manage=false, manageBtn=root.querySelector('.trip-manage');
+  function hiddenList(){try{var a=JSON.parse(localStorage.getItem(HKEY)||'[]');return Array.isArray(a)?a.filter(function(x){return typeof x==='string';}):[];}catch(_){return [];}}
+  function setHidden(a){try{localStorage.setItem(HKEY,JSON.stringify(a));}catch(_){}}
+  function slugOf(card){var m=(card.getAttribute('href')||'').match(/trips\/([^/]+)\//);return m?m[1]:'';}
+  function title(card){var t=card.querySelector('.ttl');return t?t.textContent.trim():'이 여행';}
   function normalize(v){return String(v||'').normalize('NFKC').toLowerCase().trim();}
   function paint(){
     var finish=window.TPReflow(root,'.trips > a.trip',function(el){return el.getAttribute('href');});
     var now=window.TPNow(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
     var terms=normalize(q.value).split(/\s+/).filter(Boolean), counts={all:cards.length,active:0,upcoming:0,past:0,hold:0}, shown=0, next=null;
+    var hid=hiddenList(), nHid=0;
     cards.forEach(function(card){
       var d=card.dataset,status=tpTripStatus(d.tripStart,d.tripEnd,d.tripHeld==='1',today);
-      counts[status]++;d.tripStatus=status;card.removeAttribute('data-trip-next');
+      var isHid=hid.indexOf(slugOf(card))>=0;if(isHid)nHid++;
+      card.classList.toggle('is-hidden-trip',isHid);d.tripStatus=status;
+      if(isHid&&!manage){card.hidden=true;counts.all--;return;}
+      counts[status]++;card.removeAttribute('data-trip-next');
       var matches=(filter==='all'||status===filter)&&(region.value==='all'||region.value===d.tripRegion)&&terms.every(function(word){return normalize(card.textContent+' '+d.tripStart+' '+d.tripEnd).indexOf(word)>=0;});
       card.hidden=!matches;if(matches){shown++;if((status==='active'||status==='upcoming')&&(!next||d.tripStart<next.dataset.tripStart))next=card;}
     });
     if(next)next.dataset.tripNext='1';
+    if(manageBtn){manageBtn.hidden=false;manageBtn.setAttribute('aria-pressed',String(manage));manageBtn.textContent=manage?'정리 끝내기':'여행 정리'+(nHid?' ('+nHid+'개 숨김)':'');}
+    root.classList.toggle('is-managing',manage);
+    var dl=document.querySelector('.dlhome');
+    if(dl)[].slice.call(dl.querySelectorAll('li')).forEach(function(li){var a=li.querySelector('a[href*="trips/"]'),m=a&&a.getAttribute('href').match(/trips\/([^/]+)\//);li.hidden=!!(m&&hid.indexOf(m[1])>=0);});
     buttons.forEach(function(b){var k=b.dataset.tripFilter, label=b.dataset.label||b.textContent;b.dataset.label=label;b.textContent=label+' '+counts[k];b.setAttribute('aria-pressed',String(filter===k));});
-    count.textContent=shown+' / '+cards.length+'개';empty.hidden=shown!==0;finish();
+    count.textContent=shown+' / '+(cards.length-(manage?0:nHid))+'개';empty.hidden=shown!==0;finish();
   }
+  if(manageBtn)manageBtn.addEventListener('click',function(){manage=!manage;paint();if(manage&&window.TPNotify)window.TPNotify('정리할 여행을 눌러 보세요. 숨긴 여행은 다시 눌러 되살려요.',4000);});
+  root.addEventListener('click',function(ev){
+    var card=ev.target.closest('.trips > a.trip');if(!card||!manage)return;
+    ev.preventDefault();ev.stopPropagation();
+    var slug=slugOf(card),hid=hiddenList(),name=title(card);
+    if(hid.indexOf(slug)>=0){setHidden(hid.filter(function(x){return x!==slug;}));paint();window.TPNotify('「'+name+'」을 목록에 되살렸어요.',3500);return;}
+    window.TPConfirm({title:'여행 숨기기',message:'「'+name+'」을 이 기기의 여행 목록에서 숨깁니다. 여행 자료는 지워지지 않고, 언제든 되살릴 수 있어요.',accept:'숨기기'}).then(function(ok){
+      if(!ok)return;setHidden(hid.concat([slug]));paint();
+      window.TPNotify('「'+name+'」을 숨겼어요.',6000,{label:'실행 취소',run:function(){setHidden(hiddenList().filter(function(x){return x!==slug;}));paint();}});
+    });
+  },true);
   controls.hidden=false;q.addEventListener('input',paint);region.addEventListener('change',paint);
   root.addEventListener('click',function(ev){var b=ev.target.closest('[data-trip-filter]');if(b){filter=b.dataset.tripFilter;paint();}else if(ev.target.closest('.trip-reset')){filter='all';q.value='';region.value='all';paint();q.focus();}});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)paint();});paint();
