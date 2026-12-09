@@ -530,7 +530,8 @@ def render_trip(slug, t):
     if trav:
         cfg = {"trip": slug, "travelers": trav, "supabase": {"url": SITE.get("supabase_url", ""), "key": SITE.get("supabase_anon_key", "")},
                "geo": t.get("geo"), "currency": t.get("currency"), "start": t["start"], "end": t["end"],
-               "days": [{"date": d["date"], "blocks": [{"time": b["time"], "type": b["type"], "place": plain(b["place"]), "what": plain(b["what"]), "note": plain(b["note"]), "fl": [k for k, _ in flags(b)], "area": b.get("area", ""), "map_query": b.get("map_query", ""), "travel_mode": b.get("travel_mode") or (d.get("route") or {}).get("mode", "transit"), "alert": b.get("alert")} for b in d["blocks"]], "alt": bool(d.get("alternatives") or d.get("plan_b"))} for d in t["days"]],
+               "days": [{"date": d["date"], "blocks": [{"id": f"blk-{di}-{bj}", "time": b["time"], "type": b["type"], "place": plain(b["place"]), "what": plain(b["what"]), "move": plain(b.get("move", "")), "note": plain(b["note"]), "fl": [k for k, _ in flags(b)], "area": b.get("area", ""), "map_query": b.get("map_query", ""), "travel_mode": b.get("travel_mode") or (d.get("route") or {}).get("mode", "transit"), "alert": b.get("alert")} for bj, b in enumerate(d["blocks"], 1)], "alt": bool(d.get("alternatives") or d.get("plan_b")),
+                        "variants": [{"name": pb_name(pb), "rows": [{"time": x.get("time", ""), "slot": x.get("slot", ""), "text": plain(x.get("text", ""))} for x in (pb.get("adjust_rows") or pb.get("simple") or [])]} for pb in plan_bs(d)]} for di, d in enumerate(t["days"], 1)],
                "budget": [[r["lo"], r["hi"]] for r in costs.breakdown(t)[:len(t["days"])]],
                "budget_unit": (t.get("budget") or {}).get("unit", ""),
                "flights": t.get("flights", []), "stay_ja": t.get("stay_ja", ""), "stay_query": t.get("stay_query", ""),
@@ -716,10 +717,9 @@ def render_trip(slug, t):
         r = d["route"]
         stops = r["stops"]
         w(f'<div id="day{i}" role="tabpanel" aria-labelledby="date-tab-{i}" class="daypane c-{e(d["color"])}" data-date="{d["date"]}" style="scroll-margin-top:60px"><div class="dayhead"><div class="t">{i}일차 · {md(d["date"])} {e(d["theme"])}</div><div class="s">{rich(d.get("summary", ""))}</div></div><div class="stack">')
-        variants = [{"name": "기본 코스", "rows": [{"time": b["time"], "text": plain(b["place"]), "query": b.get("map_query") or plain(b["place"]).split("→")[-1].strip(), "mode": b.get("travel_mode") or r.get("mode", "walking")} for b in d["blocks"]]}]
-        for pb in plan_bs(d):
-            variants.append({"name": pb["title"], "rows": pb.get("adjust_rows") or pb["simple"]})
-        w(f'<details class="card adjust-day" data-date="{d["date"]}" data-drive="{int(r.get("mode") == "driving")}"><summary><b>오늘 코스 선택·시간 조정</b></summary><div class="adjust-controls"></div><ol class="adjust-list"></ol><div class="adjust-parking"></div><script type="application/json">{json.dumps(variants, ensure_ascii=False).replace("<", "&lt;")}</script></details>')
+        w(f'<div class="pb-board" data-day="{i}" hidden></div>')
+        if r.get("mode") == "driving":
+            w(f'<details class="card adjust-day" data-date="{d["date"]}" data-drive="1"><summary><b>주차 위치</b></summary><div class="adjust-parking"></div></details>')
         if stops:
             day_fb = fb(t.get("short", "") + f" {i}일차 {md(d['date'])} 동선", "이 날 의견 보내기")
             w(f'<div class="card route route-workspace" id="route-day{i}"><div class="route-heading"><h3>하루 동선</h3><span>{len(stops)}개 경유지 · {e(MODE_KO.get(r["mode"], r["mode"]))}</span></div><div class="route-list"><ol aria-label="방문 순서">')

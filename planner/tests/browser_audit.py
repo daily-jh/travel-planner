@@ -68,6 +68,14 @@ def exercise(page, base):
     page.locator(".toast-act").click()
     expect(page.locator("#blk-1-1 .sheet-h b")).to_have_text(original)
     page.keyboard.press("Escape")
+    # 일정 보드(일정 탭): 키보드로 순서를 바꾸면 첫 줄이 바뀌고, 실행 취소로 돌아온다.
+    board = page.locator(".pb-board:visible").first
+    names = board.locator(".pbd-item .pbd-body b").all_inner_texts()[:2]
+    board.locator(".pbd-item").first.locator(".pbd-grip").focus()
+    page.keyboard.press("ArrowDown")
+    expect(board.locator(".pbd-item").first.locator(".pbd-body b")).to_have_text(names[1])
+    page.locator(".toast-act").click()
+    expect(board.locator(".pbd-item").first.locator(".pbd-body b")).to_have_text(names[0])
     page.locator(".tabbar [data-tab=money]").click()
     page.locator("[data-open=tool-ex]:visible").first.click()
     form = page.locator("#tool-ex form.exf")

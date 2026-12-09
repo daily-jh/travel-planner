@@ -71,7 +71,7 @@
   var endOf=function(s){ var m=(s||'').match(/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/); return m?(+m[3])*60+(+m[4]):tm(s); };
   var REST=C.rest_types||[], RK='tp-rest-'+slug, rested=LS.get(RK,{});
   // 시각 없는 줄('점심', '오후')이 끼어 있으면 언제 쉬었는지 알 수 없으니 알리지 않는다
-  function restInfo(di,mins){ var bl=days[di].blocks, ci=-1, next=null;
+  function restInfo(di,mins){ var bl=((window.TPPlanDays&&window.TPPlanDays())||days)[di].blocks, ci=-1, next=null;
     bl.forEach(function(b,i){ var st=tm(b.time); if(st!==null&&st<=mins) ci=i; });
     if(ci<0) return null;
     for(var k=ci+1;k<bl.length;k++){ var s2=tm(bl[k].time); if(s2===null) return null; if(REST.indexOf(bl[k].type)>=0){ next=s2-mins; break; } }

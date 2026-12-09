@@ -60,7 +60,7 @@
     r.onsuccess=function(){ try{ var q=r.result.transaction('p','readonly').objectStore('p').getAll(); q.onsuccess=function(){ pics=(q.result||[]).filter(function(p){return p.trip===slug}).sort(function(a,b){return a.t-b.t}); pics.forEach(function(p){ p.url=URL.createObjectURL(p.blob); }); ok(pics); }; q.onerror=function(){ok([])}; }catch(e){ ok([]); } };
     r.onerror=function(){ok([])}; }); }
   function dayData(k){ var jr=LS.get('tp-log-'+slug,{d:{},s:{},m:{}}), d=C.days[k], out=[];
-    d.blocks.forEach(function(b,j){ var id='blk-'+(k+1)+'-'+(j+1); if(jr.d[id]||jr.m[id]) out.push({id:id,place:b.place,s:(jr.s||{})[id]||0,m:(jr.m||{})[id]||''}); }); return out; }
+    d.blocks.forEach(function(b,j){ var id=b.id||'blk-'+(k+1)+'-'+(j+1); if(jr.d[id]||jr.m[id]) out.push({id:id,place:b.place,s:(jr.s||{})[id]||0,m:(jr.m||{})[id]||''}); }); return out; }
   var stars=function(n){ return n?'<span class="mem-s">'+'★'.repeat(n)+'</span>':''; };
   function render(){ if(!body) return; photos().then(function(ps){
     document.querySelectorAll('.mem-days [data-md]').forEach(function(b){ b.setAttribute('aria-selected',b.dataset.md===String(tab)); });
