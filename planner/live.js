@@ -32,7 +32,7 @@ function tpNearOrder(a,b,mode){
     var go=document.querySelector('.t-go'), qg=quick.querySelector('.q-go'); if(go&&qg) qg.href=go.href;
     var d=ev&&ev.detail; if(!qb) return;
     if(!d||d.di<0){ qb.hidden=true; return; }
-    var bl=C.days[d.di].blocks, mins=d.mins, best=null;
+    var bl=((window.TPPlanDays&&window.TPPlanDays())||C.days)[d.di].blocks, mins=d.mins, best=null;
     bl.forEach(function(b,i){ if(d.skip&&d.skip(i)) return; var swapped=d.swap&&d.swap(i); if(swapped) return; // 바꾼 줄은 원래 가게의 마감·예약 시각을 쓰지 않는다
       var due=b.alert&&!swapped?tm(b.alert.by):(b.fl.indexOf('rsv')>=0?tm(b.time):null); if(due===null) return;
       var left=due-mins; if(left<=0||left>60) return;
@@ -43,7 +43,7 @@ function tpNearOrder(a,b,mode){
     var nm=(d.swap&&best.i>=0&&d.swap(best.i))||best.b.place;
     qb.innerHTML='<span class="qb-t">'+esc(best.label)+'</span><b>'+esc(nm)+'</b><em>'+hm(best.left)+' 남음</em>';
     qb.classList.toggle('urgent',best.left<=30); qb.hidden=false;
-    if(best.i>=0){ qb.dataset.open='blk-'+(d.di+1)+'-'+(best.i+1); qb.setAttribute('role','button'); qb.tabIndex=0; }
+    if(best.i>=0){ qb.dataset.open=best.b.id||'blk-'+(d.di+1)+'-'+(best.i+1); qb.setAttribute('role','button'); qb.tabIndex=0; }
   }
   document.addEventListener('tp-now',paintQuick); paintQuick();
   setTimeout(function(){ document.dispatchEvent(new Event('tp-plan')); },0); // 브리핑 카드를 한 번 더 그려 퀵 바·카운트다운을 채운다
@@ -188,7 +188,7 @@ function tpNearOrder(a,b,mode){
     document.querySelectorAll('[data-nf]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.nf==='all'?!nf.length:nf.indexOf(x.dataset.nf)>=0));});
   }
   function resetNear(k){setNf(k||'all');if(nq)nq.value='';if(ns)ns.value='recommended';if(no)no.checked=false;if(areaFilter)areaFilter.value='';if(coordOnly)coordOnly.checked=false;nearPick=null;nearLimit=60;}
-  function blockFor(id){var m=String(id||'').match(/^blk-(\d+)-(\d+)$/);return m&&C.days[+m[1]-1]&&C.days[+m[1]-1].blocks[+m[2]-1];}
+  function blockFor(id){var m=String(id||'').match(/^(?:blk|ex)-(\d+)-(\d+)$/),dy=m&&C.days[+m[1]-1];return dy&&(dy.blocks.filter(function(b){return b.id===id;})[0]||(/^blk-/.test(id)?dy.blocks[+m[2]-1]:null));}
   function distanceLabel(d){return d===null?'정보 없음':d<0.3?'300m 이내':d<1?Math.round(d*10)*100+'m':d.toFixed(1)+'km';}
   function renderComparison(rows){
     if(!compare||!cmpList)return;
@@ -205,7 +205,7 @@ function tpNearOrder(a,b,mode){
   var ST={open:['open','영업 중일 듯'],closing:['closing','곧 닫을 듯'],soon:['soon','곧 열 듯'],closed:['closed','닫았을 듯'],unk:['unk','시간 모름']};
   // 지금 일정 줄의 권역: 여행 중엔 위치를 안 켜도 '지금 있는 동네' 기준으로 가까운 순
   document.addEventListener('tp-now',function(ev){ var d=ev.detail||{}; nowArea='';
-    if(d.di>=0&&C.days[d.di]){ var bl=C.days[d.di].blocks, i=d.ci>=0?d.ci:d.nx; for(var k=i;k>=0&&k<bl.length;k--){ if(bl[k]&&bl[k].area&&AR[bl[k].area]){ nowArea=bl[k].area; break; } } } });
+    var DD=(window.TPPlanDays&&window.TPPlanDays())||C.days; if(d.di>=0&&DD[d.di]){ var bl=DD[d.di].blocks, i=d.ci>=0?d.ci:d.nx; for(var k=i;k>=0&&k<bl.length;k--){ if(bl[k]&&bl[k].area&&AR[bl[k].area]){ nowArea=bl[k].area; break; } } } });
   var nmap=document.querySelector('.near-map'), nframe=nmap&&nmap.querySelector('iframe'), ncap=nmap&&nmap.querySelector('.nm-cap'), nopen=nmap&&nmap.querySelector('.nm-open');
   function paintMap(){ if(!nmap) return;
     nmap.hidden=!nearRef&&!nearPick; if(nmap.hidden){if(nframe&&nframe.dataset.cur){nframe.removeAttribute('src');delete nframe.dataset.cur;}return;}
