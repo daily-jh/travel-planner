@@ -3,6 +3,10 @@
   "short": "안양",
   "eyebrow": "경기 안양 · 자가용",
   "theme": "snow",
+  "landmark": {
+    "name": "안양예술공원",
+    "art": "landmark.webp"
+  },
   "travelers": [
     {
       "name": "지훈",
