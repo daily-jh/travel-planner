@@ -29,7 +29,7 @@
   function coOf(di){ return di===days.length-1?(C.checkout||[]):[]; }
   function left(di){ var ds=days[di].date, c=cs.c[ds]||{}, all=itemsOf(di).concat(coOf(di));
     return {all:all.length,left:all.filter(function(x){return !c[x.id]}).length}; }
-  function li(x,on){ return '<li data-cid="'+esc(x.id)+'" tabindex="0" role="checkbox" aria-checked="'+!!on+'"'+(on?' class="done"':'')+'><span class="box"></span><span class="nm">'+esc(x.t)+(x.why?'<small>'+esc(x.why)+'</small>':'')+'</span>'
+  function li(x,on){ return '<li data-cid="'+esc(x.id)+'"'+(on?' class="done"':'')+'><span class="ck" role="checkbox" tabindex="0" aria-checked="'+!!on+'"><span class="box"></span><span class="nm">'+esc(x.t)+(x.why?'<small>'+esc(x.why)+'</small>':'')+'</span></span>'
       +(x.open?'<button type="button" class="wh cab" data-open="'+esc(x.open)+'">보관함</button>':'')+(x.mine?'<button type="button" class="del" data-cdel="'+esc(x.id)+'" aria-label="지우기">✕</button>':'')+'</li>'; }
   function renderCarry(){
     if(!carry||!days.length) return; var p=pickDay(); if(cdi===null) cdi=p.di;
@@ -52,11 +52,11 @@
       if(ev.target.closest('[data-open]')) return;
       var l=ev.target.closest('li[data-cid]'); if(!l) return; var ds2=days[cdi].date, id=l.dataset.cid; cs.c[ds2]=cs.c[ds2]||{};
       if(cs.c[ds2][id]) delete cs.c[ds2][id]; else cs.c[ds2][id]=1; LS.set(CK,cs);
-      l.classList.toggle('done'); l.setAttribute('aria-checked',l.classList.contains('done'));
+      l.classList.toggle('done'); l.querySelector('.ck').setAttribute('aria-checked',l.classList.contains('done'));
       var L=left(cdi); carry.querySelector('.carry-head span').textContent=L.left?L.left+'개 남았어요':'다 챙겼어요 ✓';
       if(!L.left) say('다 챙겼어요. 즐거운 하루 보내요!'); paintMini(); document.dispatchEvent(new Event('tp-carry'));
     });
-    carry.addEventListener('keydown',function(ev){ if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('li[data-cid]')){ ev.preventDefault(); ev.target.click(); } });
+    carry.addEventListener('keydown',function(ev){ if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('li[data-cid] .ck')){ ev.preventDefault(); ev.target.click(); } });
     carry.querySelector('.carry-add').addEventListener('submit',function(ev){ ev.preventDefault(); var v=this.it.value.trim(); if(!v) return; var ds=days[cdi].date; (cs.a[ds]=cs.a[ds]||[]).push(v); LS.set(CK,cs); this.reset(); renderCarry(); });
     var dlg=document.getElementById('tool-carry'); if(dlg) new MutationObserver(function(){ if(dlg.open){ cdi=null; renderCarry(); } }).observe(dlg,{attributes:true,attributeFilter:['open']});
     document.addEventListener('tp-rain',renderCarry);

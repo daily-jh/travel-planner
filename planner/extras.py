@@ -22,9 +22,51 @@ THEMES = json.load(open(os.path.join(HERE, "themes.json"), encoding="utf-8"))  #
 
 
 # ---------------------------------------------------------------- 디자인 토큰
+def _lum(hx):
+    hx = hx.lstrip("#")
+    c = [int(hx[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    c = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c]
+    return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]
+
+
+def _ratio(a, b):
+    la, lb = sorted((_lum(a), _lum(b)), reverse=True)
+    return (la + .05) / (lb + .05)
+
+
+def ink(color, backs, target=4.6):
+    """밝은 화면에서 글자로 쓸 때 WCAG AA(4.5:1)를 넘도록 같은 색을 조금씩 어둡게 한다."""
+    hx = color.lstrip("#")
+    rgb = [int(hx[i:i + 2], 16) for i in (0, 2, 4)]
+    for step in range(0, 60):
+        k = 1 - step / 100
+        out = "#" + "".join(f"{round(v * k):02x}" for v in rgb)
+        if min(_ratio(out, b) for b in backs) >= target:
+            return out
+    return out
+
+
+# 밝은 화면의 바탕: 카드(흰색), 회색 채움(--fill 위), 연한 강조 바탕(-soft)
+INK_BACKS = ["#ffffff", "#efeff0", "#f2f2f7"]
+BASE_INK = {"lantern": ("#a86d0e", "#f6ebd6"), "tide": ("#1d7584", "#dcedf0"),
+            "warn": ("#b2441c", "#fbe4d8"), "ok": ("#2c7a4c", "#dff1e5")}
+
+
 def theme_css():
-    """themes.json 하나로 여행 테마 6종의 밝은·어두운 색을 만든다."""
+    """themes.json 하나로 여행 테마 6종의 밝은·어두운 색을 만든다.
+    -ink 토큰: 강조색을 글자로 쓸 때 밝은 화면에서만 대비 4.5:1 이상이 되게 어둡게 한 값. 어두운 화면은 원래 색."""
     out = ["/* 생성됨: planner/themes.json → build.py. 직접 고치지 말 것 */"]
+    base = ";".join(f"--{k}-ink:{ink(v, INK_BACKS + [soft])}" for k, (v, soft) in BASE_INK.items())
+    plain = ";".join(f"--{k}-ink:var(--{k})" for k in ["pri", "acc", *BASE_INK])
+    out.append(f":root,[class*=\"theme-\"]{{{base};--pri-ink:var(--pri);--acc-ink:var(--acc)}}")
+    out.append(f'@media (prefers-color-scheme: dark){{:root:not([data-theme="light"]),:root:not([data-theme="light"]) [class*="theme-"]{{{plain}}}}}')
+    out.append(f':root[data-theme="dark"],:root[data-theme="dark"] [class*="theme-"]{{{plain}}}')
+    for name, t in THEMES.items():
+        li = t["light"]
+        inks = ";".join(f"--{k}-ink:{ink(li[k], INK_BACKS + [li.get(k + '-soft', '#ffffff')])}" for k in ("pri", "acc") if k in li)
+        out.append(f".theme-{name}{{{inks}}}")
+        out.append(f'@media (prefers-color-scheme: dark){{:root:not([data-theme="light"]) .theme-{name}{{--pri-ink:var(--pri);--acc-ink:var(--acc)}}}}')
+        out.append(f':root[data-theme="dark"] .theme-{name}{{--pri-ink:var(--pri);--acc-ink:var(--acc)}}')
     for name, t in THEMES.items():
         lv = ";".join(f"--{k}:{v}" for k, v in t["light"].items())
         dv = ";".join(f"--{k}:{v}" for k, v in t["dark"].items())
@@ -32,6 +74,22 @@ def theme_css():
         out.append(f'@media (prefers-color-scheme: dark){{:root:not([data-theme="light"]) .theme-{name}{{{dv}}}}}')
         out.append(f':root[data-theme="dark"] .theme-{name}{{{dv}}}')
     return "\n".join(out) + "\n"
+
+
+def mirror_dark(css):
+    """기기 설정이 어두울 때만 쓰던 규칙(@media prefers-color-scheme: dark)을 화면 테마 버튼으로 '어둡게'를
+    골랐을 때도(:root[data-theme="dark"]) 똑같이 적용되게 복사해 붙인다. 손으로 두 벌 쓰다 빠뜨리는 일을 막는다."""
+    import re
+    out = []
+    for m in re.finditer(r'@media\s*\(\s*prefers-color-scheme:\s*dark\s*\)\s*\{', css):
+        i, depth = m.end(), 1
+        while depth:
+            depth += {"{": 1, "}": -1}.get(css[i], 0)
+            i += 1
+        body = css[m.end():i - 1]
+        if ':root:not([data-theme="light"])' in body:
+            out.append(body.replace(':root:not([data-theme="light"])', ':root[data-theme="dark"]'))
+    return css + "\n/* 생성됨: 어두운 화면 규칙을 화면 테마 '어둡게'에도 적용 */\n" + "\n".join(out) + "\n"
 
 
 def site_url(slug, f=""):
@@ -63,7 +121,7 @@ def cut_sheet():
 <div class="cut-stage" data-noswipe><canvas width="900" height="2700" aria-label="네컷 사진 미리보기. 칸을 눌러 고르고, 사진을 끌어 위치를 맞춰요"></canvas></div>
 <div class="cut-bar" hidden><span class="cut-n"></span><button type="button" data-slot="outz" aria-label="작게">−</button><button type="button" data-slot="in" aria-label="크게">+</button><button type="button" data-slot="fit">맞춤</button><button type="button" data-slot="up" aria-label="앞 칸과 자리 바꾸기">↑</button><button type="button" data-slot="down" aria-label="뒤 칸과 자리 바꾸기">↓</button><button type="button" data-slot="clear">비우기</button></div>
 <p class="lead cut-note"></p>
-<div class="cut-tray" data-noswipe aria-label="넣을 사진"></div>
+<div class="cut-tray" data-noswipe role="group" aria-label="넣을 사진"></div>
 <input type="file" accept="image/*" multiple hidden class="cut-in">
 <div class="row"><button type="button" class="btn primary" data-cut="save">이미지 저장</button><button type="button" class="btn" data-cut="share">공유</button><button type="button" class="btn" data-cut="auto">빈 칸 채우기</button></div>
 </div>''')
