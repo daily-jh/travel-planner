@@ -1,0 +1,140 @@
+{
+  "city": "안양",
+  "checked": "2026-12-09",
+  "etiquette": [
+    {
+      "cat": "겨울 산책·공공예술",
+      "items": [
+        {
+          "lv": "warn",
+          "t": "결빙과 급경사",
+          "d": "계곡길·전망대는 결빙·강풍 시 생략하고 실내 박물관이나 범계로 변경.",
+          "match": "예술공원|전망대|수목원|안양천"
+        },
+        {
+          "lv": "must",
+          "t": "작품과 자연 보호",
+          "d": "작품의 안내판과 출입 통제를 따르고 식물 채취 및 작품 훼손 금지.",
+          "match": "예술공원|수목원|파빌리온"
+        }
+      ]
+    },
+    {
+      "cat": "서점과 수목원",
+      "items": [
+        {
+          "lv": "must",
+          "t": "수목원 예약 확인",
+          "d": "2026년 사전예약제 공지가 있으므로 예약 가능 여부를 확인한 뒤 방문.",
+          "match": "수목원"
+        },
+        {
+          "lv": "tip",
+          "t": "작은 책방 배려",
+          "d": "사진 촬영 전 허락을 구하고 행사 중에는 조용히 관람.",
+          "match": "뜻밖의 여행|서점"
+        }
+      ]
+    }
+  ],
+  "history": {
+    "lead": "안양은 관악산과 삼성산 사이의 자연 경관, 옛 산업 건축의 재생, 공공예술이 함께 자리한 도시입니다.",
+    "eras": [
+      {
+        "y": "1914년",
+        "t": "구 서이면사무소",
+        "d": "행정관청으로 세워졌으며 1917년 현재 위치로 이전했습니다.",
+        "places": [
+          "구 서이면사무소"
+        ]
+      },
+      {
+        "y": "1959년",
+        "t": "김중업의 유유산업 공장",
+        "d": "김중업이 설계한 옛 공장 건물이 이후 건축박물관으로 활용되었습니다.",
+        "places": [
+          "김중업건축박물관"
+        ]
+      },
+      {
+        "y": "2005년",
+        "t": "공공예술과 옛 유원지 재생",
+        "d": "안양유원지 일대에 제1회 안양공공예술프로젝트 작품들이 설치되며 공공예술공원으로 변화했습니다.",
+        "places": [
+          "안양예술공원",
+          "안양파빌리온"
+        ]
+      },
+      {
+        "y": "2025년 11월",
+        "t": "서울대학교 안양수목원 상시 개방",
+        "d": "서울대학교 개방 공지 이후 2026년 사전예약제가 안내되었습니다.",
+        "places": [
+          "서울대학교 안양수목원"
+        ]
+      }
+    ]
+  },
+  "culture": [
+    {
+      "t": "공공예술 산책",
+      "d": "자연과 건축·조형물을 함께 감상하는 공간입니다.",
+      "places": [
+        "안양예술공원",
+        "안양파빌리온",
+        "김중업건축박물관"
+      ],
+      "try": "짧은 계곡 산책과 건축 외관 사진"
+    },
+    {
+      "t": "동네 독립서점",
+      "d": "뜻밖의 여행은 책 큐레이션과 지역 커뮤니티를 결합한 동네 서점입니다.",
+      "places": [
+        "뜻밖의 여행"
+      ],
+      "try": "책 한 권을 골라 보기"
+    }
+  ],
+  "sources": [
+    {
+      "label": "만안구 안양예술공원",
+      "url": "https://anyang.go.kr/manan/contents.do?key=1052"
+    },
+    {
+      "label": "안양시 구서이면사무소",
+      "url": "https://www.anyang.go.kr/main/contents.do?key=1600"
+    },
+    {
+      "label": "안양시 문화관광 역사 안내",
+      "url": "https://www.anyang.go.kr/tour/contents.do?key=2718"
+    },
+    {
+      "label": "안양문화예술재단 박물관 관람 안내",
+      "url": "https://m.ayac.or.kr/museum/contents/view?contentsNo=53&menuLevel=2&menuNo=47"
+    },
+    {
+      "label": "박물관 공지",
+      "url": "https://ayac.or.kr/museum/main/view/"
+    },
+    {
+      "label": "서울대학교 수목원 개방 안내",
+      "url": "https://www.snu.ac.kr/snunow/press?bbsidx=160686&md=v"
+    },
+    {
+      "label": "안양시 수목원 예약제 공지",
+      "url": "https://anyang.go.kr/main/selectBbsNttView.do?bbsNo=62&integrDeptCode=&key=259&nttNo=434040&pageIndex=1&searchCnd=all&searchCtgry=&searchKrwd="
+    },
+    {
+      "label": "안양시 뜻밖의 여행 서점 현황",
+      "url": "https://www.anyang.go.kr/main/selectBbsNttView.do?bbsNo=1504&integrDeptCode=&key=3932&nttNo=390111&pageIndex=1&searchCnd=all&searchCtgry=&searchKrwd="
+    },
+    {
+      "label": "경기도 공식 뉴스 서점 소개",
+      "url": "https://gnews.gg.go.kr/news/news_detail.do?number=202403261020482761C056&s_code=C056"
+    },
+    {
+      "label": "옛 유유산업 건축 소개",
+      "url": "https://ncms.nculture.org/legacy/story/2979"
+    }
+  ]
+}
