@@ -1,0 +1,2516 @@
+{
+  "title": "안양, *겨울 숲과 동네책방*",
+  "short": "안양",
+  "eyebrow": "경기 안양 · 자가용",
+  "theme": "snow",
+  "travelers": [
+    {
+      "name": "지훈",
+      "tone": "pri"
+    },
+    {
+      "name": "지윤",
+      "tone": "acc"
+    }
+  ],
+  "start": "2026-12-12",
+  "end": "2026-12-12",
+  "timezone": "Asia/Seoul",
+  "country": "한국",
+  "domestic": true,
+  "map": "naver",
+  "intro": "오산에서 11시에 출발해 수원 매탄 안경원을 들른 뒤, 안양예술공원에서 점심과 김중업건축박물관을 보고 호계 독립서점 '뜻밖의 여행'을 거쳐 17시 범계에서 헤어지는 하루예요.",
+  "facts": [
+    [
+      "날짜",
+      "12/12(토) 당일치기"
+    ],
+    [
+      "출발",
+      "오산 11:00 · 자가용"
+    ],
+    [
+      "종료",
+      "17:00 범계에서 헤어짐"
+    ],
+    [
+      "교통",
+      "자가용 기본 · 대중교통 대안"
+    ],
+    [
+      "예약",
+      "확정된 예약 없음"
+    ]
+  ],
+  "links": [
+    {
+      "label": "안양 문화관광",
+      "url": "https://www.anyang.go.kr/tour/index.do",
+      "primary": true
+    },
+    {
+      "label": "안양 공영주차장",
+      "url": "https://parking.auc.or.kr/parkinfo"
+    },
+    {
+      "label": "아이클럽안경콘택트",
+      "query": "아이클럽안경콘택트 수원 매탄동"
+    },
+    {
+      "label": "범계역",
+      "query": "범계역 안양"
+    },
+    {
+      "label": "수목원 예약",
+      "url": "https://arbor.snu.ac.kr"
+    }
+  ],
+  "stay": [
+    [
+      "숙소",
+      "당일치기 · 없음"
+    ]
+  ],
+  "transport": [
+    [
+      "기본",
+      "오산 11:00 → 수원 매탄(안경원) → 안양예술공원 → 호계 → 범계 17:00, 이후 지훈 개별 귀가."
+    ],
+    [
+      "자동차",
+      "오산~매탄 30~45분, 매탄~안양 40~65분, 예술공원~호계 25~40분, 호계~범계 10~20분, 범계~오산 45~75분 계획 추정. 실시간 내비게이션·주차 탐색에 따라 조정."
+    ],
+    [
+      "주차",
+      "예술공원노외(예술공원로 131) 토 09:00~19:00, 범계역노상 토 09:00~22:00 공식 안내. 백화점 주차 할인 및 만차 대안 확인."
+    ],
+    [
+      "통행료·휴식",
+      "일반도로 우선 제안, 유료도로 선택 시 실제 통행료 확인. 짧은 구간이므로 휴게소 고정 방문 없음; 피로 시 안전한 정차 장소에서 휴식."
+    ],
+    [
+      "대중교통",
+      "오산역 1호선 → 수원역 수인분당선/버스 환승 → 매탄동 안경원(정류장·도보 확인) → 수원역 또는 금정역 경유 1호선 안양역 → 예술공원행 버스 또는 택시 → 호계동 → 범계역. 시간 여유 없으면 매탄에서 금정역 방면 이동 후 4호선 범계역 직행. 배차·정류장 미조회, 17시 도착 위해 30분 이상 추가 버퍼."
+    ],
+    [
+      "귀가 대안",
+      "범계역 4호선 → 금정역 1호선 환승 → 오산역 → 시내 교통. 지훈의 별도 귀가 시각은 미확정."
+    ]
+  ],
+  "pace": {
+    "columns": [
+      "날짜",
+      "권역",
+      "강도",
+      "종료"
+    ],
+    "rows": [
+      [
+        "12/12 토",
+        "매탄·예술공원·호계·범계",
+        "중",
+        "17:00 범계"
+      ]
+    ]
+  },
+  "reservations": {
+    "required": [
+      [
+        "출발 전",
+        "아이클럽 토요일 방문 시간 확인 (예약 확정 아님)"
+      ]
+    ],
+    "recommended": [
+      [
+        "12/11까지",
+        "뜻밖의 여행 임시휴무·행사 확인"
+      ],
+      [
+        "수목원 대안을 쓸 때",
+        "서울대 안양수목원 사전예약 (탐방 30일 전~전날 자정)"
+      ]
+    ]
+  },
+  "deadlines": [],
+  "closures": [
+    [
+      "김중업건축박물관",
+      "월요일 휴관",
+      "12/12 토",
+      "ok"
+    ],
+    [
+      "안양박물관",
+      "월요일 휴관",
+      "12/12 토",
+      "ok"
+    ],
+    [
+      "서울대학교 안양수목원",
+      "월요일 및 명절 휴장·예약 확인",
+      "12/12 토",
+      "check"
+    ],
+    [
+      "뜻밖의 여행",
+      "일요일·매월 마지막 월요일",
+      "12/12 토",
+      "ok"
+    ],
+    [
+      "아이클럽안경콘택트",
+      "토요일 영업·예약 확인 필요",
+      "12/12 토",
+      "check"
+    ],
+    [
+      "페어리우즈 브런치 카페",
+      "수요일 휴무 안내",
+      "12/12 토",
+      "check"
+    ]
+  ],
+  "candidates": [
+    {
+      "name": "아이클럽안경콘택트",
+      "local": "아이클럽안경콘택트",
+      "query": "아이클럽안경콘택트 수원 매탄동",
+      "address": "경기도 수원시 영통구 매영로 85",
+      "area": "수원 매탄",
+      "category": "필수 경유",
+      "hours": "{확인 필요}",
+      "why": "지정 필수 경유지",
+      "tip": "토요일 방문 가능 시간 및 소요 시간 확인. 40분 초과 시 예술공원 일정을 줄임. 체류 40분 계획. 주차·교통: 매장 주차 확인 필요. 예약: 방문 시간 및 예약 여부 확인 필요. 대기: {확인 필요}.",
+      "cost": "안경 구매·제작 비용 별도",
+      "representative": "안경 상담·수령 등 방문 목적은 확인 필요",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "방문 시간 및 예약 여부 확인 필요",
+      "waiting": "{확인 필요}",
+      "parking": "매장 주차 확인 필요",
+      "stay_minutes": 40,
+      "visit_window": "출발시각 정정 및 방문 확정 후",
+      "source_url": "https://optical.oppapost.com/%EA%B2%BD%EA%B8%B0-%EC%88%98%EC%9B%90%EC%8B%9C%EC%98%81%ED%86%B5%EA%B5%AC-%EB%A7%A4%ED%83%84%EB%8F%99-%EC%95%84%EC%9D%B4%ED%81%B4%EB%9F%BD%EC%95%88%EA%B2%BD%EC%BD%98%ED%83%9D%ED%8A%B8-%EC%95%88%EA%B2%BD%EB%8B%B9%EC%9D%BC%EC%A0%9C%EC%9E%91",
+      "sources": [
+        {
+          "label": "안경점 등록정보 보조자료",
+          "url": "https://optical.oppapost.com/%EA%B2%BD%EA%B8%B0-%EC%88%98%EC%9B%90%EC%8B%9C%EC%98%81%ED%86%B5%EA%B5%AC-%EB%A7%A4%ED%83%84%EB%8F%99-%EC%95%84%EC%9D%B4%ED%81%B4%EB%9F%BD%EC%95%88%EA%B2%BD%EC%BD%98%ED%83%9D%ED%8A%B8-%EC%95%88%EA%B2%BD%EB%8B%B9%EC%9D%BC%EC%A0%9C%EC%9E%91"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "필수 경유",
+      "memo": "필수 경유 안경원 · 토요일 영업·소요 시간 {확인 필요}",
+      "status": "sel",
+      "reason": "기본 일정 (필수 경유)",
+      "near_kind": "shop"
+    },
+    {
+      "name": "김중업건축박물관",
+      "local": "김중업건축박물관",
+      "query": "김중업건축박물관 안양",
+      "address": "안양시 만안구 예술공원로103번길 4",
+      "area": "예술공원",
+      "category": "관광·문화",
+      "hours": "09:30~17:30(문체부 안내, 재단 안내는 18:00) · 입장 마감 17:00 · 월요일 휴관",
+      "why": "붉은 벽돌과 흰 기둥의 근대건축 촬영",
+      "tip": "체류 40분 계획. 주차·교통: 박물관 주차장 현장 안내 또는 공영주차 후 도보. 예약: 개인 자유관람, 특별 프로그램 별도. 대기: {확인 필요}.",
+      "cost": "무료 안내",
+      "representative": "건축 상설전 및 12월 기획전 확인",
+      "break_time": "해당 없음",
+      "last_order": "17:00 입장 마감",
+      "closed": "월요일 휴관",
+      "reservation": "개인 자유관람, 특별 프로그램 별도",
+      "waiting": "{확인 필요}",
+      "parking": "박물관 주차장 현장 안내 또는 공영주차 후 도보",
+      "stay_minutes": 40,
+      "visit_window": "13:10~13:50",
+      "source_url": "https://m.ayac.or.kr/museum/contents/view?contentsNo=53&menuLevel=2&menuNo=47",
+      "sources": [
+        {
+          "label": "안양문화예술재단 박물관 관람 안내",
+          "url": "https://m.ayac.or.kr/museum/contents/view?contentsNo=53&menuLevel=2&menuNo=47"
+        },
+        {
+          "label": "박물관 2026년 12월 전시 달력",
+          "url": "https://ayac.or.kr/museum/ayac/performance/calendar?menuLevel=3&menuNo=63&month=12&performanceManagementNo=&year=2026"
+        },
+        {
+          "label": "박물관 공지",
+          "url": "https://ayac.or.kr/museum/main/view/"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "관광·문화",
+      "memo": "붉은 벽돌과 흰 기둥의 근대건축 촬영 · 건축 상설전 및 12월 기획전 확인 · 안양시 만안구 예술공원로103번길 4 · 무료 안내 · 40분 · 체류 40분 계획. 주차·교통: 박물관 주차장 현장 안내 또는 공영주차 후 도보. 예약: 개인 자유관람, 특별 프로그램 별도. 대기: {확인 필요}.",
+      "status": "sel",
+      "reason": "기본 일정",
+      "near_kind": "visit",
+      "open": "09:30-17:00"
+    },
+    {
+      "name": "안양박물관",
+      "local": "안양박물관",
+      "query": "안양박물관 안양",
+      "address": "안양시 만안구 예술공원로103번길 4",
+      "area": "예술공원",
+      "category": "관광·문화",
+      "hours": "09:30~17:30(문체부 안내, 재단 안내는 18:00) · 입장 마감 17:00 · 월요일 휴관",
+      "why": "도시 역사 및 유물",
+      "tip": "체류 35분 계획. 주차·교통: 김중업건축박물관과 같은 단지. 예약: 개인 자유관람. 대기: {확인 필요}.",
+      "cost": "무료 안내",
+      "representative": "안양 역사 전시",
+      "break_time": "해당 없음",
+      "last_order": "17:00 입장 마감",
+      "closed": "월요일 휴관",
+      "reservation": "개인 자유관람",
+      "waiting": "{확인 필요}",
+      "parking": "김중업건축박물관과 같은 단지",
+      "stay_minutes": 35,
+      "visit_window": "13:10~14:00",
+      "source_url": "https://m.ayac.or.kr/museum/contents/view?contentsNo=53&menuLevel=2&menuNo=47",
+      "sources": [
+        {
+          "label": "안양문화예술재단 박물관 관람 안내",
+          "url": "https://m.ayac.or.kr/museum/contents/view?contentsNo=53&menuLevel=2&menuNo=47"
+        },
+        {
+          "label": "박물관 2026년 12월 전시 달력",
+          "url": "https://ayac.or.kr/museum/ayac/performance/calendar?menuLevel=3&menuNo=63&month=12&performanceManagementNo=&year=2026"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "관광·문화",
+      "memo": "도시 역사 및 유물 · 안양 역사 전시 · 안양시 만안구 예술공원로103번길 4 · 무료 안내 · 35분 · 체류 35분 계획. 주차·교통: 김중업건축박물관과 같은 단지. 예약: 개인 자유관람. 대기: {확인 필요}.",
+      "status": "alt",
+      "reason": "기본 일정에서 바꿔 넣을 수 있는 대안",
+      "near_kind": "visit",
+      "open": "09:30-17:00"
+    },
+    {
+      "name": "안양예술공원",
+      "local": "안양예술공원",
+      "query": "안양예술공원 안양",
+      "address": "안양시 만안구 예술공원로 일대",
+      "area": "예술공원",
+      "category": "관광·문화",
+      "hours": "야외 산책로 · 시설별 시간 및 동절기 통제 확인",
+      "why": "계곡과 숲 속 공공예술, 겨울 사진",
+      "tip": "체류 35분 계획. 주차·교통: 예술공원노외 공영주차장(예술공원로 131), 토요일 09:00~19:00. 예약: 자유 산책. 대기: {확인 필요}.",
+      "cost": "산책 무료",
+      "representative": "계곡길 산책과 야외 작품",
+      "break_time": "해당 없음",
+      "last_order": "해당 없음",
+      "closed": "기상 통제 확인",
+      "reservation": "자유 산책",
+      "waiting": "{확인 필요}",
+      "parking": "예술공원노외 공영주차장(예술공원로 131), 토요일 09:00~19:00",
+      "stay_minutes": 35,
+      "visit_window": "13:00~14:00",
+      "source_url": "https://anyang.go.kr/manan/contents.do?key=1052",
+      "sources": [
+        {
+          "label": "만안구 안양예술공원",
+          "url": "https://anyang.go.kr/manan/contents.do?key=1052"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "관광·문화",
+      "memo": "계곡과 숲 속 공공예술, 겨울 사진 · 계곡길 산책과 야외 작품 · 안양시 만안구 예술공원로 일대 · 산책 무료 · 35분 · 체류 35분 계획. 주차·교통: 예술공원노외 공영주차장(예술공원로 131), 토요일 09:00~19:00. 예약: 자유 산책. 대기: {확인 필요}.",
+      "status": "alt",
+      "reason": "기본 일정에서 바꿔 넣을 수 있는 대안",
+      "near_kind": "visit"
+    },
+    {
+      "name": "안양파빌리온",
+      "local": "안양파빌리온",
+      "query": "안양파빌리온 안양",
+      "address": "안양시 만안구 예술공원로 180",
+      "area": "예술공원",
+      "category": "관광·문화",
+      "hours": "실내 전시 운영시간 {확인 필요}",
+      "why": "공공예술 건축 외관",
+      "tip": "체류 20분 계획. 주차·교통: 전용 주차 없음, 예술공원 공영주차. 예약: 전시·해설별 확인. 대기: {확인 필요}.",
+      "cost": "외관 무료·전시별 확인",
+      "representative": "파빌리온 외관, 운영 중인 전시 선택",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "전시·해설별 확인",
+      "waiting": "{확인 필요}",
+      "parking": "전용 주차 없음, 예술공원 공영주차",
+      "stay_minutes": 20,
+      "visit_window": "13:30~14:00",
+      "source_url": "https://ayac.or.kr/base/ayac/performance/read?menuLevel=2&menuNo=1&performanceNo=3003",
+      "sources": [
+        {
+          "label": "재단 파빌리온 주소 안내",
+          "url": "https://ayac.or.kr/base/ayac/performance/read?menuLevel=2&menuNo=1&performanceNo=3003"
+        },
+        {
+          "label": "안양파빌리온 주차 안내",
+          "url": "https://ayac.or.kr/base/contents/view?contentsNo=47&menuLevel=3&menuNo=55"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "관광·문화",
+      "memo": "공공예술 건축 외관 · 파빌리온 외관, 운영 중인 전시 선택 · 안양시 만안구 예술공원로 180 · 외관 무료·전시별 확인 · 20분 · 체류 20분 계획. 주차·교통: 전용 주차 없음, 예술공원 공영주차. 예약: 전시·해설별 확인. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "visit"
+    },
+    {
+      "name": "안양예술공원 전망대",
+      "local": "안양예술공원 전망대",
+      "query": "안양예술공원 전망대 안양",
+      "address": "안양시 만안구 안양예술공원 산책로 일대(진입 지점 확인 필요)",
+      "area": "예술공원",
+      "category": "관광·문화",
+      "hours": "야외 · 개방·결빙 여부 {확인 필요}",
+      "why": "숲과 예술 구조물 사진",
+      "tip": "시간 촉박하거나 결빙이면 제외. 체류 45분 계획. 주차·교통: 공영주차 후 도보, 경사로. 예약: 자유 탐방 여부 현장 확인. 대기: {확인 필요}.",
+      "cost": "야외 무료 예상",
+      "representative": "전망대 탐방",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "자유 탐방 여부 현장 확인",
+      "waiting": "{확인 필요}",
+      "parking": "공영주차 후 도보, 경사로",
+      "stay_minutes": 45,
+      "visit_window": "12:30~14:00",
+      "source_url": "https://anyang.go.kr/manan/contents.do?key=1052",
+      "sources": [
+        {
+          "label": "만안구 안양예술공원",
+          "url": "https://anyang.go.kr/manan/contents.do?key=1052"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "관광·문화",
+      "memo": "숲과 예술 구조물 사진 · 전망대 탐방 · 안양시 만안구 안양예술공원 산책로 일대(진입 지점 확인 필요) · 야외 무료 예상 · 45분 · 시간 촉박하거나 결빙이면 제외. 체류 45분 계획. 주차·교통: 공영주차 후 도보, 경사로. 예약: 자유 탐방 여부 현장 확인. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "visit"
+    },
+    {
+      "name": "서울대학교 안양수목원",
+      "local": "서울대학교 안양수목원",
+      "query": "서울대학교 안양수목원 안양",
+      "address": "안양시 만안구 예술공원로 상류(정문 지도 검색)",
+      "area": "예술공원",
+      "category": "관광·문화",
+      "hours": "동절기 10:00~17:00 · 16:00 입장마감 · 월요일 휴장 · 사전예약제",
+      "why": "숲과 식물 관찰",
+      "tip": "예약과 왕복 도보 시간 모두 확보될 때만. 음식물·반려동물 반입 규정 확인. 체류 60분 계획. 주차·교통: 수목원 내부 주차 불가 안내, 공영주차 후 도보 시간 확보. 예약: 필수 사전예약, 예약 가능 여부 미조회. 대기: {확인 필요}.",
+      "cost": "입장료 최신 확인 필요",
+      "representative": "겨울 숲 산책",
+      "break_time": "{확인 필요}",
+      "last_order": "16:00 입장 마감",
+      "closed": "월요일·설·추석 연휴 휴장",
+      "reservation": "필수 사전예약, 예약 가능 여부 미조회",
+      "waiting": "{확인 필요}",
+      "parking": "수목원 내부 주차 불가 안내, 공영주차 후 도보 시간 확보",
+      "stay_minutes": 60,
+      "visit_window": "12:50~14:00",
+      "source_url": "https://www.snu.ac.kr/snunow/press?bbsidx=160686&md=v",
+      "sources": [
+        {
+          "label": "서울대학교 수목원 개방 안내",
+          "url": "https://www.snu.ac.kr/snunow/press?bbsidx=160686&md=v"
+        },
+        {
+          "label": "안양시 수목원 예약제 공지",
+          "url": "https://anyang.go.kr/main/selectBbsNttView.do?bbsNo=62&integrDeptCode=&key=259&nttNo=434040&pageIndex=1&searchCnd=all&searchCtgry=&searchKrwd="
+        },
+        {
+          "label": "수목원 예약 사이트",
+          "url": "https://arbor.snu.ac.kr"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "관광·문화",
+      "memo": "숲과 식물 관찰 · 겨울 숲 산책 · 안양시 만안구 예술공원로 상류(정문 지도 검색) · 입장료 최신 확인 필요 · 60분 · 예약과 왕복 도보 시간 모두 확보될 때만. 음식물·반려동물 반입 규정 확인. 체류 60분 계획. 주차·교통: 수목원 내부 주차 불가 안내, 공영주차 후 도보 시간 확보. 예약: 필수 사전예약, 예약 가능 여부 미조회. 대기: {확인 필요}.",
+      "status": "alt",
+      "reason": "기본 일정에서 바꿔 넣을 수 있는 대안",
+      "near_kind": "visit",
+      "open": "10:00-16:00"
+    },
+    {
+      "name": "평촌중앙공원",
+      "local": "평촌중앙공원",
+      "query": "평촌중앙공원 안양",
+      "address": "안양시 동안구 관평로 149",
+      "area": "평촌",
+      "category": "관광·문화",
+      "hours": "야외 산책 · 개별 시설 확인",
+      "why": "도심 산책과 공공예술",
+      "tip": "체류 30분 계획. 주차·교통: 인근 공영주차 후 도보. 예약: 자유 산책. 대기: {확인 필요}.",
+      "cost": "무료 산책",
+      "representative": "가로수와 광장 사진",
+      "break_time": "해당 없음",
+      "last_order": "해당 없음",
+      "closed": "{확인 필요}",
+      "reservation": "자유 산책",
+      "waiting": "{확인 필요}",
+      "parking": "인근 공영주차 후 도보",
+      "stay_minutes": 30,
+      "visit_window": "14:30~15:30",
+      "source_url": "https://www.anyang.go.kr/main/contents.do?key=604",
+      "sources": [
+        {
+          "label": "안양시 평촌중앙공원 주소",
+          "url": "https://www.anyang.go.kr/main/contents.do?key=604"
+        },
+        {
+          "label": "안양시 안양9경",
+          "url": "https://m.anyang.go.kr/main/contents.do?key=732"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "관광·문화",
+      "memo": "도심 산책과 공공예술 · 가로수와 광장 사진 · 안양시 동안구 관평로 149 · 무료 산책 · 30분 · 체류 30분 계획. 주차·교통: 인근 공영주차 후 도보. 예약: 자유 산책. 대기: {확인 필요}.",
+      "status": "alt",
+      "reason": "플랜 B(대안 1·2)에 포함",
+      "near_kind": "visit"
+    },
+    {
+      "name": "자유공원",
+      "local": "자유공원",
+      "query": "자유공원 안양",
+      "address": "안양시 동안구 평촌동 자유공원 일대",
+      "area": "평촌",
+      "category": "관광·문화",
+      "hours": "야외 산책 · 개별 시설 확인",
+      "why": "낮은 산책로와 도심 숲",
+      "tip": "체류 30분 계획. 주차·교통: 인근 주차장 확인. 예약: 자유 산책. 대기: {확인 필요}.",
+      "cost": "무료 산책",
+      "representative": "공원 산책",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "자유 산책",
+      "waiting": "{확인 필요}",
+      "parking": "인근 주차장 확인",
+      "stay_minutes": 30,
+      "visit_window": "14:00~15:00",
+      "source_url": "https://www.anyang.go.kr/dongan/contents.do?key=1262",
+      "sources": [
+        {
+          "label": "동안구 자유공원",
+          "url": "https://www.anyang.go.kr/dongan/contents.do?key=1262"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "관광·문화",
+      "memo": "낮은 산책로와 도심 숲 · 공원 산책 · 안양시 동안구 평촌동 자유공원 일대 · 무료 산책 · 30분 · 체류 30분 계획. 주차·교통: 인근 주차장 확인. 예약: 자유 산책. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "visit"
+    },
+    {
+      "name": "병목안 시민공원",
+      "local": "병목안 시민공원",
+      "query": "병목안 시민공원 안양",
+      "address": "안양시 만안구 병목안로 215",
+      "area": "수리산·비산",
+      "category": "관광·문화",
+      "hours": "야외 산책 · 동절기 시설 운영 확인",
+      "why": "옛 채석장 재생 공원",
+      "tip": "범계까지 추가 이동 부담 때문에 미배치. 체류 40분 계획. 주차·교통: 공원 주차장 운영 확인. 예약: 산책 자유. 대기: {확인 필요}.",
+      "cost": "산책 무료",
+      "representative": "정원·잔디광장 산책",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "산책 자유",
+      "waiting": "{확인 필요}",
+      "parking": "공원 주차장 운영 확인",
+      "stay_minutes": 40,
+      "visit_window": "12:30~14:00",
+      "source_url": "https://www.anyang.go.kr/tour/selectTourCntntsWebView.do?ctgry=31&key=1882&tourNo=66",
+      "sources": [
+        {
+          "label": "안양시 병목안 시민공원",
+          "url": "https://www.anyang.go.kr/tour/selectTourCntntsWebView.do?ctgry=31&key=1882&tourNo=66"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "관광·문화",
+      "memo": "옛 채석장 재생 공원 · 정원·잔디광장 산책 · 안양시 만안구 병목안로 215 · 산책 무료 · 40분 · 범계까지 추가 이동 부담 때문에 미배치. 체류 40분 계획. 주차·교통: 공원 주차장 운영 확인. 예약: 산책 자유. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "visit"
+    },
+    {
+      "name": "구 서이면사무소",
+      "local": "구 서이면사무소",
+      "query": "구 서이면사무소 안양",
+      "address": "안양시 만안구 장내로143번길 8",
+      "area": "안양역·구도심",
+      "category": "관광·문화",
+      "hours": "전시 개방시간 {확인 필요}",
+      "why": "근대 행정건축과 지역 역사",
+      "tip": "체류 25분 계획. 주차·교통: 안양역 인근 공영주차 후 도보. 예약: 해설 신청 여부 별도. 대기: {확인 필요}.",
+      "cost": "관람료 확인 필요",
+      "representative": "복원 건물·향토사",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "해설 신청 여부 별도",
+      "waiting": "{확인 필요}",
+      "parking": "안양역 인근 공영주차 후 도보",
+      "stay_minutes": 25,
+      "visit_window": "13:00~14:00",
+      "source_url": "https://www.anyang.go.kr/main/contents.do?key=1600",
+      "sources": [
+        {
+          "label": "안양시 구서이면사무소",
+          "url": "https://www.anyang.go.kr/main/contents.do?key=1600"
+        },
+        {
+          "label": "안양시 문화관광 역사 안내",
+          "url": "https://www.anyang.go.kr/tour/contents.do?key=2718"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "관광·문화",
+      "memo": "근대 행정건축과 지역 역사 · 복원 건물·향토사 · 안양시 만안구 장내로143번길 8 · 관람료 확인 필요 · 25분 · 체류 25분 계획. 주차·교통: 안양역 인근 공영주차 후 도보. 예약: 해설 신청 여부 별도. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "visit"
+    },
+    {
+      "name": "안양천 산책로",
+      "local": "안양천 산책로",
+      "query": "안양천 산책로 안양",
+      "address": "안양시 안양천 일대 · 비산대교 부근 구간 제안",
+      "area": "평촌",
+      "category": "관광·문화",
+      "hours": "야외 · 기상 및 출입통제 확인",
+      "why": "도시 수변과 겨울 철새 관찰",
+      "tip": "하천변 결빙·강풍 시 생략. 체류 30분 계획. 주차·교통: 인근 공영주차장 확인. 예약: 자유 산책. 대기: {확인 필요}.",
+      "cost": "무료 산책",
+      "representative": "하천 산책",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "자유 산책",
+      "waiting": "{확인 필요}",
+      "parking": "인근 공영주차장 확인",
+      "stay_minutes": 30,
+      "visit_window": "13:30~15:00",
+      "source_url": "https://m.anyang.go.kr/main/contents.do?key=732",
+      "sources": [
+        {
+          "label": "안양시 안양9경",
+          "url": "https://m.anyang.go.kr/main/contents.do?key=732"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "관광·문화",
+      "memo": "도시 수변과 겨울 철새 관찰 · 하천 산책 · 안양시 안양천 일대 · 비산대교 부근 구간 제안 · 무료 산책 · 30분 · 하천변 결빙·강풍 시 생략. 체류 30분 계획. 주차·교통: 인근 공영주차장 확인. 예약: 자유 산책. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "visit"
+    },
+    {
+      "name": "망해암",
+      "local": "망해암",
+      "query": "망해암 안양",
+      "address": "안양시 만안구 임곡로 245",
+      "area": "수리산·비산",
+      "category": "관광·문화",
+      "hours": "사찰 출입 가능 시간 {확인 필요}",
+      "why": "전망과 사찰 건축",
+      "tip": "경사 및 일정 지연 위험으로 미배치. 체류 40분 계획. 주차·교통: 접근도로·주차 및 결빙 확인. 예약: 일반 관람 확인. 대기: {확인 필요}.",
+      "cost": "입장료 확인 필요",
+      "representative": "조용한 외관 관람",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "일반 관람 확인",
+      "waiting": "{확인 필요}",
+      "parking": "접근도로·주차 및 결빙 확인",
+      "stay_minutes": 40,
+      "visit_window": "12:30~14:00",
+      "source_url": "https://m.anyang.go.kr/main/contents.do?key=732",
+      "sources": [
+        {
+          "label": "안양시 안양9경",
+          "url": "https://m.anyang.go.kr/main/contents.do?key=732"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "관광·문화",
+      "memo": "전망과 사찰 건축 · 조용한 외관 관람 · 안양시 만안구 임곡로 245 · 입장료 확인 필요 · 40분 · 경사 및 일정 지연 위험으로 미배치. 체류 40분 계획. 주차·교통: 접근도로·주차 및 결빙 확인. 예약: 일반 관람 확인. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "visit"
+    },
+    {
+      "name": "가마솥 손두부",
+      "local": "가마솥 손두부",
+      "query": "가마솥 손두부 안양",
+      "address": "안양시 만안구 예술공원로 150",
+      "area": "예술공원",
+      "category": "맛집",
+      "hours": "토·일 08:30~21:00 안내(후기 기준)",
+      "why": "따뜻한 한식",
+      "tip": "주말 단체 대기 시 다른 식당 선택. 체류 45분 계획. 주차·교통: 매장 앞 소수, 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "1인 10,000~17,000원 계획 추정",
+      "representative": "두부·보리밥·생선구이",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "매장 앞 소수, 공영주차 후 도보",
+      "stay_minutes": 45,
+      "visit_window": "12:20~13:05",
+      "source_url": "https://www.diningcode.com/profile.php?rid=XQMzjXnuQCCY",
+      "sources": [
+        {
+          "label": "tofu",
+          "url": "https://www.diningcode.com/profile.php?rid=XQMzjXnuQCCY"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "맛집",
+      "memo": "따뜻한 한식 · 두부·보리밥·생선구이 · 안양시 만안구 예술공원로 150 · 1인 10,000~17,000원 계획 추정 · 45분 · 주말 단체 대기 시 다른 식당 선택. 체류 45분 계획. 주차·교통: 매장 앞 소수, 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "sel",
+      "reason": "기본 일정",
+      "near_kind": "eat",
+      "open": "08:30-21:00"
+    },
+    {
+      "name": "꽃이있는곤드레밥",
+      "local": "꽃이있는곤드레밥",
+      "query": "꽃이있는곤드레밥 안양",
+      "address": "안양시 만안구 예술공원로 124-2 1층",
+      "area": "예술공원",
+      "category": "맛집",
+      "hours": "11:00~21:00 안내(후기 기준)",
+      "why": "식사 후 산책하기 좋은 한식",
+      "tip": "체류 45분 계획. 주차·교통: 공영주차 후 도보 권장. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "1인 12,000~19,000원 계획 추정",
+      "representative": "곤드레밥과 된장찌개",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "공영주차 후 도보 권장",
+      "stay_minutes": 45,
+      "visit_window": "12:20~13:05",
+      "source_url": "https://www.diningcode.com/profile.php?rid=n8KmToDRbzMG",
+      "sources": [
+        {
+          "label": "gondre",
+          "url": "https://www.diningcode.com/profile.php?rid=n8KmToDRbzMG"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "맛집",
+      "memo": "식사 후 산책하기 좋은 한식 · 곤드레밥과 된장찌개 · 안양시 만안구 예술공원로 124-2 1층 · 1인 12,000~19,000원 계획 추정 · 45분 · 체류 45분 계획. 주차·교통: 공영주차 후 도보 권장. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "alt",
+      "reason": "기본 일정에서 바꿔 넣을 수 있는 대안",
+      "near_kind": "eat",
+      "open": "11:00-21:00"
+    },
+    {
+      "name": "택이네조개전골 안양예술공원점",
+      "local": "택이네조개전골 안양예술공원점",
+      "query": "택이네조개전골 안양예술공원점 안양",
+      "address": "안양시 만안구 예술공원로154번길 6 1층",
+      "area": "예술공원",
+      "category": "맛집",
+      "hours": "{확인 필요}",
+      "why": "겨울 따뜻한 조개 국물",
+      "tip": "체류 55분 계획. 주차·교통: 매장 및 공영주차 확인. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "칼국수 1인 14,000원 후기, 전골 2인 47,000원 후기; 변동 확인",
+      "representative": "조개칼국수·조개전골",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "매장 및 공영주차 확인",
+      "stay_minutes": 55,
+      "visit_window": "12:00~13:00",
+      "source_url": "https://superchart.com/ko/stores/taegine-jogaejeongol-anyang-art-park/",
+      "sources": [
+        {
+          "label": "clam",
+          "url": "https://superchart.com/ko/stores/taegine-jogaejeongol-anyang-art-park/"
+        },
+        {
+          "label": "clamaddr",
+          "url": "https://www.daangn.com/kr/local-profile/%ED%83%9D%EC%9D%B4%EB%84%A4%EC%A1%B0%EA%B0%9C%EC%A0%84%EA%B3%A8-%EC%95%88%EC%96%91%EC%98%88%EC%88%A0%EA%B3%B5%EC%9B%90%EC%A0%90-fa6w3m7b4vmk/"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "맛집",
+      "memo": "겨울 따뜻한 조개 국물 · 조개칼국수·조개전골 · 안양시 만안구 예술공원로154번길 6 1층 · 칼국수 1인 14,000원 후기, 전골 2인 47,000원 후기; 변동 확인 · 55분 · 체류 55분 계획. 주차·교통: 매장 및 공영주차 확인. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "eat"
+    },
+    {
+      "name": "담은샤브칼국수 안양예술공원점",
+      "local": "담은샤브칼국수 안양예술공원점",
+      "query": "담은샤브칼국수 안양예술공원점 안양",
+      "address": "안양시 만안구 안양동 · 상세 주소 {확인 필요}",
+      "area": "예술공원",
+      "category": "맛집",
+      "hours": "{확인 필요}",
+      "why": "뜨끈한 샤브와 면",
+      "tip": "체류 50분 계획. 주차·교통: 매장 주소·주차 확인 후 방문. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "1인 13,000~22,000원 계획 추정",
+      "representative": "샤브칼국수",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "매장 주소·주차 확인 후 방문",
+      "stay_minutes": 50,
+      "visit_window": "12:00~13:00",
+      "source_url": "https://www.daangn.com/kr/local-profile/%EB%8B%B4%EC%9D%80%EC%83%A4%EB%B8%8C%EC%B9%BC%EA%B5%AD%EC%88%98-%EC%95%88%EC%96%91%EC%98%88%EC%88%A0%EA%B3%B5%EC%9B%90%EC%A0%90-gf2zv6izhn21/",
+      "sources": [
+        {
+          "label": "shabu",
+          "url": "https://www.daangn.com/kr/local-profile/%EB%8B%B4%EC%9D%80%EC%83%A4%EB%B8%8C%EC%B9%BC%EA%B5%AD%EC%88%98-%EC%95%88%EC%96%91%EC%98%88%EC%88%A0%EA%B3%B5%EC%9B%90%EC%A0%90-gf2zv6izhn21/"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "맛집",
+      "memo": "뜨끈한 샤브와 면 · 샤브칼국수 · 안양시 만안구 안양동 · 상세 주소 {확인 필요} · 1인 13,000~22,000원 계획 추정 · 50분 · 체류 50분 계획. 주차·교통: 매장 주소·주차 확인 후 방문. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "eat"
+    },
+    {
+      "name": "페어리우즈 브런치 카페",
+      "local": "페어리우즈 브런치 카페",
+      "query": "페어리우즈 브런치 카페 안양",
+      "address": "안양시 동안구 시민대로131번길 10",
+      "area": "호계·범계",
+      "category": "맛집",
+      "hours": "09:00~18:00 · 수요일 휴무 안내",
+      "why": "조용한 브런치 골목",
+      "tip": "체류 55분 계획. 주차·교통: 전용 주차장 없음, 인근 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "1인 15,000~25,000원 계획 추정",
+      "representative": "파스타·떠먹는 피자·리조또",
+      "break_time": "별도 브레이크 없음(후기 기준)",
+      "last_order": "{확인 필요}",
+      "closed": "수요일 휴무",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "전용 주차장 없음, 인근 공영주차 후 도보",
+      "stay_minutes": 55,
+      "visit_window": "12:10~13:10",
+      "source_url": "https://www.diningcode.com/profile.php?rid=tUaQE0wQvL4X",
+      "sources": [
+        {
+          "label": "fairy",
+          "url": "https://www.diningcode.com/profile.php?rid=tUaQE0wQvL4X"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "맛집",
+      "memo": "조용한 브런치 골목 · 파스타·떠먹는 피자·리조또 · 안양시 동안구 시민대로131번길 10 · 1인 15,000~25,000원 계획 추정 · 55분 · 체류 55분 계획. 주차·교통: 전용 주차장 없음, 인근 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "alt",
+      "reason": "플랜 B(대안 1·2)에 포함",
+      "near_kind": "eat",
+      "open": "09:00-18:00"
+    },
+    {
+      "name": "인더비엣 범계직영점",
+      "local": "인더비엣 범계직영점",
+      "query": "인더비엣 범계직영점 안양",
+      "address": "안양시 동안구 평촌대로223번길 55 2층",
+      "area": "호계·범계",
+      "category": "맛집",
+      "hours": "11:00~22:00 · 15:00~17:00 브레이크 · 21:00 주문마감(후기 기준)",
+      "why": "간단하고 따뜻한 점심",
+      "tip": "체류 45분 계획. 주차·교통: 범계역 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "1인 12,000~20,000원 계획 추정",
+      "representative": "쌀국수·분짜",
+      "break_time": "15:00~17:00",
+      "last_order": "21:00",
+      "closed": "{확인 필요}",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "범계역 공영주차 후 도보",
+      "stay_minutes": 45,
+      "visit_window": "12:20~13:05",
+      "source_url": "https://www.diningcode.com/profile.php?rid=oBhhlIjhheyA",
+      "sources": [
+        {
+          "label": "viet",
+          "url": "https://www.diningcode.com/profile.php?rid=oBhhlIjhheyA"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "맛집",
+      "memo": "간단하고 따뜻한 점심 · 쌀국수·분짜 · 안양시 동안구 평촌대로223번길 55 2층 · 1인 12,000~20,000원 계획 추정 · 45분 · 체류 45분 계획. 주차·교통: 범계역 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "alt",
+      "reason": "플랜 B(대안 1·2)에 포함",
+      "near_kind": "eat",
+      "open": "11:00-22:00",
+      "open_windows": [
+        "11:00-15:00",
+        "17:00-21:00"
+      ]
+    },
+    {
+      "name": "호랑이굴 범계본점",
+      "local": "호랑이굴 범계본점",
+      "query": "호랑이굴 범계본점 안양",
+      "address": "안양시 동안구 시민대로 214 다운타운빌딩 1층 109호",
+      "area": "호계·범계",
+      "category": "맛집",
+      "hours": "11:30~24:00 · 토·일 15:00~16:00 브레이크 · 22:30 주문마감(후기 기준)",
+      "why": "국물 있는 전골",
+      "tip": "체류 55분 계획. 주차·교통: 건물 주차 60분 무료 후기, 재확인. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "1인 19,000~30,000원 계획 추정",
+      "representative": "곱대창전골·교자",
+      "break_time": "주말 15:00~16:00",
+      "last_order": "22:30",
+      "closed": "{확인 필요}",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "건물 주차 60분 무료 후기, 재확인",
+      "stay_minutes": 55,
+      "visit_window": "12:10~13:10",
+      "source_url": "https://www.diningcode.com/profile.php?rid=mHwayQQMZjaK",
+      "sources": [
+        {
+          "label": "tiger",
+          "url": "https://www.diningcode.com/profile.php?rid=mHwayQQMZjaK"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "맛집",
+      "memo": "국물 있는 전골 · 곱대창전골·교자 · 안양시 동안구 시민대로 214 다운타운빌딩 1층 109호 · 1인 19,000~30,000원 계획 추정 · 55분 · 체류 55분 계획. 주차·교통: 건물 주차 60분 무료 후기, 재확인. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "eat",
+      "open": "11:30-00:00",
+      "open_windows": [
+        "11:30-15:00",
+        "16:00-22:30"
+      ]
+    },
+    {
+      "name": "스아게 범계점",
+      "local": "스아게 범계점",
+      "query": "스아게 범계점 안양",
+      "address": "안양시 동안구 호계동 1046-8 2층 202호",
+      "area": "호계·범계",
+      "category": "맛집",
+      "hours": "평일 공개정보 11:30~21:00 · 토요일 운영 {확인 필요}",
+      "why": "일본식 카레",
+      "tip": "체류 45분 계획. 주차·교통: 범계역 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "1인 15,000~23,000원 계획 추정",
+      "representative": "스프카레",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "범계역 공영주차 후 도보",
+      "stay_minutes": 45,
+      "visit_window": "12:00~13:15",
+      "source_url": "https://www.diningcode.com/profile.php?rid=d8HI3uIg76oc",
+      "sources": [
+        {
+          "label": "curry",
+          "url": "https://www.diningcode.com/profile.php?rid=d8HI3uIg76oc"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "맛집",
+      "memo": "일본식 카레 · 스프카레 · 안양시 동안구 호계동 1046-8 2층 202호 · 1인 15,000~23,000원 계획 추정 · 45분 · 체류 45분 계획. 주차·교통: 범계역 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "eat"
+    },
+    {
+      "name": "사이숲",
+      "local": "사이숲",
+      "query": "사이숲 안양",
+      "address": "안양시 만안구 석수동 814-3",
+      "area": "예술공원",
+      "category": "카페·디저트",
+      "hours": "10:00~21:00 안내(후기 기준)",
+      "why": "숲과 식물 인테리어",
+      "tip": "체류 40분 계획. 주차·교통: 매장 앞 약 6대 후기, 공영주차 대안. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "1인 5,500~12,000원 음료·디저트 계획 추정",
+      "representative": "커피·브런치",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "매장 앞 약 6대 후기, 공영주차 대안",
+      "stay_minutes": 40,
+      "visit_window": "13:40~14:20",
+      "source_url": "https://www.diningcode.com/profile.php?rid=BCCiecOvbFTz",
+      "sources": [
+        {
+          "label": "saisup",
+          "url": "https://www.diningcode.com/profile.php?rid=BCCiecOvbFTz"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "카페·디저트",
+      "memo": "숲과 식물 인테리어 · 커피·브런치 · 안양시 만안구 석수동 814-3 · 1인 5,500~12,000원 음료·디저트 계획 추정 · 40분 · 체류 40분 계획. 주차·교통: 매장 앞 약 6대 후기, 공영주차 대안. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "alt",
+      "reason": "기본 일정에서 바꿔 넣을 수 있는 대안",
+      "near_kind": "cafe",
+      "open": "10:00-21:00"
+    },
+    {
+      "name": "카페어반스케치",
+      "local": "카페어반스케치",
+      "query": "카페어반스케치 안양",
+      "address": "안양시 만안구 예술공원로131번길 57 1층",
+      "area": "예술공원",
+      "category": "카페·디저트",
+      "hours": "10:00~21:00 · 20:30 주문마감 안내(후기 기준)",
+      "why": "정원과 채광",
+      "tip": "체류 40분 계획. 주차·교통: 매장 주차 가능 후기. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "1인 6,000~12,000원 계획 추정",
+      "representative": "커피·디저트",
+      "break_time": "{확인 필요}",
+      "last_order": "20:30",
+      "closed": "연중무휴 안내",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "매장 주차 가능 후기",
+      "stay_minutes": 40,
+      "visit_window": "13:40~14:20",
+      "source_url": "https://www.diningcode.com/profile.php?rid=LrDL8y5pVO5Q",
+      "sources": [
+        {
+          "label": "urban",
+          "url": "https://www.diningcode.com/profile.php?rid=LrDL8y5pVO5Q"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "카페·디저트",
+      "memo": "정원과 채광 · 커피·디저트 · 안양시 만안구 예술공원로131번길 57 1층 · 1인 6,000~12,000원 계획 추정 · 40분 · 체류 40분 계획. 주차·교통: 매장 주차 가능 후기. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "cafe",
+      "open": "10:00-20:30"
+    },
+    {
+      "name": "파스쿠찌 안양예술공원점",
+      "local": "파스쿠찌 안양예술공원점",
+      "query": "파스쿠찌 안양예술공원점 안양",
+      "address": "안양시 만안구 예술공원로 153-18",
+      "area": "예술공원",
+      "category": "카페·디저트",
+      "hours": "08:00~23:00 안내(후기 기준)",
+      "why": "대체하기 쉬운 실내 카페",
+      "tip": "체류 35분 계획. 주차·교통: 매장 주차 확인. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "1인 5,000~12,000원 계획 추정",
+      "representative": "커피·샌드위치",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "매장 주차 확인",
+      "stay_minutes": 35,
+      "visit_window": "13:40~14:20",
+      "source_url": "https://www.diningcode.com/profile.php?rid=HVHTPJztqcQj",
+      "sources": [
+        {
+          "label": "pasc",
+          "url": "https://www.diningcode.com/profile.php?rid=HVHTPJztqcQj"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "카페·디저트",
+      "memo": "대체하기 쉬운 실내 카페 · 커피·샌드위치 · 안양시 만안구 예술공원로 153-18 · 1인 5,000~12,000원 계획 추정 · 35분 · 체류 35분 계획. 주차·교통: 매장 주차 확인. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "cafe",
+      "open": "08:00-23:00"
+    },
+    {
+      "name": "커피동 석수리",
+      "local": "커피동 석수리",
+      "query": "커피동 석수리 안양",
+      "address": "안양시 만안구 안양예술공원 상류 · 상세 주소 {확인 필요}",
+      "area": "예술공원",
+      "category": "카페·디저트",
+      "hours": "10:00~20:00 안내(후기 기준)",
+      "why": "계곡 주변 아늑한 카페",
+      "tip": "체류 40분 계획. 주차·교통: 매장 옆 소수 주차 후기, 공영주차 대안. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "아메리카노 5,500원 후기, 1인 6,000~12,000원 계획 추정",
+      "representative": "아메리카노·라떼",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "매장 옆 소수 주차 후기, 공영주차 대안",
+      "stay_minutes": 40,
+      "visit_window": "13:40~14:20",
+      "source_url": "https://www.diningcode.com/profile.php?rid=9FQT262LKIzt",
+      "sources": [
+        {
+          "label": "coffee",
+          "url": "https://www.diningcode.com/profile.php?rid=9FQT262LKIzt"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "카페·디저트",
+      "memo": "계곡 주변 아늑한 카페 · 아메리카노·라떼 · 안양시 만안구 안양예술공원 상류 · 상세 주소 {확인 필요} · 아메리카노 5,500원 후기, 1인 6,000~12,000원 계획 추정 · 40분 · 체류 40분 계획. 주차·교통: 매장 옆 소수 주차 후기, 공영주차 대안. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "cafe",
+      "open": "10:00-20:00"
+    },
+    {
+      "name": "원보틀",
+      "local": "원보틀",
+      "query": "원보틀 안양",
+      "address": "안양시 만안구 예술공원로 238",
+      "area": "예술공원",
+      "category": "카페·디저트",
+      "hours": "11:00~23:00 지도 안내",
+      "why": "계곡과 테라스",
+      "tip": "체류 40분 계획. 주차·교통: 매장 주차 현장 확인. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "1인 6,000~12,000원 계획 추정",
+      "representative": "커피·디저트",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "매장 주차 현장 확인",
+      "stay_minutes": 40,
+      "visit_window": "13:40~14:20",
+      "source_url": "https://www.diningcode.com/profile.php?rid=jDY6LjI60nTk",
+      "sources": [
+        {
+          "label": "one",
+          "url": "https://www.diningcode.com/profile.php?rid=jDY6LjI60nTk"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "카페·디저트",
+      "memo": "계곡과 테라스 · 커피·디저트 · 안양시 만안구 예술공원로 238 · 1인 6,000~12,000원 계획 추정 · 40분 · 체류 40분 계획. 주차·교통: 매장 주차 현장 확인. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "cafe",
+      "open": "11:00-23:00"
+    },
+    {
+      "name": "카우치",
+      "local": "카우치",
+      "query": "카우치 안양",
+      "address": "안양시 동안구 평촌대로223번길 55 6층",
+      "area": "호계·범계",
+      "category": "카페·디저트",
+      "hours": "12:00~23:00 안내(후기 기준)",
+      "why": "범계역 인근 디저트 카페",
+      "tip": "체류 40분 계획. 주차·교통: 범계역 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "1인 7,000~14,000원 계획 추정",
+      "representative": "크림라떼·케이크",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "범계역 공영주차 후 도보",
+      "stay_minutes": 40,
+      "visit_window": "15:30~16:15",
+      "source_url": "https://www.diningcode.com/profile.php?rid=5cvVw5tgWUmg",
+      "sources": [
+        {
+          "label": "couch",
+          "url": "https://www.diningcode.com/profile.php?rid=5cvVw5tgWUmg"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "카페·디저트",
+      "memo": "범계역 인근 디저트 카페 · 크림라떼·케이크 · 안양시 동안구 평촌대로223번길 55 6층 · 1인 7,000~14,000원 계획 추정 · 40분 · 체류 40분 계획. 주차·교통: 범계역 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "sel",
+      "reason": "기본 일정",
+      "near_kind": "cafe",
+      "open": "12:00-23:00"
+    },
+    {
+      "name": "카페 소프 범계점",
+      "local": "카페 소프 범계점",
+      "query": "카페 소프 범계점 안양",
+      "address": "안양시 동안구 평촌대로223번길 27 602호",
+      "area": "호계·범계",
+      "category": "카페·디저트",
+      "hours": "12:00~24:00 안내(후기 기준)",
+      "why": "역 인근 여유 시간 활용",
+      "tip": "체류 35분 계획. 주차·교통: 범계역 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "1인 6,000~12,000원 계획 추정",
+      "representative": "커피·애플망고 에이드",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "범계역 공영주차 후 도보",
+      "stay_minutes": 35,
+      "visit_window": "15:30~16:15",
+      "source_url": "https://www.diningcode.com/profile.php?rid=PFt5h94Ng5rX",
+      "sources": [
+        {
+          "label": "sof",
+          "url": "https://www.diningcode.com/profile.php?rid=PFt5h94Ng5rX"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "카페·디저트",
+      "memo": "역 인근 여유 시간 활용 · 커피·애플망고 에이드 · 안양시 동안구 평촌대로223번길 27 602호 · 1인 6,000~12,000원 계획 추정 · 35분 · 체류 35분 계획. 주차·교통: 범계역 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "cafe",
+      "open": "12:00-00:00"
+    },
+    {
+      "name": "힌터하우스",
+      "local": "힌터하우스",
+      "query": "힌터하우스 안양",
+      "address": "안양시 만안구 석수동 839-2",
+      "area": "예술공원",
+      "category": "카페·디저트",
+      "hours": "{확인 필요}",
+      "why": "파이와 커피를 함께 즐기는 후보",
+      "tip": "체류 40분 계획. 주차·교통: 매장 주차 확인. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "1인 7,000~15,000원 계획 추정",
+      "representative": "파이·스콘",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "매장 주차 확인",
+      "stay_minutes": 40,
+      "visit_window": "13:30~14:10",
+      "source_url": "https://www.diningcode.com/profile.php?rid=UBhGajiMWNlI",
+      "sources": [
+        {
+          "label": "hinter",
+          "url": "https://www.diningcode.com/profile.php?rid=UBhGajiMWNlI"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "카페·디저트",
+      "memo": "파이와 커피를 함께 즐기는 후보 · 파이·스콘 · 안양시 만안구 석수동 839-2 · 1인 7,000~15,000원 계획 추정 · 40분 · 체류 40분 계획. 주차·교통: 매장 주차 확인. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "cafe"
+    },
+    {
+      "name": "뜻밖의 여행",
+      "local": "뜻밖의 여행",
+      "query": "뜻밖의 여행 안양",
+      "address": "안양시 동안구 경수대로 713-1 1층",
+      "area": "호계·범계",
+      "category": "서점·소품·쇼핑",
+      "hours": "토요일 11:00~16:00 · 일요일 및 매월 마지막 월요일 휴무 안내(경기도 2024 자료 및 지도 일치)",
+      "why": "독립서점 우선 방문",
+      "tip": "15:20까지 관람 종료 권장. 체류 35분 계획. 주차·교통: 전용 주차 확인 필요, 인근 합법 주차 후 도보. 예약: 일반 방문, 행사·임시휴무 확인. 대기: {확인 필요}.",
+      "cost": "입장 무료 예상·책 10,000~25,000원 선택 구매 계획 추정",
+      "representative": "일상·라이프스타일 큐레이션, 책과 전시",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "일요일 및 매월 마지막 월요일 휴무",
+      "reservation": "일반 방문, 행사·임시휴무 확인",
+      "waiting": "{확인 필요}",
+      "parking": "전용 주차 확인 필요, 인근 합법 주차 후 도보",
+      "stay_minutes": 35,
+      "visit_window": "14:45~15:20",
+      "source_url": "https://www.anyang.go.kr/main/selectBbsNttView.do?bbsNo=1504&integrDeptCode=&key=3932&nttNo=390111&pageIndex=1&searchCnd=all&searchCtgry=&searchKrwd=",
+      "sources": [
+        {
+          "label": "안양시 뜻밖의 여행 서점 현황",
+          "url": "https://www.anyang.go.kr/main/selectBbsNttView.do?bbsNo=1504&integrDeptCode=&key=3932&nttNo=390111&pageIndex=1&searchCnd=all&searchCtgry=&searchKrwd="
+        },
+        {
+          "label": "경기도 공식 뉴스 서점 소개",
+          "url": "https://gnews.gg.go.kr/news/news_detail.do?number=202403261020482761C056&s_code=C056"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "서점·소품·쇼핑",
+      "memo": "독립서점 우선 방문 · 일상·라이프스타일 큐레이션, 책과 전시 · 안양시 동안구 경수대로 713-1 1층 · 입장 무료 예상·책 10,000~25,000원 선택 구매 계획 추정 · 35분 · 15:20까지 관람 종료 권장. 체류 35분 계획. 주차·교통: 전용 주차 확인 필요, 인근 합법 주차 후 도보. 예약: 일반 방문, 행사·임시휴무 확인. 대기: {확인 필요}.",
+      "status": "sel",
+      "reason": "기본 일정",
+      "near_kind": "shop",
+      "open": "11:00-16:00"
+    },
+    {
+      "name": "교보문고 평촌점",
+      "local": "교보문고 평촌점",
+      "query": "교보문고 평촌점 안양",
+      "address": "안양시 동안구 시민대로 180 롯데백화점 평촌점 6층",
+      "area": "호계·범계",
+      "category": "서점·소품·쇼핑",
+      "hours": "10:30~20:30 공식 매장 안내",
+      "why": "비·한파 시 실내 서점",
+      "tip": "체류 35분 계획. 주차·교통: 백화점 주차 요금·구매 할인 확인. 예약: 자유 방문. 대기: {확인 필요}.",
+      "cost": "구경 무료·구매 별도",
+      "representative": "책·문구",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "자유 방문",
+      "waiting": "{확인 필요}",
+      "parking": "백화점 주차 요금·구매 할인 확인",
+      "stay_minutes": 35,
+      "visit_window": "14:20~15:10",
+      "source_url": "https://store.kyobobook.co.kr/store-info/057",
+      "sources": [
+        {
+          "label": "교보문고 평촌점 공식",
+          "url": "https://store.kyobobook.co.kr/store-info/057"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "서점·소품·쇼핑",
+      "memo": "비·한파 시 실내 서점 · 책·문구 · 안양시 동안구 시민대로 180 롯데백화점 평촌점 6층 · 구경 무료·구매 별도 · 35분 · 체류 35분 계획. 주차·교통: 백화점 주차 요금·구매 할인 확인. 예약: 자유 방문. 대기: {확인 필요}.",
+      "status": "alt",
+      "reason": "플랜 B(대안 1·2)에 포함",
+      "near_kind": "shop",
+      "open": "10:30-20:30"
+    },
+    {
+      "name": "아트박스 범계역점",
+      "local": "아트박스 범계역점",
+      "query": "아트박스 범계역점 안양",
+      "address": "안양시 동안구 평촌대로223번길 56",
+      "area": "호계·범계",
+      "category": "서점·소품·쇼핑",
+      "hours": "토요일 영업시간 {확인 필요}",
+      "why": "캐릭터와 디자인 문구",
+      "tip": "체류 20분 계획. 주차·교통: 범계역노상 주차 후 도보. 예약: 자유 방문. 대기: {확인 필요}.",
+      "cost": "0~20,000원 선택 구매 계획 추정",
+      "representative": "스티커·생활소품",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "자유 방문",
+      "waiting": "{확인 필요}",
+      "parking": "범계역노상 주차 후 도보",
+      "stay_minutes": 20,
+      "visit_window": "15:40~16:10",
+      "source_url": "https://www.koreatriptips.com/shopping/4026205.html",
+      "sources": [
+        {
+          "label": "아트박스 관광 안내",
+          "url": "https://www.koreatriptips.com/shopping/4026205.html"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "서점·소품·쇼핑",
+      "memo": "캐릭터와 디자인 문구 · 스티커·생활소품 · 안양시 동안구 평촌대로223번길 56 · 0~20,000원 선택 구매 계획 추정 · 20분 · 체류 20분 계획. 주차·교통: 범계역노상 주차 후 도보. 예약: 자유 방문. 대기: {확인 필요}.",
+      "status": "alt",
+      "reason": "플랜 B(대안 1·2)에 포함",
+      "near_kind": "shop"
+    },
+    {
+      "name": "모람모람",
+      "local": "모람모람",
+      "query": "모람모람 안양",
+      "address": "안양시 동안구 평촌대로 378 2층(지도 재확인)",
+      "area": "수리산·비산",
+      "category": "서점·소품·쇼핑",
+      "hours": "{확인 필요}",
+      "why": "캐릭터 굿즈·피규어",
+      "tip": "주소/상호 최신 일치 확인 전 기본 배치 금지. 체류 25분 계획. 주차·교통: 매장 위치·주차 재확인. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "구매 별도",
+      "representative": "피규어와 소품",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "매장 위치·주차 재확인",
+      "stay_minutes": 25,
+      "visit_window": "14:00~15:00",
+      "source_url": "https://www.daangn.com/kr/local-profile/%EB%AA%A8%EB%9E%8C%EB%AA%A8%EB%9E%8C-7pu5rd8do5ch/",
+      "sources": [
+        {
+          "label": "moram",
+          "url": "https://www.daangn.com/kr/local-profile/%EB%AA%A8%EB%9E%8C%EB%AA%A8%EB%9E%8C-7pu5rd8do5ch/"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "서점·소품·쇼핑",
+      "memo": "캐릭터 굿즈·피규어 · 피규어와 소품 · 안양시 동안구 평촌대로 378 2층(지도 재확인) · 구매 별도 · 25분 · 주소/상호 최신 일치 확인 전 기본 배치 금지. 체류 25분 계획. 주차·교통: 매장 위치·주차 재확인. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "shop"
+    },
+    {
+      "name": "오모차하우스 리빙 캐릭터 소품샵 안양 금정점",
+      "local": "오모차하우스 리빙 캐릭터 소품샵 안양 금정점",
+      "query": "오모차하우스 리빙 캐릭터 소품샵 안양 금정점 안양",
+      "address": "안양시 동안구 호계동 · 상세 주소 {확인 필요}",
+      "area": "호계·범계",
+      "category": "서점·소품·쇼핑",
+      "hours": "24시간 무인 운영 업체 소개 · 실제 지점 확인 필요",
+      "why": "리빙 캐릭터 소품",
+      "tip": "주소 미확인으로 시간표 미배치. 체류 20분 계획. 주차·교통: 정확한 지점과 주차 확인 후 방문. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "구매 별도",
+      "representative": "키링·캐릭터 굿즈",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "정확한 지점과 주차 확인 후 방문",
+      "stay_minutes": 20,
+      "visit_window": "14:30~15:30",
+      "source_url": "https://www.daangn.com/kr/local-profile/%EC%98%A4%EB%AA%A8%EC%B0%A8%ED%95%98%EC%9A%B0%EC%8A%A4-%EB%A6%AC%EB%B9%99-%EC%BA%90%EB%A6%AD%ED%84%B0-%EC%86%8C%ED%92%88%EC%83%B5-42r27j4gtkcv/",
+      "sources": [
+        {
+          "label": "omo",
+          "url": "https://www.daangn.com/kr/local-profile/%EC%98%A4%EB%AA%A8%EC%B0%A8%ED%95%98%EC%9A%B0%EC%8A%A4-%EB%A6%AC%EB%B9%99-%EC%BA%90%EB%A6%AD%ED%84%B0-%EC%86%8C%ED%92%88%EC%83%B5-42r27j4gtkcv/"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "서점·소품·쇼핑",
+      "memo": "리빙 캐릭터 소품 · 키링·캐릭터 굿즈 · 안양시 동안구 호계동 · 상세 주소 {확인 필요} · 구매 별도 · 20분 · 주소 미확인으로 시간표 미배치. 체류 20분 계획. 주차·교통: 정확한 지점과 주차 확인 후 방문. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "shop"
+    },
+    {
+      "name": "한가람문구센터 안양호계점",
+      "local": "한가람문구센터 안양호계점",
+      "query": "한가람문구센터 안양호계점 안양",
+      "address": "안양시 동안구 경수대로 528 화선빌딩 2층",
+      "area": "호계·범계",
+      "category": "서점·소품·쇼핑",
+      "hours": "{확인 필요}",
+      "why": "문구·미술재료 보조 후보",
+      "tip": "체류 20분 계획. 주차·교통: 업체 소개상 매장 입구 주차 가능, 확인 필요. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "cost": "구매 별도",
+      "representative": "문구·화방용품",
+      "break_time": "{확인 필요}",
+      "last_order": "{확인 필요}",
+      "closed": "{확인 필요}",
+      "reservation": "{확인 필요}",
+      "waiting": "{확인 필요}",
+      "parking": "업체 소개상 매장 입구 주차 가능, 확인 필요",
+      "stay_minutes": 20,
+      "visit_window": "14:00~15:00",
+      "source_url": "https://www.daangn.com/kr/local-profile/%ED%95%9C%EA%B0%80%EB%9E%8C%EB%AC%B8%EA%B5%AC%EC%84%BC%ED%84%B0-%EC%95%88%EC%96%91%ED%98%B8%EA%B3%84%EC%A0%90-nm41ax4eh41p/",
+      "sources": [
+        {
+          "label": "stationery",
+          "url": "https://www.daangn.com/kr/local-profile/%ED%95%9C%EA%B0%80%EB%9E%8C%EB%AC%B8%EA%B5%AC%EC%84%BC%ED%84%B0-%EC%95%88%EC%96%91%ED%98%B8%EA%B3%84%EC%A0%90-nm41ax4eh41p/"
+        }
+      ],
+      "checked": "2026-12-09",
+      "group": "서점·소품·쇼핑",
+      "memo": "문구·미술재료 보조 후보 · 문구·화방용품 · 안양시 동안구 경수대로 528 화선빌딩 2층 · 구매 별도 · 20분 · 체류 20분 계획. 주차·교통: 업체 소개상 매장 입구 주차 가능, 확인 필요. 예약: {확인 필요}. 대기: {확인 필요}.",
+      "status": "off",
+      "reason": "시간·관심사에 따라 선택",
+      "near_kind": "shop"
+    }
+  ],
+  "include_unknown_hours": true,
+  "areas": {
+    "예술공원": [
+      37.419,
+      126.92
+    ],
+    "호계·범계": [
+      37.389,
+      126.951
+    ],
+    "평촌": [
+      37.391,
+      126.963
+    ],
+    "안양역·구도심": [
+      37.401,
+      126.922
+    ],
+    "수리산·비산": [
+      37.41,
+      126.94
+    ],
+    "수원 매탄": [
+      37.266,
+      127.052
+    ]
+  },
+  "geo": {
+    "lat": 37.3943,
+    "lon": 126.9568,
+    "city": "안양"
+  },
+  "source": "2026-12-09 안양시·안양문화예술재단·서울대학교·문화체육관광부·경기도뉴스포털·매장 지도·후기 조사. 후기 기준 영업시간은 공식 공지가 아니에요. 권역·날씨 좌표는 동네 중심 어림값이라 시설 핀이 아니에요. 운영·교통은 여행 당일 다시 확인해요.",
+  "budget": {
+    "title": "1인 예상 비용 (교통·점심·카페·선택 쇼핑)",
+    "unit": "₩",
+    "note": "2인 공동 차량비는 2인으로 나누는 가정. 전액 계획 추정, 안경 구입 및 실제 지윤 개인 일정 비용 제외.",
+    "rows": [
+      [
+        "12/12 토",
+        "교통·점심·커피·선택 쇼핑·예비비",
+        23000,
+        72000,
+        "2.3~7.2만원",
+        [
+          {
+            "cat": "교통",
+            "place": "주유·통행료·주차(2인 분담)",
+            "lo": 6000,
+            "hi": 15000
+          },
+          {
+            "cat": "숙소",
+            "place": "당일치기",
+            "lo": 0,
+            "hi": 0
+          },
+          {
+            "cat": "식비",
+            "place": "점심",
+            "lo": 10000,
+            "hi": 20000
+          },
+          {
+            "cat": "카페",
+            "place": "커피·디저트",
+            "lo": 4000,
+            "hi": 12000
+          },
+          {
+            "cat": "입장료",
+            "place": "무료 박물관·공원 기준",
+            "lo": 0,
+            "hi": 0
+          },
+          {
+            "cat": "쇼핑",
+            "place": "책·소품 선택 구매",
+            "lo": 0,
+            "hi": 20000
+          },
+          {
+            "cat": "여유분",
+            "place": "간식·변동 비용",
+            "lo": 3000,
+            "hi": 5000
+          }
+        ]
+      ]
+    ],
+    "total": [
+      "합계",
+      "1인 조건부 예상",
+      23000,
+      72000,
+      "2.3~7.2만원"
+    ],
+    "footnote": "2인 합계 46,000~144,000원. 안경 구매·제작, 선택 유료전시, 각자 귀가 추가 비용은 별도. 국내 원화로 환율 적용 없음."
+  },
+  "before": {
+    "note": "가격·영업시간은 2026-12-09 기준이에요. 이동 시간은 어림이라 당일 내비로 다시 봐요.",
+    "lists": [
+      [
+        "전화·사이트 확인",
+        [
+          "아이클럽안경콘택트 토요일 영업·방문 시간과 소요 시간",
+          "뜻밖의 여행 토요일 11:00~16:00 운영·임시휴무 {확인 필요}",
+          "김중업건축박물관 12월 전시와 마감 시각(17:30/18:00) {확인 필요}",
+          "카우치·가마솥 손두부 당일 대기"
+        ]
+      ],
+      [
+        "당일",
+        [
+          "눈·결빙·주차장 실시간 상황 확인",
+          "범계 약속 장소 근처에 16:40까지 도착"
+        ]
+      ],
+      [
+        "꼭 챙길 것",
+        [
+          "방한 외투·장갑",
+          "안경 관련 준비물",
+          "카메라·보조배터리"
+        ]
+      ]
+    ]
+  },
+  "packing": [
+    {
+      "cat": "겨울 당일치기",
+      "items": [
+        [
+          "방한 외투·장갑",
+          "기내"
+        ],
+        [
+          "카메라·보조배터리",
+          "기내"
+        ],
+        [
+          "미끄럼 방지 신발",
+          "기내"
+        ],
+        [
+          "안경 관련 준비물",
+          "기내"
+        ]
+      ]
+    }
+  ],
+  "packing_note": "자가용 당일치기 준비물, 저장소 기존 짐 분류 호환을 위한 휴대 표기.",
+  "emergency": [
+    [
+      "경찰",
+      "112"
+    ],
+    [
+      "소방·구급",
+      "119"
+    ],
+    [
+      "관광안내",
+      "1330"
+    ]
+  ],
+  "days": [
+    {
+      "date": "2026-12-12",
+      "theme": "매탄 → 예술공원 → 호계 → 범계",
+      "color": "indigo",
+      "summary": "11시 오산 출발 · 매탄 안경원 · 예술공원 점심과 건축 · 호계 책방 · 17시 범계",
+      "simple": [
+        {
+          "slot": "아침",
+          "time": "출발 전",
+          "text": "오산에서 아침·준비, 11:00 출발"
+        },
+        {
+          "slot": "오전",
+          "time": "11:00~12:20",
+          "text": "오산 출발 → 11:40~12:20 아이클럽안경콘택트 방문"
+        },
+        {
+          "slot": "점심",
+          "time": "12:20~13:50",
+          "text": "12:20~13:10 안양 이동 및 주차 → 13:10~13:50 가마솥 손두부 또는 꽃이있는곤드레밥 점심"
+        },
+        {
+          "slot": "오후",
+          "time": "13:50~16:40",
+          "text": "13:50~14:25 김중업건축박물관 또는 예술공원 짧은 산책 택1 → 14:25~15:05 호계 이동·주차 → 15:05~15:35 뜻밖의 여행 → 15:35~15:55 범계 이동·주차 → 15:55~16:25 카우치(혼잡 시 생략) 또는 아트박스 택1 → 16:25~16:40 약속 장소 도보 이동"
+        },
+        {
+          "slot": "저녁",
+          "time": "16:40~17:00",
+          "text": "범계 도착 버퍼 및 17시 헤어짐. 이후 각자 일정"
+        },
+        {
+          "slot": "밤",
+          "time": "17:00 이후",
+          "text": "지윤 범계 일정, 지훈 오산 귀가 (45~75분 어림)"
+        }
+      ],
+      "route": {
+        "mode": "driving",
+        "stops": [
+          {
+            "label": "오산",
+            "query": "오산시 경기도"
+          },
+          {
+            "label": "아이클럽안경콘택트",
+            "query": "아이클럽안경콘택트 수원 매탄동"
+          },
+          {
+            "label": "가마솥 손두부",
+            "query": "가마솥 손두부 안양"
+          },
+          {
+            "label": "김중업건축박물관",
+            "query": "김중업건축박물관 안양"
+          },
+          {
+            "label": "뜻밖의 여행",
+            "query": "뜻밖의 여행 안양"
+          },
+          {
+            "label": "카우치",
+            "query": "카우치 안양"
+          },
+          {
+            "label": "범계역",
+            "query": "범계역 안양"
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "a1212-go",
+          "time": "11:00–11:40",
+          "type": "이동",
+          "place": "오산 → 수원 매탄",
+          "what": "자가용으로 출발",
+          "move": "차 30~45분 (어림)",
+          "note": "토요일 정체에 따라 조정",
+          "area": "수원 매탄",
+          "map_query": "아이클럽안경콘택트 수원 매탄동",
+          "travel_mode": "driving"
+        },
+        {
+          "id": "a1212-eye",
+          "time": "11:40–12:20",
+          "type": "쇼핑",
+          "place": "아이클럽안경콘택트",
+          "what": "안경 볼일 (필수 경유)",
+          "move": "",
+          "note": "토요일 영업·소요 시간 {확인 필요} · 40분 넘으면 박물관을 줄여요",
+          "area": "수원 매탄",
+          "map_query": "아이클럽안경콘택트 수원 매탄동",
+          "travel_mode": "driving"
+        },
+        {
+          "id": "a1212-to-art",
+          "time": "12:20–13:10",
+          "type": "이동",
+          "place": "매탄 → 안양예술공원",
+          "what": "이동 후 예술공원노외 공영주차장(예술공원로 131)",
+          "move": "차 40~65분 (어림)",
+          "note": "공영주차장 토 09:00~19:00",
+          "area": "예술공원",
+          "map_query": "안양예술공원 공영주차장",
+          "travel_mode": "driving"
+        },
+        {
+          "id": "a1212-lunch",
+          "time": "13:10–13:50",
+          "type": "점심",
+          "place": "가마솥 손두부",
+          "what": "두부·보리밥 1인 1만~1.7만 원 / 꽃이있는곤드레밥으로 바꿔도 돼요",
+          "move": "도보",
+          "note": "주말 대기 있으면 곤드레밥으로 · 영업시간은 후기 기준",
+          "area": "예술공원",
+          "map_query": "가마솥 손두부 안양",
+          "travel_mode": "walking"
+        },
+        {
+          "id": "a1212-museum",
+          "time": "13:50–14:25",
+          "type": "활동",
+          "place": "김중업건축박물관",
+          "what": "붉은 벽돌·흰 기둥 근대건축과 전시 (무료) / 예술공원 계곡 산책으로 바꿔도 돼요",
+          "move": "도보",
+          "note": "월요일 휴관 · 입장 마감 17:00",
+          "area": "예술공원",
+          "map_query": "김중업건축박물관 안양",
+          "travel_mode": "walking"
+        },
+        {
+          "id": "a1212-to-hogye",
+          "time": "14:25–15:05",
+          "type": "이동",
+          "place": "예술공원 → 호계",
+          "what": "차 회수 후 이동·주차",
+          "move": "차 25~40분 (어림)",
+          "note": "서점 전용 주차 {확인 필요} · 근처 합법 주차",
+          "area": "호계·범계",
+          "map_query": "뜻밖의 여행 안양",
+          "travel_mode": "driving"
+        },
+        {
+          "id": "a1212-book",
+          "time": "15:05–15:35",
+          "type": "쇼핑",
+          "place": "뜻밖의 여행",
+          "what": "동네 독립서점 책 구경 (책 1~2.5만 원 선택)",
+          "move": "",
+          "note": "토요일 16:00까지 · 촬영 전 허락",
+          "area": "호계·범계",
+          "map_query": "뜻밖의 여행 안양",
+          "travel_mode": "driving"
+        },
+        {
+          "id": "a1212-to-beom",
+          "time": "15:35–15:55",
+          "type": "이동",
+          "place": "호계 → 범계",
+          "what": "범계역 근처 주차",
+          "move": "차 10~20분 (어림)",
+          "note": "범계역노상 토 09:00~22:00",
+          "area": "호계·범계",
+          "map_query": "범계역 안양",
+          "travel_mode": "driving"
+        },
+        {
+          "id": "a1212-cafe",
+          "time": "15:55–16:25",
+          "type": "카페",
+          "place": "카우치",
+          "what": "크림라떼·케이크 1인 7천~1.4만 원 / 붐비면 아트박스 범계역점 구경",
+          "move": "도보",
+          "note": "평촌대로223번길 55 6층 · 12:00부터 (후기 기준)",
+          "area": "호계·범계",
+          "map_query": "카우치 안양",
+          "travel_mode": "walking"
+        },
+        {
+          "id": "a1212-walk",
+          "time": "16:25–16:40",
+          "type": "이동",
+          "place": "범계 약속 장소로",
+          "what": "도보 이동",
+          "move": "도보",
+          "note": "",
+          "area": "호계·범계",
+          "map_query": "범계역 안양",
+          "travel_mode": "walking"
+        },
+        {
+          "id": "a1212-bye",
+          "time": "16:40–17:00",
+          "type": "활동",
+          "place": "범계역",
+          "what": "여유 두고 도착 · 17시 헤어짐",
+          "move": "",
+          "note": "이후 지윤 개인 일정",
+          "area": "호계·범계",
+          "map_query": "범계역 안양",
+          "travel_mode": "walking"
+        },
+        {
+          "id": "a1212-home",
+          "time": "17:00–18:15",
+          "type": "이동",
+          "place": "범계 → 오산",
+          "what": "지훈 자가용 귀가",
+          "move": "차 45~75분 (어림)",
+          "note": "도착 시각은 정체에 따라 달라져요",
+          "area": "",
+          "map_query": "오산시 경기도",
+          "travel_mode": "driving"
+        }
+      ],
+      "alternatives": [
+        {
+          "when": "비·눈·한파",
+          "text": "대안 1: 예술공원을 빼고 범계에서 점심(인더비엣) → 뜻밖의 여행 → 교보문고 평촌점·아트박스 실내 동선."
+        },
+        {
+          "when": "안경원이 길어질 때",
+          "text": "대안 2: 매탄에서 범계로 바로 가서 점심 → 뜻밖의 여행(16시 마감 전) → 평촌중앙공원 짧은 산책 → 카우치."
+        },
+        {
+          "when": "주차 만차",
+          "text": "예술공원노외 만차면 박물관 대신 곤드레밥 근처 산책만 하고 일찍 호계로 이동."
+        }
+      ],
+      "plan_b": [
+        {
+          "label": "대안 1 · 비·한파",
+          "title": "호계 독립서점과 범계 실내 중심",
+          "when": "비·눈·한파이거나 예술공원 주차가 어려울 때",
+          "simple": [
+            {
+              "slot": "아침",
+              "time": "출발 전",
+              "text": "준비·식사"
+            },
+            {
+              "slot": "오전",
+              "time": "11:00~12:20",
+              "text": "오산 11:00 출발 → 11:40~12:20 아이클럽"
+            },
+            {
+              "slot": "점심",
+              "time": "12:20~14:00",
+              "text": "12:20~13:10 범계 이동 및 주차 → 13:10~14:00 인더비엣 범계직영점 또는 페어리우즈 점심"
+            },
+            {
+              "slot": "오후",
+              "time": "14:00~16:40",
+              "text": "14:00~14:25 호계 이동·주차 → 14:25~15:05 뜻밖의 여행 → 15:05~15:25 범계 복귀 → 15:25~16:05 교보문고 평촌점 및 아트박스 중 택1 → 16:05~16:25 카우치 짧은 커피 또는 생략 → 16:25~16:40 약속 장소 이동"
+            },
+            {
+              "slot": "저녁",
+              "time": "16:40~17:00",
+              "text": "범계 도착 후 헤어짐"
+            },
+            {
+              "slot": "밤",
+              "time": "17:00 이후",
+              "text": "지훈 오산 귀가, 지윤 개인 일정"
+            }
+          ],
+          "places": [
+            {
+              "name": "아이클럽안경콘택트",
+              "local": "아이클럽안경콘택트",
+              "query": "아이클럽안경콘택트 수원 매탄동",
+              "address": "경기도 수원시 영통구 매영로 85",
+              "area": "수원 매탄",
+              "category": "필수 경유",
+              "hours": "{확인 필요}",
+              "why": "지정 필수 경유지",
+              "tip": "토요일 방문 가능 시간 및 소요 시간 확인. 40분 초과 시 예술공원 일정을 줄임. 체류 40분 계획. 주차·교통: 매장 주차 확인 필요. 예약: 방문 시간 및 예약 여부 확인 필요. 대기: {확인 필요}.",
+              "cost": "안경 구매·제작 비용 별도",
+              "representative": "안경 상담·수령 등 방문 목적은 확인 필요",
+              "break_time": "{확인 필요}",
+              "last_order": "{확인 필요}",
+              "closed": "{확인 필요}",
+              "reservation": "방문 시간 및 예약 여부 확인 필요",
+              "waiting": "{확인 필요}",
+              "parking": "매장 주차 확인 필요",
+              "stay_minutes": 40,
+              "visit_window": "출발시각 정정 및 방문 확정 후",
+              "source_url": "https://optical.oppapost.com/%EA%B2%BD%EA%B8%B0-%EC%88%98%EC%9B%90%EC%8B%9C%EC%98%81%ED%86%B5%EA%B5%AC-%EB%A7%A4%ED%83%84%EB%8F%99-%EC%95%84%EC%9D%B4%ED%81%B4%EB%9F%BD%EC%95%88%EA%B2%BD%EC%BD%98%ED%83%9D%ED%8A%B8-%EC%95%88%EA%B2%BD%EB%8B%B9%EC%9D%BC%EC%A0%9C%EC%9E%91",
+              "sources": [
+                {
+                  "label": "안경점 등록정보 보조자료",
+                  "url": "https://optical.oppapost.com/%EA%B2%BD%EA%B8%B0-%EC%88%98%EC%9B%90%EC%8B%9C%EC%98%81%ED%86%B5%EA%B5%AC-%EB%A7%A4%ED%83%84%EB%8F%99-%EC%95%84%EC%9D%B4%ED%81%B4%EB%9F%BD%EC%95%88%EA%B2%BD%EC%BD%98%ED%83%9D%ED%8A%B8-%EC%95%88%EA%B2%BD%EB%8B%B9%EC%9D%BC%EC%A0%9C%EC%9E%91"
+                }
+              ],
+              "checked": "2026-12-09"
+            },
+            {
+              "name": "인더비엣 범계직영점",
+              "local": "인더비엣 범계직영점",
+              "query": "인더비엣 범계직영점 안양",
+              "address": "안양시 동안구 평촌대로223번길 55 2층",
+              "area": "호계·범계",
+              "category": "맛집",
+              "hours": "11:00~22:00 · 15:00~17:00 브레이크 · 21:00 주문마감(후기 기준)",
+              "why": "간단하고 따뜻한 점심",
+              "tip": "체류 45분 계획. 주차·교통: 범계역 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+              "cost": "1인 12,000~20,000원 계획 추정",
+              "representative": "쌀국수·분짜",
+              "break_time": "15:00~17:00",
+              "last_order": "21:00",
+              "closed": "{확인 필요}",
+              "reservation": "{확인 필요}",
+              "waiting": "{확인 필요}",
+              "parking": "범계역 공영주차 후 도보",
+              "stay_minutes": 45,
+              "visit_window": "12:20~13:05",
+              "source_url": "https://www.diningcode.com/profile.php?rid=oBhhlIjhheyA",
+              "sources": [
+                {
+                  "label": "viet",
+                  "url": "https://www.diningcode.com/profile.php?rid=oBhhlIjhheyA"
+                }
+              ],
+              "checked": "2026-12-09"
+            },
+            {
+              "name": "페어리우즈 브런치 카페",
+              "local": "페어리우즈 브런치 카페",
+              "query": "페어리우즈 브런치 카페 안양",
+              "address": "안양시 동안구 시민대로131번길 10",
+              "area": "호계·범계",
+              "category": "맛집",
+              "hours": "09:00~18:00 · 수요일 휴무 안내",
+              "why": "조용한 브런치 골목",
+              "tip": "체류 55분 계획. 주차·교통: 전용 주차장 없음, 인근 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+              "cost": "1인 15,000~25,000원 계획 추정",
+              "representative": "파스타·떠먹는 피자·리조또",
+              "break_time": "별도 브레이크 없음(후기 기준)",
+              "last_order": "{확인 필요}",
+              "closed": "수요일 휴무",
+              "reservation": "{확인 필요}",
+              "waiting": "{확인 필요}",
+              "parking": "전용 주차장 없음, 인근 공영주차 후 도보",
+              "stay_minutes": 55,
+              "visit_window": "12:10~13:10",
+              "source_url": "https://www.diningcode.com/profile.php?rid=tUaQE0wQvL4X",
+              "sources": [
+                {
+                  "label": "fairy",
+                  "url": "https://www.diningcode.com/profile.php?rid=tUaQE0wQvL4X"
+                }
+              ],
+              "checked": "2026-12-09"
+            },
+            {
+              "name": "뜻밖의 여행",
+              "local": "뜻밖의 여행",
+              "query": "뜻밖의 여행 안양",
+              "address": "안양시 동안구 경수대로 713-1 1층",
+              "area": "호계·범계",
+              "category": "서점·소품·쇼핑",
+              "hours": "토요일 11:00~16:00 · 일요일 및 매월 마지막 월요일 휴무 안내(경기도 2024 자료 및 지도 일치)",
+              "why": "독립서점 우선 방문",
+              "tip": "15:20까지 관람 종료 권장. 체류 35분 계획. 주차·교통: 전용 주차 확인 필요, 인근 합법 주차 후 도보. 예약: 일반 방문, 행사·임시휴무 확인. 대기: {확인 필요}.",
+              "cost": "입장 무료 예상·책 10,000~25,000원 선택 구매 계획 추정",
+              "representative": "일상·라이프스타일 큐레이션, 책과 전시",
+              "break_time": "{확인 필요}",
+              "last_order": "{확인 필요}",
+              "closed": "일요일 및 매월 마지막 월요일 휴무",
+              "reservation": "일반 방문, 행사·임시휴무 확인",
+              "waiting": "{확인 필요}",
+              "parking": "전용 주차 확인 필요, 인근 합법 주차 후 도보",
+              "stay_minutes": 35,
+              "visit_window": "14:45~15:20",
+              "source_url": "https://www.anyang.go.kr/main/selectBbsNttView.do?bbsNo=1504&integrDeptCode=&key=3932&nttNo=390111&pageIndex=1&searchCnd=all&searchCtgry=&searchKrwd=",
+              "sources": [
+                {
+                  "label": "안양시 뜻밖의 여행 서점 현황",
+                  "url": "https://www.anyang.go.kr/main/selectBbsNttView.do?bbsNo=1504&integrDeptCode=&key=3932&nttNo=390111&pageIndex=1&searchCnd=all&searchCtgry=&searchKrwd="
+                },
+                {
+                  "label": "경기도 공식 뉴스 서점 소개",
+                  "url": "https://gnews.gg.go.kr/news/news_detail.do?number=202403261020482761C056&s_code=C056"
+                }
+              ],
+              "checked": "2026-12-09"
+            },
+            {
+              "name": "교보문고 평촌점",
+              "local": "교보문고 평촌점",
+              "query": "교보문고 평촌점 안양",
+              "address": "안양시 동안구 시민대로 180 롯데백화점 평촌점 6층",
+              "area": "호계·범계",
+              "category": "서점·소품·쇼핑",
+              "hours": "10:30~20:30 공식 매장 안내",
+              "why": "비·한파 시 실내 서점",
+              "tip": "체류 35분 계획. 주차·교통: 백화점 주차 요금·구매 할인 확인. 예약: 자유 방문. 대기: {확인 필요}.",
+              "cost": "구경 무료·구매 별도",
+              "representative": "책·문구",
+              "break_time": "{확인 필요}",
+              "last_order": "{확인 필요}",
+              "closed": "{확인 필요}",
+              "reservation": "자유 방문",
+              "waiting": "{확인 필요}",
+              "parking": "백화점 주차 요금·구매 할인 확인",
+              "stay_minutes": 35,
+              "visit_window": "14:20~15:10",
+              "source_url": "https://store.kyobobook.co.kr/store-info/057",
+              "sources": [
+                {
+                  "label": "교보문고 평촌점 공식",
+                  "url": "https://store.kyobobook.co.kr/store-info/057"
+                }
+              ],
+              "checked": "2026-12-09"
+            },
+            {
+              "name": "아트박스 범계역점",
+              "local": "아트박스 범계역점",
+              "query": "아트박스 범계역점 안양",
+              "address": "안양시 동안구 평촌대로223번길 56",
+              "area": "호계·범계",
+              "category": "서점·소품·쇼핑",
+              "hours": "토요일 영업시간 {확인 필요}",
+              "why": "캐릭터와 디자인 문구",
+              "tip": "체류 20분 계획. 주차·교통: 범계역노상 주차 후 도보. 예약: 자유 방문. 대기: {확인 필요}.",
+              "cost": "0~20,000원 선택 구매 계획 추정",
+              "representative": "스티커·생활소품",
+              "break_time": "{확인 필요}",
+              "last_order": "{확인 필요}",
+              "closed": "{확인 필요}",
+              "reservation": "자유 방문",
+              "waiting": "{확인 필요}",
+              "parking": "범계역노상 주차 후 도보",
+              "stay_minutes": 20,
+              "visit_window": "15:40~16:10",
+              "source_url": "https://www.koreatriptips.com/shopping/4026205.html",
+              "sources": [
+                {
+                  "label": "아트박스 관광 안내",
+                  "url": "https://www.koreatriptips.com/shopping/4026205.html"
+                }
+              ],
+              "checked": "2026-12-09"
+            },
+            {
+              "name": "카우치",
+              "local": "카우치",
+              "query": "카우치 안양",
+              "address": "안양시 동안구 평촌대로223번길 55 6층",
+              "area": "호계·범계",
+              "category": "카페·디저트",
+              "hours": "12:00~23:00 안내(후기 기준)",
+              "why": "범계역 인근 디저트 카페",
+              "tip": "체류 40분 계획. 주차·교통: 범계역 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+              "cost": "1인 7,000~14,000원 계획 추정",
+              "representative": "크림라떼·케이크",
+              "break_time": "{확인 필요}",
+              "last_order": "{확인 필요}",
+              "closed": "{확인 필요}",
+              "reservation": "{확인 필요}",
+              "waiting": "{확인 필요}",
+              "parking": "범계역 공영주차 후 도보",
+              "stay_minutes": 40,
+              "visit_window": "15:30~16:15",
+              "source_url": "https://www.diningcode.com/profile.php?rid=5cvVw5tgWUmg",
+              "sources": [
+                {
+                  "label": "couch",
+                  "url": "https://www.diningcode.com/profile.php?rid=5cvVw5tgWUmg"
+                }
+              ],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        {
+          "label": "대안 2 · 안경원이 길어질 때",
+          "title": "범계 직행 · 책방과 짧은 공원 산책",
+          "when": "안경원 볼일이 13시 가까이 걸리거나 피곤할 때",
+          "simple": [
+            {
+              "slot": "아침",
+              "time": "출발 전",
+              "text": "준비·식사"
+            },
+            {
+              "slot": "오전",
+              "time": "11:00~13:00",
+              "text": "오산 11:00 출발 → 아이클럽 (길어져도 13:00까지)"
+            },
+            {
+              "slot": "점심",
+              "time": "13:00~14:20",
+              "text": "범계로 바로 이동·주차 → 인더비엣 범계직영점 점심 (15:00 브레이크 전)"
+            },
+            {
+              "slot": "오후",
+              "time": "14:20~16:00",
+              "text": "호계 뜻밖의 여행 (토 16:00 마감) → 평촌중앙공원 짧은 산책"
+            },
+            {
+              "slot": "저녁",
+              "time": "16:00~17:00",
+              "text": "카우치 커피 → 16:40 약속 장소 도착 → 17시 헤어짐"
+            },
+            {
+              "slot": "밤",
+              "time": "17:00 이후",
+              "text": "지훈 오산 귀가, 지윤 개인 일정"
+            }
+          ],
+          "places": [
+            {
+              "name": "아이클럽안경콘택트",
+              "local": "아이클럽안경콘택트",
+              "query": "아이클럽안경콘택트 수원 매탄동",
+              "address": "경기도 수원시 영통구 매영로 85",
+              "area": "수원 매탄",
+              "category": "필수 경유",
+              "hours": "{확인 필요}",
+              "why": "지정 필수 경유지",
+              "tip": "토요일 방문 가능 시간 및 소요 시간 확인. 40분 초과 시 예술공원 일정을 줄임. 체류 40분 계획. 주차·교통: 매장 주차 확인 필요. 예약: 방문 시간 및 예약 여부 확인 필요. 대기: {확인 필요}.",
+              "cost": "안경 구매·제작 비용 별도",
+              "representative": "안경 상담·수령 등 방문 목적은 확인 필요",
+              "break_time": "{확인 필요}",
+              "last_order": "{확인 필요}",
+              "closed": "{확인 필요}",
+              "reservation": "방문 시간 및 예약 여부 확인 필요",
+              "waiting": "{확인 필요}",
+              "parking": "매장 주차 확인 필요",
+              "stay_minutes": 40,
+              "visit_window": "출발시각 정정 및 방문 확정 후",
+              "source_url": "https://optical.oppapost.com/%EA%B2%BD%EA%B8%B0-%EC%88%98%EC%9B%90%EC%8B%9C%EC%98%81%ED%86%B5%EA%B5%AC-%EB%A7%A4%ED%83%84%EB%8F%99-%EC%95%84%EC%9D%B4%ED%81%B4%EB%9F%BD%EC%95%88%EA%B2%BD%EC%BD%98%ED%83%9D%ED%8A%B8-%EC%95%88%EA%B2%BD%EB%8B%B9%EC%9D%BC%EC%A0%9C%EC%9E%91",
+              "sources": [
+                {
+                  "label": "안경점 등록정보 보조자료",
+                  "url": "https://optical.oppapost.com/%EA%B2%BD%EA%B8%B0-%EC%88%98%EC%9B%90%EC%8B%9C%EC%98%81%ED%86%B5%EA%B5%AC-%EB%A7%A4%ED%83%84%EB%8F%99-%EC%95%84%EC%9D%B4%ED%81%B4%EB%9F%BD%EC%95%88%EA%B2%BD%EC%BD%98%ED%83%9D%ED%8A%B8-%EC%95%88%EA%B2%BD%EB%8B%B9%EC%9D%BC%EC%A0%9C%EC%9E%91"
+                }
+              ],
+              "checked": "2026-12-09"
+            },
+            {
+              "name": "인더비엣 범계직영점",
+              "local": "인더비엣 범계직영점",
+              "query": "인더비엣 범계직영점 안양",
+              "address": "안양시 동안구 평촌대로223번길 55 2층",
+              "area": "호계·범계",
+              "category": "맛집",
+              "hours": "11:00~22:00 · 15:00~17:00 브레이크 · 21:00 주문마감(후기 기준)",
+              "why": "간단하고 따뜻한 점심",
+              "tip": "체류 45분 계획. 주차·교통: 범계역 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+              "cost": "1인 12,000~20,000원 계획 추정",
+              "representative": "쌀국수·분짜",
+              "break_time": "15:00~17:00",
+              "last_order": "21:00",
+              "closed": "{확인 필요}",
+              "reservation": "{확인 필요}",
+              "waiting": "{확인 필요}",
+              "parking": "범계역 공영주차 후 도보",
+              "stay_minutes": 45,
+              "visit_window": "12:20~13:05",
+              "source_url": "https://www.diningcode.com/profile.php?rid=oBhhlIjhheyA",
+              "sources": [
+                {
+                  "label": "viet",
+                  "url": "https://www.diningcode.com/profile.php?rid=oBhhlIjhheyA"
+                }
+              ],
+              "checked": "2026-12-09"
+            },
+            {
+              "name": "뜻밖의 여행",
+              "local": "뜻밖의 여행",
+              "query": "뜻밖의 여행 안양",
+              "address": "안양시 동안구 경수대로 713-1 1층",
+              "area": "호계·범계",
+              "category": "서점·소품·쇼핑",
+              "hours": "토요일 11:00~16:00 · 일요일 및 매월 마지막 월요일 휴무 안내(경기도 2024 자료 및 지도 일치)",
+              "why": "독립서점 우선 방문",
+              "tip": "15:20까지 관람 종료 권장. 체류 35분 계획. 주차·교통: 전용 주차 확인 필요, 인근 합법 주차 후 도보. 예약: 일반 방문, 행사·임시휴무 확인. 대기: {확인 필요}.",
+              "cost": "입장 무료 예상·책 10,000~25,000원 선택 구매 계획 추정",
+              "representative": "일상·라이프스타일 큐레이션, 책과 전시",
+              "break_time": "{확인 필요}",
+              "last_order": "{확인 필요}",
+              "closed": "일요일 및 매월 마지막 월요일 휴무",
+              "reservation": "일반 방문, 행사·임시휴무 확인",
+              "waiting": "{확인 필요}",
+              "parking": "전용 주차 확인 필요, 인근 합법 주차 후 도보",
+              "stay_minutes": 35,
+              "visit_window": "14:45~15:20",
+              "source_url": "https://www.anyang.go.kr/main/selectBbsNttView.do?bbsNo=1504&integrDeptCode=&key=3932&nttNo=390111&pageIndex=1&searchCnd=all&searchCtgry=&searchKrwd=",
+              "sources": [
+                {
+                  "label": "안양시 뜻밖의 여행 서점 현황",
+                  "url": "https://www.anyang.go.kr/main/selectBbsNttView.do?bbsNo=1504&integrDeptCode=&key=3932&nttNo=390111&pageIndex=1&searchCnd=all&searchCtgry=&searchKrwd="
+                },
+                {
+                  "label": "경기도 공식 뉴스 서점 소개",
+                  "url": "https://gnews.gg.go.kr/news/news_detail.do?number=202403261020482761C056&s_code=C056"
+                }
+              ],
+              "checked": "2026-12-09"
+            },
+            {
+              "name": "평촌중앙공원",
+              "local": "평촌중앙공원",
+              "query": "평촌중앙공원 안양",
+              "address": "안양시 동안구 관평로 149",
+              "area": "평촌",
+              "category": "관광·문화",
+              "hours": "야외 산책 · 개별 시설 확인",
+              "why": "도심 산책과 공공예술",
+              "tip": "체류 30분 계획. 주차·교통: 인근 공영주차 후 도보. 예약: 자유 산책. 대기: {확인 필요}.",
+              "cost": "무료 산책",
+              "representative": "가로수와 광장 사진",
+              "break_time": "해당 없음",
+              "last_order": "해당 없음",
+              "closed": "{확인 필요}",
+              "reservation": "자유 산책",
+              "waiting": "{확인 필요}",
+              "parking": "인근 공영주차 후 도보",
+              "stay_minutes": 30,
+              "visit_window": "14:30~15:30",
+              "source_url": "https://www.anyang.go.kr/main/contents.do?key=604",
+              "sources": [
+                {
+                  "label": "안양시 평촌중앙공원 주소",
+                  "url": "https://www.anyang.go.kr/main/contents.do?key=604"
+                },
+                {
+                  "label": "안양시 안양9경",
+                  "url": "https://m.anyang.go.kr/main/contents.do?key=732"
+                }
+              ],
+              "checked": "2026-12-09"
+            },
+            {
+              "name": "카우치",
+              "local": "카우치",
+              "query": "카우치 안양",
+              "address": "안양시 동안구 평촌대로223번길 55 6층",
+              "area": "호계·범계",
+              "category": "카페·디저트",
+              "hours": "12:00~23:00 안내(후기 기준)",
+              "why": "범계역 인근 디저트 카페",
+              "tip": "체류 40분 계획. 주차·교통: 범계역 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+              "cost": "1인 7,000~14,000원 계획 추정",
+              "representative": "크림라떼·케이크",
+              "break_time": "{확인 필요}",
+              "last_order": "{확인 필요}",
+              "closed": "{확인 필요}",
+              "reservation": "{확인 필요}",
+              "waiting": "{확인 필요}",
+              "parking": "범계역 공영주차 후 도보",
+              "stay_minutes": 40,
+              "visit_window": "15:30~16:15",
+              "source_url": "https://www.diningcode.com/profile.php?rid=5cvVw5tgWUmg",
+              "sources": [
+                {
+                  "label": "couch",
+                  "url": "https://www.diningcode.com/profile.php?rid=5cvVw5tgWUmg"
+                }
+              ],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      ],
+      "places": [
+        {
+          "name": "아이클럽안경콘택트",
+          "local": "아이클럽안경콘택트",
+          "query": "아이클럽안경콘택트 수원 매탄동",
+          "address": "경기도 수원시 영통구 매영로 85",
+          "area": "수원 매탄",
+          "category": "필수 경유",
+          "hours": "{확인 필요}",
+          "why": "지정 필수 경유지",
+          "tip": "토요일 방문 가능 시간 및 소요 시간 확인. 40분 초과 시 예술공원 일정을 줄임. 체류 40분 계획. 주차·교통: 매장 주차 확인 필요. 예약: 방문 시간 및 예약 여부 확인 필요. 대기: {확인 필요}.",
+          "cost": "안경 구매·제작 비용 별도",
+          "representative": "안경 상담·수령 등 방문 목적은 확인 필요",
+          "break_time": "{확인 필요}",
+          "last_order": "{확인 필요}",
+          "closed": "{확인 필요}",
+          "reservation": "방문 시간 및 예약 여부 확인 필요",
+          "waiting": "{확인 필요}",
+          "parking": "매장 주차 확인 필요",
+          "stay_minutes": 40,
+          "visit_window": "출발시각 정정 및 방문 확정 후",
+          "source_url": "https://optical.oppapost.com/%EA%B2%BD%EA%B8%B0-%EC%88%98%EC%9B%90%EC%8B%9C%EC%98%81%ED%86%B5%EA%B5%AC-%EB%A7%A4%ED%83%84%EB%8F%99-%EC%95%84%EC%9D%B4%ED%81%B4%EB%9F%BD%EC%95%88%EA%B2%BD%EC%BD%98%ED%83%9D%ED%8A%B8-%EC%95%88%EA%B2%BD%EB%8B%B9%EC%9D%BC%EC%A0%9C%EC%9E%91",
+          "sources": [
+            {
+              "label": "안경점 등록정보 보조자료",
+              "url": "https://optical.oppapost.com/%EA%B2%BD%EA%B8%B0-%EC%88%98%EC%9B%90%EC%8B%9C%EC%98%81%ED%86%B5%EA%B5%AC-%EB%A7%A4%ED%83%84%EB%8F%99-%EC%95%84%EC%9D%B4%ED%81%B4%EB%9F%BD%EC%95%88%EA%B2%BD%EC%BD%98%ED%83%9D%ED%8A%B8-%EC%95%88%EA%B2%BD%EB%8B%B9%EC%9D%BC%EC%A0%9C%EC%9E%91"
+            }
+          ],
+          "checked": "2026-12-09"
+        },
+        {
+          "name": "가마솥 손두부",
+          "local": "가마솥 손두부",
+          "query": "가마솥 손두부 안양",
+          "address": "안양시 만안구 예술공원로 150",
+          "area": "예술공원",
+          "category": "맛집",
+          "hours": "토·일 08:30~21:00 안내(후기 기준)",
+          "why": "따뜻한 한식",
+          "tip": "주말 단체 대기 시 다른 식당 선택. 체류 45분 계획. 주차·교통: 매장 앞 소수, 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+          "cost": "1인 10,000~17,000원 계획 추정",
+          "representative": "두부·보리밥·생선구이",
+          "break_time": "{확인 필요}",
+          "last_order": "{확인 필요}",
+          "closed": "{확인 필요}",
+          "reservation": "{확인 필요}",
+          "waiting": "{확인 필요}",
+          "parking": "매장 앞 소수, 공영주차 후 도보",
+          "stay_minutes": 45,
+          "visit_window": "12:20~13:05",
+          "source_url": "https://www.diningcode.com/profile.php?rid=XQMzjXnuQCCY",
+          "sources": [
+            {
+              "label": "tofu",
+              "url": "https://www.diningcode.com/profile.php?rid=XQMzjXnuQCCY"
+            }
+          ],
+          "checked": "2026-12-09"
+        },
+        {
+          "name": "꽃이있는곤드레밥",
+          "local": "꽃이있는곤드레밥",
+          "query": "꽃이있는곤드레밥 안양",
+          "address": "안양시 만안구 예술공원로 124-2 1층",
+          "area": "예술공원",
+          "category": "맛집",
+          "hours": "11:00~21:00 안내(후기 기준)",
+          "why": "식사 후 산책하기 좋은 한식",
+          "tip": "체류 45분 계획. 주차·교통: 공영주차 후 도보 권장. 예약: {확인 필요}. 대기: {확인 필요}.",
+          "cost": "1인 12,000~19,000원 계획 추정",
+          "representative": "곤드레밥과 된장찌개",
+          "break_time": "{확인 필요}",
+          "last_order": "{확인 필요}",
+          "closed": "{확인 필요}",
+          "reservation": "{확인 필요}",
+          "waiting": "{확인 필요}",
+          "parking": "공영주차 후 도보 권장",
+          "stay_minutes": 45,
+          "visit_window": "12:20~13:05",
+          "source_url": "https://www.diningcode.com/profile.php?rid=n8KmToDRbzMG",
+          "sources": [
+            {
+              "label": "gondre",
+              "url": "https://www.diningcode.com/profile.php?rid=n8KmToDRbzMG"
+            }
+          ],
+          "checked": "2026-12-09"
+        },
+        {
+          "name": "김중업건축박물관",
+          "local": "김중업건축박물관",
+          "query": "김중업건축박물관 안양",
+          "address": "안양시 만안구 예술공원로103번길 4",
+          "area": "예술공원",
+          "category": "관광·문화",
+          "hours": "09:30~17:30(문체부 안내, 재단 안내는 18:00) · 입장 마감 17:00 · 월요일 휴관",
+          "why": "붉은 벽돌과 흰 기둥의 근대건축 촬영",
+          "tip": "체류 40분 계획. 주차·교통: 박물관 주차장 현장 안내 또는 공영주차 후 도보. 예약: 개인 자유관람, 특별 프로그램 별도. 대기: {확인 필요}.",
+          "cost": "무료 안내",
+          "representative": "건축 상설전 및 12월 기획전 확인",
+          "break_time": "해당 없음",
+          "last_order": "17:00 입장 마감",
+          "closed": "월요일 휴관",
+          "reservation": "개인 자유관람, 특별 프로그램 별도",
+          "waiting": "{확인 필요}",
+          "parking": "박물관 주차장 현장 안내 또는 공영주차 후 도보",
+          "stay_minutes": 40,
+          "visit_window": "13:10~13:50",
+          "source_url": "https://m.ayac.or.kr/museum/contents/view?contentsNo=53&menuLevel=2&menuNo=47",
+          "sources": [
+            {
+              "label": "안양문화예술재단 박물관 관람 안내",
+              "url": "https://m.ayac.or.kr/museum/contents/view?contentsNo=53&menuLevel=2&menuNo=47"
+            },
+            {
+              "label": "박물관 2026년 12월 전시 달력",
+              "url": "https://ayac.or.kr/museum/ayac/performance/calendar?menuLevel=3&menuNo=63&month=12&performanceManagementNo=&year=2026"
+            },
+            {
+              "label": "박물관 공지",
+              "url": "https://ayac.or.kr/museum/main/view/"
+            }
+          ],
+          "checked": "2026-12-09"
+        },
+        {
+          "name": "안양예술공원",
+          "local": "안양예술공원",
+          "query": "안양예술공원 안양",
+          "address": "안양시 만안구 예술공원로 일대",
+          "area": "예술공원",
+          "category": "관광·문화",
+          "hours": "야외 산책로 · 시설별 시간 및 동절기 통제 확인",
+          "why": "계곡과 숲 속 공공예술, 겨울 사진",
+          "tip": "체류 35분 계획. 주차·교통: 예술공원노외 공영주차장(예술공원로 131), 토요일 09:00~19:00. 예약: 자유 산책. 대기: {확인 필요}.",
+          "cost": "산책 무료",
+          "representative": "계곡길 산책과 야외 작품",
+          "break_time": "해당 없음",
+          "last_order": "해당 없음",
+          "closed": "기상 통제 확인",
+          "reservation": "자유 산책",
+          "waiting": "{확인 필요}",
+          "parking": "예술공원노외 공영주차장(예술공원로 131), 토요일 09:00~19:00",
+          "stay_minutes": 35,
+          "visit_window": "13:00~14:00",
+          "source_url": "https://anyang.go.kr/manan/contents.do?key=1052",
+          "sources": [
+            {
+              "label": "만안구 안양예술공원",
+              "url": "https://anyang.go.kr/manan/contents.do?key=1052"
+            }
+          ],
+          "checked": "2026-12-09"
+        },
+        {
+          "name": "뜻밖의 여행",
+          "local": "뜻밖의 여행",
+          "query": "뜻밖의 여행 안양",
+          "address": "안양시 동안구 경수대로 713-1 1층",
+          "area": "호계·범계",
+          "category": "서점·소품·쇼핑",
+          "hours": "토요일 11:00~16:00 · 일요일 및 매월 마지막 월요일 휴무 안내(경기도 2024 자료 및 지도 일치)",
+          "why": "독립서점 우선 방문",
+          "tip": "15:20까지 관람 종료 권장. 체류 35분 계획. 주차·교통: 전용 주차 확인 필요, 인근 합법 주차 후 도보. 예약: 일반 방문, 행사·임시휴무 확인. 대기: {확인 필요}.",
+          "cost": "입장 무료 예상·책 10,000~25,000원 선택 구매 계획 추정",
+          "representative": "일상·라이프스타일 큐레이션, 책과 전시",
+          "break_time": "{확인 필요}",
+          "last_order": "{확인 필요}",
+          "closed": "일요일 및 매월 마지막 월요일 휴무",
+          "reservation": "일반 방문, 행사·임시휴무 확인",
+          "waiting": "{확인 필요}",
+          "parking": "전용 주차 확인 필요, 인근 합법 주차 후 도보",
+          "stay_minutes": 35,
+          "visit_window": "14:45~15:20",
+          "source_url": "https://www.anyang.go.kr/main/selectBbsNttView.do?bbsNo=1504&integrDeptCode=&key=3932&nttNo=390111&pageIndex=1&searchCnd=all&searchCtgry=&searchKrwd=",
+          "sources": [
+            {
+              "label": "안양시 뜻밖의 여행 서점 현황",
+              "url": "https://www.anyang.go.kr/main/selectBbsNttView.do?bbsNo=1504&integrDeptCode=&key=3932&nttNo=390111&pageIndex=1&searchCnd=all&searchCtgry=&searchKrwd="
+            },
+            {
+              "label": "경기도 공식 뉴스 서점 소개",
+              "url": "https://gnews.gg.go.kr/news/news_detail.do?number=202403261020482761C056&s_code=C056"
+            }
+          ],
+          "checked": "2026-12-09"
+        },
+        {
+          "name": "카우치",
+          "local": "카우치",
+          "query": "카우치 안양",
+          "address": "안양시 동안구 평촌대로223번길 55 6층",
+          "area": "호계·범계",
+          "category": "카페·디저트",
+          "hours": "12:00~23:00 안내(후기 기준)",
+          "why": "범계역 인근 디저트 카페",
+          "tip": "체류 40분 계획. 주차·교통: 범계역 공영주차 후 도보. 예약: {확인 필요}. 대기: {확인 필요}.",
+          "cost": "1인 7,000~14,000원 계획 추정",
+          "representative": "크림라떼·케이크",
+          "break_time": "{확인 필요}",
+          "last_order": "{확인 필요}",
+          "closed": "{확인 필요}",
+          "reservation": "{확인 필요}",
+          "waiting": "{확인 필요}",
+          "parking": "범계역 공영주차 후 도보",
+          "stay_minutes": 40,
+          "visit_window": "15:30~16:15",
+          "source_url": "https://www.diningcode.com/profile.php?rid=5cvVw5tgWUmg",
+          "sources": [
+            {
+              "label": "couch",
+              "url": "https://www.diningcode.com/profile.php?rid=5cvVw5tgWUmg"
+            }
+          ],
+          "checked": "2026-12-09"
+        },
+        {
+          "name": "아트박스 범계역점",
+          "local": "아트박스 범계역점",
+          "query": "아트박스 범계역점 안양",
+          "address": "안양시 동안구 평촌대로223번길 56",
+          "area": "호계·범계",
+          "category": "서점·소품·쇼핑",
+          "hours": "토요일 영업시간 {확인 필요}",
+          "why": "캐릭터와 디자인 문구",
+          "tip": "체류 20분 계획. 주차·교통: 범계역노상 주차 후 도보. 예약: 자유 방문. 대기: {확인 필요}.",
+          "cost": "0~20,000원 선택 구매 계획 추정",
+          "representative": "스티커·생활소품",
+          "break_time": "{확인 필요}",
+          "last_order": "{확인 필요}",
+          "closed": "{확인 필요}",
+          "reservation": "자유 방문",
+          "waiting": "{확인 필요}",
+          "parking": "범계역노상 주차 후 도보",
+          "stay_minutes": 20,
+          "visit_window": "15:40~16:10",
+          "source_url": "https://www.koreatriptips.com/shopping/4026205.html",
+          "sources": [
+            {
+              "label": "아트박스 관광 안내",
+              "url": "https://www.koreatriptips.com/shopping/4026205.html"
+            }
+          ],
+          "checked": "2026-12-09"
+        }
+      ]
+    }
+  ],
+  "stay_query": ""
+}
