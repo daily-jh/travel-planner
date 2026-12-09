@@ -222,3 +222,59 @@ test('reflow movement uses old minus new position and ignores unchanged coordina
  const src=read('app.js');const start=src.indexOf('function tpReflowDelta('),end=src.indexOf('window.TPReflow=',start);const f=vm.runInNewContext(src.slice(start,end)+'\ntpReflowDelta');
  assert.deepEqual(Array.from(f({left:30,top:40},{left:10,top:80})),[20,-40]);assert.equal(f({left:0,top:0},{left:0,top:.4}),null);assert.equal(f(null,{left:0,top:0}),null);assert.equal(f({left:NaN,top:0},{left:0,top:0}),null);
 });
+
+// ---------------------------------------------------------------- 새 여행 만들기(AI) 초안 검수 · planner/aitrip.js
+function aiLib(){
+  const source=read('aitrip.js');
+  const code=source.slice(0,source.indexOf('(function(){\n  if(typeof document'));
+  return vm.runInNewContext(code+'\n({tpAiParse,tpAiValidate,tpAiPrompt,tpAiCheckRequest,tpAiRange,tpAiRealDate})',{TextEncoder});
+}
+const AIC=JSON.parse(read('ai/contract.json'));
+const AIF=()=>JSON.parse(read('tests/fixtures/ai-draft-v2.json'));
+test('AI draft fixture passes local validation and is registrable', () => {
+  const ai=aiLib(); const r=ai.tpAiValidate(AIF(),AIC,{existing:['2027-03-fukuoka']});
+  assert.equal(r.kind,'v2'); assert.equal(r.errors.map(e=>e.path+' '+e.msg).join('\n'),''); assert.equal(r.mode,'new_trip');
+  assert.equal(r.stats.days,2); assert.equal(r.stats.planb,4); assert.equal(r.stats.near,2);
+});
+test('AI draft validator rejects impossible dates, bad times, duplicates and missing plan_b (A08)', () => {
+  const ai=aiLib(); const errs=(mut)=>{ const o=AIF(); mut(o); return ai.tpAiValidate(o,AIC,{existing:[]}).errors.map(e=>e.path+' '+e.msg).join('\n'); };
+  assert.match(errs(o=>{o.trip.days[0].blocks[1].time='99:99–10:00';}),/blocks\[1\]\.time/);
+  assert.match(errs(o=>{o.trip.end='2027-02-30';}),/start\/end/);
+  assert.match(errs(o=>{o.trip.days[1].date='2027-05-14';}),/두 번|하루씩/);
+  assert.match(errs(o=>{o.trip.days[1].blocks[0].id='fx-d1-drive';}),/겹쳐요/);
+  assert.match(errs(o=>{o.trip.days[0].plan_b=o.trip.days[0].plan_b.slice(0,1);}),/plan_b/);
+  assert.match(errs(o=>{o.trip.days[0].blocks[0].area='없는권역';}),/areas에 없어요/);
+  assert.match(errs(o=>{o.trip.days[0].blocks[0].type='관광';}),/type/);
+  assert.match(errs(o=>{o.trip.days[0].simple.reverse();}),/simple/);
+  assert.match(errs(o=>{o.trip.days[0].blocks[1].time='17:00–16:00';}),/빨라요/);
+  assert.match(errs(o=>{o.trip.landmark={name:'x',art:'landmark.webp'};}),/landmark\.art/);
+  assert.match(errs(o=>{o.slug='Gangneung';}),/slug/);
+  const dup=AIF(); assert.match(ai.tpAiValidate(dup,AIC,{existing:['2027-05-gangneung']}).errors.map(e=>e.msg).join(),/이미 있는/);
+  assert.ok(ai.tpAiRange('22:00–01:00').over); assert.equal(ai.tpAiRealDate('2027-02-29'),null);
+});
+test('AI draft parser and validator refuse unsafe input (A10) and keep v1 as draft only (A06)', () => {
+  const ai=aiLib();
+  assert.match(ai.tpAiParse('{"a":1}{"b":2}',AIC.limits).error,/여러 개|문법/);
+  assert.match(ai.tpAiParse('```json\n{"a":1}\n```\n```json\n{"b":2}\n```',AIC.limits).error,/2개/);
+  assert.match(ai.tpAiParse('{"__proto__":{"x":1}}',AIC.limits).error,/위험한 키/);
+  assert.match(ai.tpAiParse('x'.repeat(AIC.limits.bytes+1),AIC.limits).error,/너무 커요/);
+  assert.equal(ai.tpAiParse('설명\n```json\n{"a":1}\n```',AIC.limits).value.a,1);
+  const bad=AIF(); bad.trip.intro='<script>alert(1)</script> 연락 010-1234-5678'; bad.trip.links[0].url='javascript:alert(1)';
+  const msgs=ai.tpAiValidate(bad,AIC,{}).errors.map(e=>e.msg).join('\n');
+  assert.match(msgs,/HTML/); assert.match(msgs,/휴대폰/); assert.match(msgs,/http/);
+  const v1=ai.tpAiValidate({title:'오사카',city:'오사카',start:'2027-10-02',end:'2027-10-03',days:[{date:'2027-10-02',blocks:[]}]},AIC,{});
+  assert.equal(v1.kind,'v1'); assert.ok(v1.warnings.some(w=>/v1/.test(w.msg)));
+  const pend=AIF(); pend.mode='date_pending'; assert.equal(ai.tpAiValidate(pend,AIC,{}).mode,'date_pending');
+});
+test('AI prompt carries conditions and branch rules (A01, A02, A03)', () => {
+  const ai=aiLib();
+  const dom={scope:'auto',place:'전주',origin:'',start:'2027-01-16',end:'2027-01-16',depart_time:'13:00',transport:'자가용',date_pending:false,people:'2'};
+  const p=ai.tpAiPrompt('claude',dom,AIC);
+  assert.match(p,/전주/); assert.match(p,/13:00/); assert.match(p,/수원\(가정/); assert.match(p,/대중교통 대안/); assert.match(p,/당일 기준/); assert.match(p,/travel-planner-draft\/2/);
+  const abroad=ai.tpAiPrompt('gpt_plugin',{scope:'abroad',place:'오사카',start:'2027-04-09',end:'2027-04-12',date_pending:false},AIC);
+  assert.match(abroad,/플러그인/); assert.match(abroad,/현지 시각/); assert.match(abroad,/2박 이상/); assert.doesNotMatch(abroad,/수원\(가정/);
+  assert.ok(ai.tpAiCheckRequest({place:'',date_pending:false}).errors.length>=2);
+  assert.ok(ai.tpAiCheckRequest({place:'강릉',start:'2027-05-15',end:'2027-05-14'}).errors.some(e=>/빨라요/.test(e)));
+  assert.equal(ai.tpAiCheckRequest({place:'강릉',date_pending:true}).errors.length,0);
+  assert.ok(ai.tpAiCheckRequest({place:'강릉',date_pending:true,other:'연락처 010-2222-3333'}).errors.some(e=>/휴대폰/.test(e)));
+});

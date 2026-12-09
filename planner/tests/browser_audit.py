@@ -76,6 +76,18 @@ def exercise(page, base):
     expect(board.locator(".pbd-item").first.locator(".pbd-body b")).to_have_text(names[1])
     page.locator(".toast-act").click()
     expect(board.locator(".pbd-item").first.locator(".pbd-body b")).to_have_text(names[0])
+    # 대안·근처에서 고르기: 한 번 눌러 넣으면 일정이 하나 늘고, 실행 취소로 돌아온다.
+    count = board.locator(".pbd-item").count()
+    board.locator(".pbd-pick").click()
+    picker = page.locator("#ed-pick")
+    expect(picker.locator(".kp-tabs")).to_be_visible()
+    if picker.locator("[data-kgo]").count():
+        picker.locator("[data-kgo]").first.click()
+        expect(board.locator(".pbd-item")).to_have_count(count + 1)
+        page.locator(".toast-act").click()
+        expect(board.locator(".pbd-item")).to_have_count(count)
+    else:
+        page.keyboard.press("Escape")
     page.locator(".tabbar [data-tab=money]").click()
     page.locator("[data-open=tool-ex]:visible").first.click()
     form = page.locator("#tool-ex form.exf")
