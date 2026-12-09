@@ -262,7 +262,7 @@ MARK = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "brand", "i
 
 def brand(up):
     """로고: 경로 점선 + 핀 심볼과 워드마크. 홈으로 가는 링크."""
-    m = MARK.replace("<svg ", '<svg aria-hidden="true" ', 1)
+    m = MARK.replace("<svg ", '<svg aria-hidden="true" width="34" height="34" ', 1)  # CSS가 늦게 붙어도(페이지 전환 중) 아이콘이 화면 가득 커지지 않게
     return f'<a class="brand" href="{up or "./"}" aria-label="{SITE_NAME} 홈">{m}<span>{SITE_NAME}</span></a>'
 
 
@@ -467,7 +467,7 @@ def render_trip(slug, t):
     else:
         links.append(f'<button class="btn share" type="button" data-title="{e(t.get("short", t["title"]))} 여행 일정">일행에게 공유</button>')
     title_html = re.sub(r"\*(.+?)\*", r"<em>\1</em>", e(t["title"]))
-    w(f'''<header class="hero" style="view-transition-name:trip-card-{slug.encode().hex()}"><div class="wrap">
+    w(f'''<header class="hero"><div class="wrap">
 <div class="topbar">{brand("../../")}<a class="back" href="../../">여행 목록</a><button type="button" class="find-btn" data-open="find" aria-label="이 여행에서 찾기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="help" data-open="welcome" aria-label="사용법">?</button>{THEME_BTN}</div>
 <div class="eyebrow">{e(t.get("eyebrow", ""))} · {date_label} · {nights}박 {nights + 1}일</div>
 <h1 style="view-transition-name:trip-title-{slug.encode().hex()}">{title_html}</h1>
@@ -1007,7 +1007,7 @@ def render_home(trips):
         art = lm.get("art")
         if art and os.path.isfile(os.path.join(ROOT, "trips", slug, art)):
             # 랜드마크 일러스트 카드: 위에 그림(직접 그린 SVG), 아래에 제목·날짜·소개
-            cards.append(f'<a class="trip lm theme-{e(t.get("theme", "hakata"))} c-{e(color)}" {trip_meta} style="view-transition-name:trip-card-{slug.encode().hex()}" href="trips/{e(slug)}/">'
+            cards.append(f'<a class="trip lm theme-{e(t.get("theme", "hakata"))} c-{e(color)}" {trip_meta} href="trips/{e(slug)}/">'
                          f'<span class="lm-ph"><img style="view-transition-name:trip-{slug.encode().hex()}" src="trips/{e(slug)}/{e(art)}?v={asset_ver(os.path.join(ROOT, "trips", slug, art))}" alt="{e(lm.get("name", ""))} 그림" width="400" height="250" loading="lazy" decoding="async">'
                          f'<span class="lm-top">{badge}'
                          + (f'<span class="lm-name">{e(lm["name"])}</span>' if lm.get("name") else "") + '</span></span>'
@@ -1017,7 +1017,7 @@ def render_home(trips):
             continue
         has_og = os.path.isfile(os.path.join(ROOT, "trips", slug, "og.png"))
         cover = f'<img class="cover" style="view-transition-name:trip-{slug.encode().hex()}" src="trips/{e(slug)}/og.png" alt="" width="1200" height="630" loading="lazy">' if has_og else ""
-        cards.append(f'<a class="trip theme-{e(t.get("theme", "hakata"))} c-{e(color)}{" has-cover" if has_og else ""}" {trip_meta} style="view-transition-name:trip-card-{slug.encode().hex()}" href="trips/{e(slug)}/">{cover}{badge}'
+        cards.append(f'<a class="trip theme-{e(t.get("theme", "hakata"))} c-{e(color)}{" has-cover" if has_og else ""}" {trip_meta} href="trips/{e(slug)}/">{cover}{badge}'
                      f'<span class="ttl" style="view-transition-name:trip-title-{slug.encode().hex()}">{e(t["title"].replace("*", ""))}</span><span class="when">{when}</span>{trip_info}'
                      f'<span class="intro">{e(t.get("intro", ""))}</span>{trip_action}</a>')
     # 새 여행 만들기(AI 연계): planner/aitrip.js + planner/ai/contract.json. 조건 → AI 요청 → 불러오기·검수 → 등록 요청
