@@ -209,6 +209,7 @@
       +'<div class="pbd-tools">'+(vs.length?'<label class="pbd-course">코스<select data-bd="course"><option value="0">기본 코스</option>'+vs.map(function(v,k){ return '<option value="'+(k+1)+'"'+(cur===k+1?' selected':'')+'>'+esc(v.name)+'</option>'; }).join('')+'</select></label>':'')
       +'<button type="button" class="pbd-auto" data-bd="auto" aria-pressed="'+S.auto+'">시간 자동 맞춤</button>'
       +'<button type="button" class="pbd-add" data-ed="add" data-day="'+d+'">＋ 일정</button>'
+      +'<button type="button" class="pbd-pick" data-bd="pick">＋ 대안·근처에서</button>'
       +(ch?'<button type="button" class="pbd-reset" data-bd="reset-day">원래대로</button>':'')+'</div></div>';
     var hint='<p class="pbd-hint">⋮⋮를 끌어 순서를 바꾸면 '+(S.auto?'뒤 일정 시간이 자동으로 이어져요':'순서만 바뀌어요')+'. 시간을 누르면 길이를 바꾸거나 늦어진 만큼 밀 수 있어요. 예약·항공처럼 <span class="pbd-pin">고정</span>된 일정은 그대로예요.</p>';
     host.innerHTML=head+hint+'<ol class="pbd-list" aria-label="'+d+'일차 일정, 순서를 바꿀 수 있어요">'+list.map(function(it,k){ return itemHtml(it,info,k,list.length); }).join('')+'</ol>'
@@ -425,6 +426,8 @@
         else if(a==='edit') openForm({kind:'edit',id:id},value(id));
         else if(a==='time') openTime(id);
         else if(a==='after'){ var t=pt(value(id).time), s=t.s!=null?endOf(id,t):null; openForm({kind:'add',day:dayOf(id),after:id},{type:'활동',time:s!=null?fmt(s,s+60):''}); }
+        else if(a==='pick-after') setTimeout(function(){ openPick({day:dayOf(id),after:id,swap:''}); },30);
+        else if(a==='pick-swap') setTimeout(function(){ openPick({day:dayOf(id),after:id,swap:id}); },30);
         else if(a==='up') moveItem(dayOf(id),idx,idx-1,false);
         else if(a==='down') moveItem(dayOf(id),idx,idx+1,false);
         else if(a==='pin') togglePin(id);
@@ -437,6 +440,8 @@
       +'<div class="sheet-b"><div class="ed-mlist">'
       +'<button type="button" data-mn="open">자세히 보기</button><button type="button" data-mn="edit">고치기</button><button type="button" data-mn="time">시간·길이 바꾸기</button>'
       +'<button type="button" data-mn="after">바로 아래에 새 일정</button>'
+      +'<button type="button" data-mn="pick-after">아래에 대안·근처 장소 넣기<small>플랜 B·근처 후보에서 골라 바로 넣어요</small></button>'
+      +(v.type!=='이동'?'<button type="button" data-mn="pick-swap">다른 곳으로 바꾸기<small>시간은 그대로, 장소만 대안으로</small></button>':'')
       +'<div class="ed-mrow"><button type="button" data-mn="up"'+(idx<=0?' disabled':'')+'>위로</button><button type="button" data-mn="down"'+(idx>=L.length-1?' disabled':'')+'>아래로</button></div>'
       +'<button type="button" data-mn="pin" aria-pressed="'+pin+'">'+(pin?'시간 고정 풀기':'시간 고정하기')+'<small>'+(pin?'순서를 바꾸면 이 일정도 같이 움직여요':'예약처럼 시간이 정해진 일정이면 고정해 두세요')+'</small></button>'
       +(days.length>1?'<div class="ed-mrow ed-mmove"><label>다른 날로<select name="to">'+dayOptions(d===1?2:1).replace('<option value="'+d+'"','<option disabled value="'+d+'"')+'</select></label><button type="button" data-mn="move">옮기기</button></div>':'')
@@ -447,7 +452,7 @@
 
   // ---------------------------------------------------------------- 대안 장소를 일정에 넣기
   var pdlg=null, pform=null, place=null;
-  function guessType(cat){ cat=String(cat||''); if(/카페|커피|디저트|베이커리/.test(cat)) return '카페'; if(/쇼핑|상점|마트|시장|가게|소품/.test(cat)) return '쇼핑'; if(/식당|맛집|국밥|면|라멘|우동|고기|식사|음식|밥|야시장|먹거리|요리/.test(cat)) return '점심'; return '활동'; }
+  function guessType(cat){ cat=String(cat||''); if(/카페|커피|디저트|베이커리/.test(cat)) return '카페'; if(/쇼핑|상점|마트|시장|가게|소품|드럭|약국|백화점|편집숍|잡화/.test(cat)) return '쇼핑'; if(/식당|맛집|국밥|면|라멘|우동|고기|식사|음식|밥|야시장|먹거리|요리|스시|초밥|사카바|이자카야|야키|소바|카츠|카레|정식|덮밥|모츠|교자|함바그|버거|피자|야타이/.test(cat)) return '점심'; return '활동'; }
   function buildPlace(){
     if(pdlg) return; pdlg=document.createElement('dialog'); pdlg.className='sheet ed-sheet'; pdlg.id='ed-place'; pdlg.setAttribute('aria-labelledby','ed-place-t');
     pdlg.innerHTML='<div class="sheet-h"><div><b id="ed-place-t">일정에 넣기</b><small class="ed-psub"></small></div><button class="x" type="button" data-close aria-label="닫기">✕</button></div>'
@@ -482,21 +487,102 @@
     show(pdlg);
   }
   function submitPlace(){
-    var f=pform.elements, how=f.how.value, d=+f.day.value, before=snap(), er=pform.querySelector('.ed-err'), note=clean(f.note.value,400), type=f.type.value, id;
-    if(how==='replace'){
-      id=f.target.value; if(!id){ er.textContent='교체할 일정을 골라 주세요.'; er.hidden=false; return; }
-      var prev=value(id).place;
-      if(isEx(id)){ var r=exRow(id); r.place=place.name; r.q=place.q||''; if(note) r.note=note; r.what=''; r.type=type; }
-      else { var rec=S.e[id]||{}; rec.place=place.name; rec.what=''; if(note) rec.note=note; else delete rec.note; if(type!==BASE[id].type) rec.type=type; else delete rec.type; S.e[id]=rec; }
-      if(!save()){ restore(before); return; } pdlg.close(); paint({day:dayOf(id),id:id});
-      undoable('‘'+prev+'’을(를) ‘'+place.name+'’(으)로 바꿨어요',before); return;
-    }
-    var after=f.after.value, L=items(d), at=after?L.map(function(x){ return x.id; }).indexOf(after)+1:L.length, prevIt=L[at-1], s=null;
+    var f=pform.elements, how=f.how.value, d=+f.day.value, er=pform.querySelector('.ed-err'), note=clean(f.note.value,400), type=f.type.value;
+    if(how==='replace'){ if(!f.target.value){ er.textContent='교체할 일정을 골라 주세요.'; er.hidden=false; return; } pdlg.close(); swapIn(place,f.target.value,type,note); return; }
+    pdlg.close(); putIn(place,d,f.after.value,type,note);
+  }
+  // 장소를 기존 일정 자리에 넣는다 (시간은 그대로, 장소·구분만 바뀜)
+  function swapIn(pl,id,type,note){
+    var before=snap(), prev=value(id).place;
+    if(isEx(id)){ var r=exRow(id); r.place=pl.name; r.q=pl.q||''; if(note) r.note=note; r.what=''; r.type=type; }
+    else { var rec=S.e[id]||{}; rec.place=pl.name; rec.what=''; if(note) rec.note=note; else delete rec.note; if(type!==BASE[id].type) rec.type=type; else delete rec.type; S.e[id]=rec; }
+    if(!save()){ restore(before); return false; } paint({day:dayOf(id),id:id});
+    undoable('‘'+prev+'’을(를) ‘'+pl.name+'’(으)로 바꿨어요',before); return true;
+  }
+  // 장소를 after 일정 바로 뒤에 1시간으로 넣고, 자동 맞춤이면 뒤 일정을 잇는다
+  function putIn(pl,d,after,type,note){
+    var before=snap(), L=items(d), at=after?L.map(function(x){ return x.id; }).indexOf(after)+1:L.length, prevIt=L[at-1], s=null, id;
+    if(at<=0) at=L.length;
     if(prevIt){ var pt0=pt(prevIt.v.time); if(pt0.s!=null) s=endOf(prevIt.id,pt0); }
-    S.n+=1; id='ex-'+d+'-'+S.n; var row={id:id,q:place.q||'',time:s!=null?fmt(s,s+60):'',type:type,place:place.name,what:'',move:'',note:note};
+    S.n+=1; id='ex-'+d+'-'+S.n; var row={id:id,q:pl.q||'',time:s!=null?fmt(s,s+60):'',type:type,place:pl.name,what:'',move:'',note:note||''};
     (S.a[d]=S.a[d]||[]).push(row); L.splice(at,0,{id:id,v:row}); S.o[d]=L.map(function(x){ return x.id; }); if(S.auto&&s!=null) reflow(L,at+1,null);
-    if(!save()){ restore(before); return; } pdlg.close(); paint({day:d,id:id});
-    undoable('‘'+place.name+'’을(를) '+d+'일차에 넣었어요'+(S.auto&&s!=null&&at<L.length-1?'. 뒤 일정을 1시간 밀었어요':''),before);
+    if(!save()){ restore(before); return false; } paint({day:d,id:id});
+    undoable('‘'+pl.name+'’을(를) '+d+'일차에 넣었어요'+(S.auto&&s!=null&&at<L.length-1?'. 뒤 일정을 이어서 맞췄어요':''),before); return true;
+  }
+
+  // ---------------------------------------------------------------- 대안·근처·후보에서 골라 넣기
+  // 페이지에 이미 있는 '일정에 넣기' 단추(플랜 B·그날 장소·후보)와 주변 대안(trip-cfg near)을 한 목록으로 모은다.
+  var kdlg=null, kctx=null, kview={tab:'day',kind:'all',q:''};
+  var KIND={eat:'먹기',cafe:'카페',shop:'쇼핑',visit:'구경'};
+  function kindOf(cat,k,name){ if(KIND[k]&&k!=='visit') return k; var t=guessType(cat||name); return t==='카페'?'cafe':t==='쇼핑'?'shop':t==='점심'?'eat':'visit'; }
+  function norm(x){ return String(x||'').replace(/\s+/g,'').toLowerCase(); }
+  function areaOf(d,id){ var L=items(d), i=L.map(function(x){ return x.id; }).indexOf(id);
+    for(var k=i;k>=0;k--){ var m=META[L[k].id]; if(m&&m.area) return m.area; }
+    for(k=i+1;k<L.length;k++){ m=META[L[k].id]; if(m&&m.area) return m.area; } return ''; }
+  function pool(d){
+    var seen={}, out=[];
+    function push(p){ var key=norm(p.name); if(!key) return; if(seen[key]){ var o=seen[key]; ['area','note','cat','group'].forEach(function(f){ if(!o[f]&&p[f]) o[f]=p[f]; }); if(p.src==='day'&&o.src!=='day'){ o.src='day'; o.group=p.group||o.group; } if(p.near) o.near=1; return; } seen[key]=p; out.push(p); }
+    document.querySelectorAll('[id="alt-'+d+'"] [data-ed="place"]').forEach(function(b){ push(fromBtn(b,'day','플랜 B')); });
+    document.querySelectorAll('[data-ed="place"][data-day="'+d+'"]').forEach(function(b){ if(!b.closest('[id^="alt-"]')) push(fromBtn(b,'day','이날 장소')); });
+    (C.near||[]).forEach(function(x){ push({name:x.n,q:x.q||x.n,cat:x.c||'',note:x.h||x.m||'',area:x.a||'',group:x.g||'',st:x.s||'',k:x.k||'',src:'near',near:1}); });
+    document.querySelectorAll('.ed-cand [data-ed="place"]').forEach(function(b){ var p=fromBtn(b,'cand',''); if(p.st!=='exc') push(p); });
+    out.forEach(function(p){ p.kind=kindOf(p.cat,p.k,p.name); });
+    return out;
+  }
+  function fromBtn(b,src,grp){ var ds=b.dataset; return {name:ds.name||'',q:ds.q||ds.name||'',cat:ds.cat||'',note:ds.note||'',area:ds.area||'',group:ds.group||grp,st:ds.st||'',src:src}; }
+  function openPick(ctx){
+    // ctx: {day, after(id|''), swap(id|'')}
+    kctx=ctx; if(!kdlg){ kdlg=document.createElement('dialog'); kdlg.className='sheet ed-sheet ed-pick'; kdlg.id='ed-pick'; kdlg.setAttribute('aria-labelledby','ed-pick-t'); document.body.appendChild(kdlg);
+      kdlg.addEventListener('click',function(ev){ var b=ev.target.closest('button'); if(!b||!kdlg.contains(b)) return;
+        if(b.dataset.ktab){ kview.tab=b.dataset.ktab; paintPick(true); return; }
+        if(b.dataset.kkind){ kview.kind=b.dataset.kkind; paintPick(true); return; }
+        if(b.dataset.kmode){ kctx.mode=b.dataset.kmode; paintPick(false); return; }
+        if(b.dataset.kgo!=null){ choose(+b.dataset.kgo); return; }
+        if(b.dataset.kmore!=null){ var p=kdlg._list[+b.dataset.kmore]; kdlg.close(); setTimeout(function(){ openPlace({name:p.name,q:p.q,cat:p.cat,note:p.note,day:kctx.day}); },40); return; } });
+      kdlg.addEventListener('input',function(ev){ if(ev.target.name==='kq'){ kview.q=ev.target.value; paintPick(true); } });
+      kdlg.addEventListener('change',function(ev){ if(ev.target.name==='kafter'){ kctx.after=ev.target.value; kctx.area=areaOf(kctx.day,kctx.after); paintPick(true); } }); }
+    kctx.mode=ctx.swap?'swap':'add'; kctx.area=areaOf(ctx.day,ctx.swap||ctx.after||'');
+    var all=pool(ctx.day); if(kview.tab==='day'&&!all.some(function(p){ return p.src==='day'; })) kview.tab=all.some(function(p){ return p.near; })?'near':'cand';
+    kview.q=''; kdlg._all=all; paintPick(true, true); show(kdlg);
+  }
+  function paintPick(listOnly, first){
+    var d=kctx.day, L=items(d), here={}, swapV=kctx.swap&&value(kctx.swap); L.forEach(function(it){ here[norm(it.v.place)]=1; });
+    var all=kdlg._all, q=norm(kview.q), area=kctx.area;
+    var cnt={day:0,near:0,cand:0}; all.forEach(function(p){ if(p.src==='day') cnt.day++; if(p.near) cnt.near++; if(p.src==='cand'||p.near) cnt.cand++; });
+    var list=all.filter(function(p){ if(kview.tab==='day'&&p.src!=='day') return false; if(kview.tab==='near'&&!p.near) return false;
+      if(kview.kind!=='all'&&p.kind!==kview.kind) return false; if(q&&norm(p.name+p.cat+p.area+p.group+p.note).indexOf(q)<0) return false; return true; });
+    if(kview.tab!=='day'&&area) list.sort(function(a,b){ return (b.area===area)-(a.area===area); });
+    kdlg._list=list;
+    var mode=kctx.mode, swap=mode==='swap';
+    var rows=list.slice(0,120).map(function(p,i){ var inPlan=here[norm(p.name)], same=area&&p.area===area;
+      var meta=[KIND[p.kind],p.cat&&p.cat!==KIND[p.kind]?p.cat:'',p.area,p.src==='day'?p.group:''].filter(Boolean).join(' · ');
+      return '<li class="kp-it'+(inPlan?' in':'')+'"><div class="kp-tx"><b>'+esc(p.name)+'</b>'+(same?'<span class="kp-tag near">같은 동네</span>':'')+(inPlan?'<span class="kp-tag">일정에 있음</span>':'')
+        +'<small>'+esc(meta)+'</small>'+(p.note?'<small class="kp-note">'+esc(p.note.slice(0,90))+'</small>':'')+'</div>'
+        +'<div class="kp-act"><button type="button" class="btn'+(inPlan?'':' primary')+'" data-kgo="'+i+'" aria-label="'+esc(p.name)+' '+(swap?'으로 바꾸기':'넣기')+'">'+(swap?'바꾸기':'넣기')+'</button><button type="button" class="kp-more" data-kmore="'+i+'" aria-label="'+esc(p.name)+' 자세히 넣기">⋯</button></div></li>'; }).join('');
+    var empty='<li class="kp-empty">'+(q||kview.kind!=='all'?'조건에 맞는 곳이 없어요. 찾기나 종류를 바꿔 보세요.':kview.tab==='day'?'이 날 대안 장소가 없어요. ‘근처’나 ‘전체 후보’에서 골라 보세요.':'고를 장소가 없어요.')+'</li>';
+    var listHtml='<ul class="kp-list" aria-live="polite">'+(rows||empty)+'</ul>'+(list.length>120?'<p class="ed-note">앞의 120곳만 보여요. 찾기로 좁혀 보세요.</p>':'');
+    if(listOnly&&!first){ kdlg.querySelector('.kp-body').innerHTML=listHtml; kdlg.querySelectorAll('[data-ktab]').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.ktab===kview.tab); }); kdlg.querySelectorAll('[data-kkind]').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.kkind===kview.kind); }); return; }
+    var opts=L.map(function(it){ var t=pt(it.v.time); return '<option value="'+it.id+'"'+(it.id===kctx.after?' selected':'')+'>'+esc((t.s!=null?hhmm(t.s):'시간 미정')+' · '+it.v.place)+' 다음</option>'; }).join('');
+    var where=swap?'<p class="kp-where">‘'+esc(swapV?swapV.place:'')+'’ 자리를 바꿔요 · 시간은 그대로</p>'
+      :'<label class="kp-where">넣을 자리<select name="kafter"><option value="">맨 뒤</option>'+opts+'</select></label>';
+    var tab=function(k,t){ return '<button type="button" data-ktab="'+k+'" aria-pressed="'+(kview.tab===k)+'">'+t+' <small>'+cnt[k]+'</small></button>'; };
+    kdlg.innerHTML='<div class="sheet-h"><div><b id="ed-pick-t">'+(swap?'다른 곳으로 바꾸기':'대안·근처에서 고르기')+'</b><small>'+d+'일차'+(area?' · '+esc(area)+' 근처 먼저':'')+'</small></div><button class="x" type="button" data-close aria-label="닫기">✕</button></div>'
+      +'<div class="sheet-b"><div class="kp-top">'
+      +(kctx.swap?'<div class="seg kp-mode" role="group" aria-label="넣는 방법"><button type="button" data-kmode="swap" aria-pressed="'+swap+'">이 일정과 바꾸기</button><button type="button" data-kmode="add" aria-pressed="'+!swap+'">다음에 넣기</button></div>':'')
+      +where
+      +'<div class="seg kp-tabs" role="group" aria-label="어디서 고를까요">'+tab('day','이 날 대안')+tab('near','근처')+tab('cand','전체 후보')+'</div>'
+      +'<input type="search" name="kq" class="kp-q" placeholder="이름·동네·종류로 찾기" aria-label="장소 찾기" autocomplete="off" value="'+esc(kview.q)+'">'
+      +'<div class="ed-chips kp-kinds" role="group" aria-label="종류"><button type="button" data-kkind="all" aria-pressed="'+(kview.kind==='all')+'">전체</button>'+Object.keys(KIND).map(function(k){ return '<button type="button" data-kkind="'+k+'" aria-pressed="'+(kview.kind===k)+'">'+KIND[k]+'</button>'; }).join('')+'</div>'
+      +'</div><div class="kp-body">'+listHtml+'</div>'
+      +'<p class="ed-note">'+(swap?'바꾸면 장소만 바뀌고 시간은 그대로예요.':'고른 자리 뒤에 1시간으로 넣고'+(S.auto?' 뒤 일정을 이어서 맞춰요.':' 뒤 일정 시간은 그대로 둬요.'))+' 실행 취소할 수 있어요. ⋯를 누르면 날짜·구분·메모를 골라 넣어요.</p></div>';
+  }
+  function choose(i){
+    var p=kdlg._list[i]; if(!p) return; var d=kctx.day, type=guessType(p.cat||KIND[p.kind]);
+    if(p.kind==='eat') type='점심'; if(p.kind==='cafe') type='카페'; if(p.kind==='shop') type='쇼핑';
+    kdlg.close();
+    if(kctx.mode==='swap'&&kctx.swap){ if(type==='점심'){ var bt=BASE[kctx.swap]&&BASE[kctx.swap].type, cur=value(kctx.swap).type; if(/아침|점심|저녁/.test(cur)) type=cur; else if(bt&&/아침|점심|저녁/.test(bt)) type=bt; } swapIn(p,kctx.swap,type,p.note?clean(p.note,400):''); }
+    else { if(type==='점심'){ var L=items(d), prev=kctx.after?L.filter(function(x){ return x.id===kctx.after; })[0]:L[L.length-1], t=prev?pt(prev.v.time):{s:null}, s=prev&&t.s!=null?endOf(prev.id,t):null; if(s!=null) type=s<630?'아침':s>=1020?'저녁':'점심'; }
+      putIn(p,d,kctx.after||'',type,p.note?clean(p.note,400):''); }
   }
 
   // ---------------------------------------------------------------- 클릭 처리
@@ -508,6 +594,7 @@
       if(a0==='menu'&&L){ openMenu(L.id); return; }
       if(a0==='auto'){ S.auto=!S.auto; save(); paint(); say(S.auto?'시간 자동 맞춤을 켰어요. 순서를 바꾸면 뒤 일정 시간이 이어져요':'시간 자동 맞춤을 껐어요. 순서만 바뀌어요'); return; }
       if(a0==='reset-day'&&d0){ resetDay(d0); return; }
+      if(a0==='pick'&&d0){ var Lp=items(d0); openPick({day:d0,after:Lp.length?Lp[Lp.length-1].id:'',swap:''}); return; }
     }
     var b=ev.target.closest&&ev.target.closest('[data-ed]'); if(!b) return; var a=b.dataset.ed;
     if(a==='cancel'){ var dc=b.closest('dialog'); if(dc) dc.close(); return; }
@@ -523,7 +610,7 @@
     if(d.di>=0&&d.ci>=0){ var b=planDays()[d.di]&&planDays()[d.di].blocks[d.ci]; if(b){ var li=document.querySelector('.pbd-item[data-id="'+b.id+'"]'); if(li) li.classList.add('now'); } } });
   // 나중에 만든 시트(고치기·시간·메뉴·추가한 일정)도 닫히면 아래 탭이 다시 보이게
   document.addEventListener('close',function(ev){ if(!ev.target||ev.target.tagName!=='DIALOG') return; setTimeout(function(){ if(!document.querySelector('dialog.sheet[open]')) document.body.classList.remove('sheet-open'); },0); },true);
-  window.TPEdit={add:function(p){ openPlace(p); }, state:function(){ return S; }, items:items};
+  window.TPEdit={add:function(p){ openPlace(p); }, pick:function(d,after,swap){ openPick({day:+d||todayIndex(),after:after||'',swap:swap||''}); }, state:function(){ return S; }, items:items};
 
   function init(){ snapshot(); ready=true; paint(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();

@@ -198,3 +198,9 @@
 - 시간 시트: 시작·끝, 길이 칩, '늦어졌어요 +10분' (이 줄부터 밀기). 메뉴: 고치기·아래에 새 일정·위로/아래로·고정·다른 날로·삭제.
 - 코스(plan_b)는 보드 머리의 '코스' 선택으로 하루를 통째로 바꾼다. 옛 '오늘 코스 선택·시간 조정' 칸은 없앴고, 운전하는 날은 '주차 위치'만 남김.
 - 저장: localStorage `tp-ed-<slug>` {e,a,o,x,p,v,n,auto}. trip-cfg 블록에 id·move를 넣고, edit.js가 바꾼 순서로 cfg를 다시 써서 지금 카드·일지가 같은 일정을 본다. 같은 화면 안 변경은 window.TPPlanDays()로 읽는다.
+
+## #67 AI 새 여행 만들기 4단계 · 대안·근처에서 골라 넣기
+- 새 여행 만들기(`#howto`)는 조건 → AI 요청 → 불러오기·검수 → 등록 요청 4단계. 규칙의 한 곳은 `planner/ai/contract.json`(질문글 머리·공통 규칙·한도·열거값)이고, 빌드가 첫 화면에 `#ai-contract`로 넣는다. 열거값은 `check_trip.py`·`themes.json`과 같아야 하고 `tests/test_ai_contract.py`가 확인한다.
+- 초안 형식은 `travel-planner-draft/2` 봉투(trip·guide·research·cover·registration). 검수는 `aitrip.js`의 순수 함수 `tpAiValidate`(node 테스트 가능). 입력·붙여넣기·방식이 바뀌면 검수 결과를 지우고 등록 단추를 다시 잠근다. 서버·API 키 없음, ChatGPT 플러그인은 '복사하고 열기'만 (가짜 딥링크 금지).
+- 일정 보드 머리 `＋ 대안·근처에서`, ⋯ 메뉴 `아래에 대안·근처 장소 넣기` / `다른 곳으로 바꾸기` → `#ed-pick`. 목록은 페이지의 `[data-ed=place]` 단추(플랜 B·그날 장소·후보, `data-area/group/st`)와 trip-cfg `near`를 이름으로 합친다. 탭: 이 날 대안 / 근처(같은 동네 먼저) / 전체 후보, 종류 칩, 찾기. 한 번 누르면 넣고(1시간, 자동 맞춤이면 뒤 일정 이어짐) 실행 취소 토스트. ⋯는 날짜·구분·메모를 고르는 기존 `#ed-place` 시트.
+- 시트를 닫은 뒤에 토스트를 띄운다 (열린 dialog 안에 토스트가 붙으면 닫히면서 같이 사라짐).

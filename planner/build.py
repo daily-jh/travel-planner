@@ -226,10 +226,11 @@ def pb_name(pb):
     return (pb["label"] + " · " if pb.get("label") else "") + pb["title"]
 
 
-def ed_btn(name, query="", cat="", note="", day=0, label="일정에 넣기"):
-    """대안 장소를 일정에 추가·교체하는 단추 (planner/edit.js 가 시트를 열어 준다)."""
+def ed_btn(name, query="", cat="", note="", day=0, label="일정에 넣기", area="", group="", st=""):
+    """대안 장소를 일정에 추가·교체하는 단추 (planner/edit.js 가 시트를 열어 주고, 보드의 '대안·근처에서 고르기'도 이 단추들을 모은다)."""
+    extra = "".join(f' data-{k}="{e(v)}"' for k, v in (("area", area), ("group", group), ("st", st)) if v)
     return (f'<button type="button" class="btn ed-place" data-ed="place" data-name="{e(name)}" data-q="{e(query or name)}" '
-            f'data-cat="{e(cat)}" data-note="{e(note)}" data-day="{day or ""}">{label}</button>')
+            f'data-cat="{e(cat)}" data-note="{e(note)}" data-day="{day or ""}"{extra}>{label}</button>')
 
 
 def planb_html(d, day=0):
@@ -247,7 +248,7 @@ def planb_html(d, day=0):
                 out += (f'<li><div><b>{e(p["name"])}</b>' + (f' <small>{e(p.get("local", ""))}</small>' if p.get("local") else "")
                         + f'<p>{rich(p.get("why", ""))}</p><p class="hrs">{rich(p.get("hours", ""))}' + (f' · {rich(p["cost"])}' if p.get("cost") else "")
                         + f'</p></div><div class="pb-act"><a class="btn" href="{gmap(p.get("query") or p["name"])}" target="_blank" rel="noopener">지도</a>'
-                        + ed_btn(p["name"], p.get("query"), p.get("category", ""), plain(p.get("hours", "")), day, "일정에 넣기") + '</div></li>')
+                        + ed_btn(p["name"], p.get("query"), p.get("category", ""), plain(p.get("hours", "")), day, "일정에 넣기", area=p.get("area", ""), group=pb_name(pb)) + '</div></li>')
             out += '</ul>'
         out += '</div>'
     if d.get("alternatives"):
@@ -820,7 +821,7 @@ def render_trip(slug, t):
                 nm = f'<a href="{gmap(c["query"])}" target="_blank" rel="noopener">{e(c["name"])}</a>' if c.get("query") else e(c["name"])
                 rows.append(f'<div class="cand"><span class="nm">{nm}</span><span class="st {c["status"]}">{STATUS[c["status"]]}</span>{pick_bar(c["name"], AI.get(c["name"], ""))}'
                             + (f'<span class="meta">{e(meta)}</span>' if meta else "") + f'<span class="why">{rich(c.get("reason", ""))}</span>'
-                            + f'<span class="ed-cand">{ed_btn(c["name"], c.get("query"), c.get("category", ""), c.get("memo", ""))}</span></div>')
+                            + f'<span class="ed-cand">{ed_btn(c["name"], c.get("query"), c.get("category", ""), c.get("memo", ""), area=c.get("area", ""), group=c["group"], st=c["status"])}</span></div>')
             chips.append(f'<button type="button" class="gchip" data-open="cg-{k}"><span class="nm">{e(g)}</span><small>{len(items)}곳 · 선정 {nsel}</small></button>')
             dlgs.append(sheet(f"cg-{k}", e(g), f"{len(items)}곳 중 선정 {nsel}", "".join(rows)))
         w('<label class="search"><input type="search" class="cand-q" placeholder="장소 찾기 (이름, 종류, 메모)" aria-label="장소 찾기" autocomplete="off"></label><div class="cand-res card" hidden></div>')
@@ -1019,17 +1020,59 @@ def render_home(trips):
         cards.append(f'<a class="trip theme-{e(t.get("theme", "hakata"))} c-{e(color)}{" has-cover" if has_og else ""}" {trip_meta} style="view-transition-name:trip-card-{slug.encode().hex()}" href="trips/{e(slug)}/">{cover}{badge}'
                      f'<span class="ttl" style="view-transition-name:trip-title-{slug.encode().hex()}">{e(t["title"].replace("*", ""))}</span><span class="when">{when}</span>{trip_info}'
                      f'<span class="intro">{e(t.get("intro", ""))}</span>{trip_action}</a>')
-    inp = lambda n, lab, ph="", t="text": f'<label class="ai-f">{lab}<input name="{n}" type="{t}" placeholder="{ph}" autocomplete="off"></label>'
-    howto_sheet = sheet("howto", "새 여행 만들기", "AI에게 초안 받기", f'''<div id="aitrip">
-<p class="lead">조건을 적으면 GPT·Claude에게 보낼 질문글이 만들어져요. 받은 답을 붙여 넣으면 형식을 점검하고, 사이트에 추가할 초안으로 정리해 줘요. 비밀번호나 키는 필요 없어요.</p>
-<div class="ai-grid">{inp("place", "여행지", "예: 오사카")}{inp("people", "인원", "예: 2명")}{inp("start", "시작일", "", "date")}{inp("end", "끝나는 날", "", "date")}{inp("mood", "분위기·관심사", "예: 먹방, 느긋하게")}{inp("budget", "1인 예산", "예: 80만원")}{inp("must", "꼭 넣을 곳", "")}{inp("avoid", "피할 것", "예: 오래 걷기")}</div>
-<label class="ai-f">AI에게 보낼 질문글<textarea class="ai-prompt" rows="6" readonly></textarea></label>
-<div class="ai-row"><button type="button" class="btn" data-ai="gpt">복사하고 GPT 열기</button><button type="button" class="btn" data-ai="claude">복사하고 Claude 열기</button><button type="button" class="btn" data-ai="copy">질문글만 복사</button></div>
-<label class="ai-f">AI의 답 붙여 넣기<textarea class="ai-paste" rows="6" placeholder="AI가 준 JSON을 여기에 붙여 넣어요"></textarea></label>
-<div class="ai-row"><button type="button" class="btn primary" data-ai="check">형식 점검</button></div>
-<div class="ai-result" role="status" aria-live="polite"></div>
-<div class="ai-row ai-after" hidden><button type="button" class="btn" data-ai="download">초안 파일 내려받기</button><button type="button" class="btn" data-ai="ask">Claude에게 추가 요청하기</button></div>
-<p class="lead small">초안은 이 기기 안에서만 읽어요. 사이트에 올리는 일(여행 파일 만들기·지도·점검)은 Claude에게 요청하면 이어서 해 드려요. 영업시간·요금은 AI가 틀릴 수 있어서 \'확인 필요\'로 표시해 달라고 적어 뒀어요.</p></div>''')
+    # 새 여행 만들기(AI 연계): planner/aitrip.js + planner/ai/contract.json. 조건 → AI 요청 → 불러오기·검수 → 등록 요청
+    ai_contract = json.load(open(os.path.join(ROOT, "planner", "ai", "contract.json"), encoding="utf-8"))
+    def inp(n, lab, ph="", t="text", extra=""):
+        return f'<label class="ai-f">{lab}<input name="{n}" type="{t}" placeholder="{e(ph)}" autocomplete="off"{extra}></label>'
+    def sel(n, lab, opts):
+        return f'<label class="ai-f">{lab}<select name="{n}">' + "".join(f'<option value="{e(v)}">{e(k)}</option>' for v, k in opts) + '</select></label>'
+    def chk(n, items):
+        return '<div class="ai-chips">' + "".join(f'<label class="ai-chip"><input type="checkbox" name="{n}" value="{e(x)}"><span>{e(x)}</span></label>' for x in items) + '</div>'
+    interests = ["사진", "카페", "로스터리", "맛집", "소품샵", "독립서점", "도서관", "미술관", "문화·역사", "자연", "야경", "쇼핑", "온천", "드라이브"]
+    existing = json.dumps(sorted(slug for slug, _ in trips))
+    howto_sheet = sheet("howto", "새 여행 만들기", "AI 여행플래너 · 조사부터 등록까지", f'''<div id="aitrip" data-existing="{e(existing)}">
+<ol class="ai-steps" aria-label="진행 단계"><li>여행 조건</li><li>AI에게 조사 요청</li><li>결과 불러오기·검수</li><li>등록 요청</li></ol>
+<section class="ai-step ai-step1" aria-labelledby="ai-s1"><h3 id="ai-s1"><span>1</span>여행 조건</h3>
+<div class="ai-grid">{sel("scope", "국내·해외", [("auto", "자동 판별"), ("domestic", "국내"), ("abroad", "해외")])}{inp("place", "여행지 (도시·권역)", "예: 강릉, 오사카", extra=" required")}{inp("origin", "출발지", "국내는 비우면 수원")}</div>
+<label class="ai-r"><input type="checkbox" name="date_pending"> 날짜 미정 (확정 일정·캘린더 없이 초안만)</label>
+<div class="ai-grid ai-dates">{inp("start", "시작일", t="date")}{inp("end", "끝나는 날", t="date")}{inp("depart_time", "출발 시각", t="time")}{inp("return_by", "귀가·도착 제한", t="time")}</div>
+<p class="ai-dur" aria-live="polite"></p>
+<div class="ai-grid">{inp("people", "인원", "2", "number", ' min="1" max="50" inputmode="numeric"')}{sel("transport", "주요 교통", [("", "자동 (국내 자가용 · 해외 대중교통)"), ("자가용", "자가용"), ("대중교통", "대중교통"), ("렌터카", "렌터카"), ("택시·도보", "택시·도보")])}{inp("travelers", "여행자 이름 (공개 사이트에 보여요)", "예: 지훈, 지윤")}</div>
+<fieldset class="ai-f"><legend>관심사 (여러 개)</legend>{chk("interest", interests)}{inp("interest_more", "직접 입력", "예: 빈티지숍, LP바")}</fieldset>
+<details class="ai-more"><summary>더 자세한 조건 (예산·확정 일정·꼭 갈 곳·지도)</summary>
+<div class="ai-grid">{inp("budget", "1인 예산", "예: 400000", "number", ' min="0" inputmode="numeric"')}{sel("currency", "통화", [("KRW", "원 (₩)"), ("JPY", "엔 (¥)"), ("USD", "달러 ($)"), ("EUR", "유로 (€)"), ("기타", "기타")])}</div>
+<fieldset class="ai-f"><legend>예산에 포함</legend>{chk("bincl", ["숙소", "항공", "교통", "식사", "입장", "쇼핑"])}</fieldset>
+<div class="ai-grid">{inp("stay", "숙소 (확정이면 이름·체크인)", "예: 확정 · 글로스터호텔 15:00")}{inp("fixed_times", "항공·기차 시간", "예: 7C1401 09:10 출발")}{inp("tours", "확정 투어·예약", "예: 11/28 14:00 도자기 체험")}</div>
+<div class="ai-grid">{inp("must", "꼭 갈 곳", "")}{inp("avoid", "피할 곳·것", "예: 오래 걷기")}{inp("visited", "이미 가 본 곳", "")}</div>
+<div class="ai-grid">{sel("pace", "여행 강도", [("보통", "보통"), ("여유", "여유롭게"), ("알차게", "알차게")])}{sel("map", "지도", [("", "자동 (국내 네이버 · 해외 구글)"), ("naver", "네이버"), ("google", "구글")])}{sel("research", "조사 수준", [("deep", "정밀 조사 (기본)"), ("quick", "간편 조사")])}</div>
+<label class="ai-r"><input type="checkbox" name="cover"> 표지 손그림도 요청 (이미지 생성이 되는 곳에서만)</label>
+<label class="ai-f">기타 요청<textarea name="other" rows="2" maxlength="600"></textarea></label>
+</details>
+<p class="ai-req-msg" role="status" aria-live="polite"></p>
+<p class="ai-privacy">전화번호·예약번호·여권·주소·API 키는 적지 마세요. 적으면 복사를 막아요. 조건은 이 기기 안에서만 글로 만들고 어디에도 보내지 않아요.</p>
+</section>
+<section class="ai-step ai-step2" aria-labelledby="ai-s2"><h3 id="ai-s2"><span>2</span>AI에게 조사 요청</h3>
+<div class="ai-modes" role="radiogroup" aria-label="AI 고르기">
+<label class="ai-mode"><input type="radio" name="ai_mode" value="gpt_plugin"><b>ChatGPT · Travel Planner 플러그인</b><small>플러그인을 고른 뒤 붙여 넣어요. 없으면 독립 실행으로 진행하라고 적혀 있어요</small></label>
+<label class="ai-mode"><input type="radio" name="ai_mode" value="gpt"><b>ChatGPT · 독립 실행</b><small>플러그인 없이도 같은 조사 규칙으로</small></label>
+<label class="ai-mode"><input type="radio" name="ai_mode" value="claude" checked><b>Claude · 조사·데이터 만들기</b><small>GitHub가 연결돼 있으면 저장소 규격을 직접 읽어요</small></label>
+</div>
+<div class="ai-row"><button type="button" class="btn primary" data-ai="open">복사하고 AI 열기</button><button type="button" class="btn" data-ai="copy">질문글 복사</button><button type="button" class="btn" data-ai="md">MD로 저장</button><a class="btn ai-open-link" target="_blank" rel="noopener" hidden></a></div>
+<p class="ai-copy-status" role="status" aria-live="polite"></p>
+<details class="ai-more"><summary>질문글 미리 보기</summary><textarea class="ai-prompt" rows="10" readonly aria-label="AI에게 보낼 질문글"></textarea></details>
+<details class="ai-more ai-plugin"><summary>플러그인 안내</summary><p><b>{e(ai_contract["plugin"]["name"])}</b> ({e(ai_contract["plugin"]["package"])} {e(ai_contract["plugin"]["version"])})는 ChatGPT 안에 설치된 개인 플러그인이에요. 이 사이트의 단추는 ChatGPT를 열고 질문글을 복사해 줄 뿐, 플러그인을 직접 실행하거나 답을 받아 오지 못해요. ChatGPT 입력창에서 플러그인(@ 또는 + 메뉴)을 고른 뒤 붙여 넣으세요. 플러그인이 없으면 같은 규칙으로 독립 실행해요.</p></details>
+</section>
+<section class="ai-step ai-step3" aria-labelledby="ai-s3"><h3 id="ai-s3"><span>3</span>결과 불러오기·검수</h3>
+<label class="ai-f">AI의 답 붙여 넣기<textarea class="ai-paste" rows="6" placeholder="AI가 준 JSON(코드 블록째 붙여도 돼요)" spellcheck="false"></textarea></label>
+<div class="ai-row"><button type="button" class="btn primary" data-ai="check">형식 검수</button><label class="btn ai-filebtn">JSON 파일 열기<input class="ai-file" type="file" accept="application/json,.json" hidden></label></div>
+<div class="ai-result" role="status" aria-live="polite" tabindex="-1"></div>
+</section>
+<section class="ai-step ai-step4" aria-labelledby="ai-s4"><h3 id="ai-s4"><span>4</span>등록 요청</h3>
+<div class="ai-row ai-after" hidden><button type="button" class="btn" data-ai="fix" disabled>AI에게 수정 요청 복사</button><button type="button" class="btn" data-ai="download" disabled>검수된 초안 내려받기</button><button type="button" class="btn primary" data-ai="register" disabled>Claude에게 등록 요청</button></div>
+<p class="ai-note">등록 요청은 검수를 통과한 지금 초안만 담아요. Claude가 저장소에서 여행 파일을 만들고 check_trip·빌드·테스트를 돌려 PR까지 올려요. 병합(배포)은 지훈 님 확인 뒤에 해요. 조건이나 답을 바꾸면 검수를 다시 해야 해요.</p>
+</section>
+<script type="application/json" id="ai-contract">{json.dumps(ai_contract, ensure_ascii=False).replace("<", "\\u003c")}</script>
+</div>''')
     body = f'''<header class="hero"><div class="wrap">
 <div class="topbar">{brand("")}{THEME_BTN}</div>
 <div class="eyebrow">TRAVEL PLANNER</div>
@@ -1044,7 +1087,7 @@ def render_home(trips):
 <div class="seg trip-status" role="group" aria-label="여행 상태"><button type="button" data-trip-filter="all" aria-pressed="true">전체</button><button type="button" data-trip-filter="active" aria-pressed="false">여행 중</button><button type="button" data-trip-filter="upcoming" aria-pressed="false">예정</button><button type="button" data-trip-filter="past" aria-pressed="false">완료</button><button type="button" data-trip-filter="hold" aria-pressed="false">보류</button></div>
 <div class="trip-region-row"><label>지역 <select class="trip-region"><option value="all">국내·해외 전체</option><option value="domestic">국내</option><option value="abroad">해외</option></select></label><span class="trip-results" role="status"></span></div></div>
 <div class="trips">{"".join(cards)}</div><div class="trip-empty card" hidden><b>조건에 맞는 여행이 없어요.</b><p class="lead">다른 검색어 또는 여행 상태를 골라 보세요.</p><button type="button" class="btn trip-reset">검색·필터 초기화</button></div></section>
-<section class="howto"><button type="button" class="gchip ov wide" data-open="howto"><span class="k">AI 연계</span><span class="nm">새 여행 만들기</span><small>GPT·Claude로 일정 초안을 받아 사이트에 추가해요</small></button></section>
+<section class="howto"><button type="button" class="gchip ov wide" data-open="howto"><span class="k">AI 연계</span><span class="nm">새 여행 만들기</span><small>ChatGPT·Claude로 조사·초안을 받고 검수해서 등록까지</small></button></section>
 </main>
 {howto_sheet}
 <footer><div class="wrap">각 여행의 '캘린더에 추가'를 아이폰에서 누르면 애플 캘린더에 일정이 들어가요.</div></footer>'''

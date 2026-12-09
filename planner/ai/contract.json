@@ -1,0 +1,80 @@
+{
+  "version": "travel-planner-draft/2",
+  "prompt_version": "2026-12-09.1",
+  "plugin": {"name": "여행플래너 · Travel Planner", "package": "travel-planner-agent", "version": "1.0.0"},
+  "enums": {
+    "block_type": ["아침", "점심", "저녁", "밤", "카페", "이동", "숙소", "활동", "쇼핑"],
+    "slot": ["아침", "오전", "점심", "오후", "저녁", "밤"],
+    "route_mode": ["transit", "driving", "walking"],
+    "day_color": ["ume", "hakata", "lantern", "tide", "sea", "gold", "plum", "indigo"],
+    "theme": ["hakata", "ocean", "forest", "snow", "citrus", "temple"],
+    "cand_status": ["sel", "alt", "off", "exc"],
+    "near_kind": ["eat", "cafe", "shop", "visit"],
+    "etiquette_lv": ["must", "warn", "tip"],
+    "deadline_kind": ["open", "due"],
+    "map": ["naver", "google"],
+    "mode": ["new_trip", "date_pending"],
+    "cover_status": ["not_generated", "prompt_only", "generated"]
+  },
+  "required_trip": ["title", "short", "theme", "travelers", "start", "end", "timezone", "country", "intro", "days", "geo", "source"],
+  "recommended_trip": ["eyebrow", "facts", "links", "stay", "stay_query", "transport", "pace", "reservations", "closures", "candidates", "budget", "before", "areas", "packing", "emergency"],
+  "limits": {"bytes": 2097152, "days": 31, "blocks_per_day": 40, "candidates": 400, "stops": 10, "plan_b_min": 2},
+  "research_targets": {
+    "day":   {"label": "당일",     "visit": [12, 20], "eat": [8, 12],  "cafe": [5, 8],   "shop": [5, 10]},
+    "one":   {"label": "1박 2일",  "visit": [20, 35], "eat": [12, 20], "cafe": [8, 15],  "shop": [10, 16]},
+    "multi": {"label": "2박 이상", "visit": [30, 60], "eat": [18, 35], "cafe": [12, 25], "shop": [15, 25]}
+  },
+  "heads": {
+    "gpt_plugin": [
+      "Travel Planner(여행플래너) 전용 플러그인을 선택해서 아래 여행을 조사·설계해 주세요.",
+      "플러그인이 실제로 연결돼 있으면 그 스킬의 조사·데이터 계약·검수 기준을 따르세요. 연결돼 있지 않으면 그렇다고 먼저 밝히고 아래 공통 규칙으로 혼자 진행하세요.",
+      "대상 사이트: https://daily-jh.github.io/travel-planner/ · 저장소: daily-jh/travel-planner",
+      "이번 요청은 여행 초안 만들기예요. 저장소에 쓰거나 배포하지 마세요. 등록은 다음 단계에서 따로 요청해요."
+    ],
+    "gpt_standalone": [
+      "당신은 국내외 여행 조사·일정 최적화 전문가이자 daily-jh/travel-planner 여행 데이터 설계 담당이에요. 아래 조건으로 사이트에 등록할 수 있는 여행 초안을 만들어 주세요.",
+      "플러그인이 없어도 되도록 필요한 규칙을 모두 아래에 적었어요. 웹 검색이 되면 공식 출처를 직접 확인하고, 안 되면 그렇다고 밝히고 모르는 값은 '확인 필요'로 두세요.",
+      "이번 단계에서는 저장소·예약·결제·캘린더를 바꾸거나 배포하지 마세요."
+    ],
+    "claude": [
+      "당신은 국내외 여행 조사·일정 최적화 전문가이자 daily-jh/travel-planner 여행 데이터 설계 담당이에요. 아래 조건으로 사이트에 등록할 수 있는 여행 초안을 만들어 주세요.",
+      "GitHub 연결이 있으면 최신 main의 planner/TRIP_FORMAT.md, planner/check_trip.py, planner/build.py, planner/live.py, planner/themes.json과 trips/ 의 최신 국내·해외 여행을 먼저 읽고 맞추세요. 연결이 없으면 읽지 못했다고 밝히고 아래 계약만으로 만드세요. 확인하지 못한 스키마·출처·검수 결과를 확인한 것처럼 쓰지 마세요.",
+      "이번 단계에서는 기존 여행이나 공통 코드를 바꾸지 말고, 예약·결제·캘린더 등록·배포도 하지 마세요."
+    ]
+  },
+  "common_rules": [
+    "조건 존중: 목적지, 실제 날짜와 요일, 출발·귀가 시각, 교통수단, 인원, 숙소, 꼭 갈 곳·피할 곳을 지켜요. 날짜가 미정이면 확정 일정을 만들지 말고 mode를 date_pending으로 해요. 국내 출발지가 비어 있으면 수원(시 단위)으로 가정했다고 적어요. 확정 예약과 제안을 구분해요.",
+    "조사: 공식 홈페이지·관광청·운송기관을 먼저, 지도와 최근 후기는 보조로 써요. 후보 목표 수(관광·문화·사진 / 맛집 / 카페·디저트 / 소품·서점·쇼핑)는 {{TARGETS}} 정도예요. 수보다 신뢰도가 먼저예요. 같은 지점 중복, 폐점, 지어낸 장소는 넣지 마세요. 장소마다 실제 지점명·현지어·주소·검색어·권역·분류·추천 이유·대표 메뉴나 체험·비용·영업·휴무·브레이크·라스트오더·예약·대기·주차·교통·머무는 시간·추천 시간·출처와 확인일을 조사하고, 모르는 값은 '확인 필요'로 둬요. 평점·리뷰 수·좌표는 확인한 것만 써요.",
+    "동선: 출발부터 귀가까지 이동·식사·카페·휴식·체크인을 실제 시간 순서로 짜요. 출발이 13:00이면 오전 목적지 관광을 넣지 않아요. 방문하는 날 영업하는지 확인해요. 1박 2일 핵심 일정은 대략 8~16칸이 적당하지만 이동·식사 현실이 먼저예요.",
+    "대안: 날마다 완결된 대안 일정 2개 이상(예: 우천·실내, 혼잡·피로·여유)을 plan_b 배열로 만들어요. 각 대안은 label·title·when(바꾸는 조건)·simple 6칸(아침·오전·점심·오후·저녁·밤)·places를 갖춰요. 대안을 기본 일정이나 캘린더에 겹쳐 넣지 마세요. 교통 대안(국내 자동차↔대중교통, 해외 대중교통↔택시·차량)도 적어요.",
+    "주변 대안 연결: 후보(candidates)마다 group·name·category·memo·status(sel 기본 일정 / alt 대안 / off 미배치 / exc 제외+이유)·reason·query·area·near_kind(eat/cafe/shop/visit)·hours·visit_window를 넣어요. area는 areas의 이름과 같게 써요. 영업시간을 확인했을 때만 open(\"11:00-21:00\") 또는 분할 영업 open_windows를 넣고, 확인 못 한 후보를 주변 대안에 보여야 하면 여행 최상위에 include_unknown_hours: true를 써요. 가짜 open·좌표를 만들지 마세요. 좌표는 실제 시설 핀에서 확인한 것만 lat·lng와 coordinate_source{url,label,checked,precision}로 넣고, 권역 중심을 장소 핀처럼 쓰지 마세요.",
+    "지도: 사용자가 고른 지도를 따르고, 없으면 국내는 naver, 해외는 google이에요. 페이지 안 지도는 구글 검색 지도예요. route.stops는 10곳 이하, query는 현지어 이름+도시(국내는 한국어 이름+지역).",
+    "예산: 1인 비용을 budget{title,unit,note,rows:[[날짜, 내역, 최소, 최대, 표시글]],total,footnote}로, 날짜 줄 수는 일수와 같게 써요. 원화·현지통화, 환율 기준일, 교통·숙소·식비·입장·쇼핑·여유분을 나누고 미확인 가격은 범위와 '계획 추정'으로 적어요. 예약이나 결제를 끝낸 것처럼 쓰지 마세요.",
+    "해외: currency·lang·phrases·flights·local_tz_note 등 필요한 것만 쓰고, 입국·공항 이동·교통카드·시차·현지 예절과 안전을 공식 출처로 확인해요. 국내 여행에는 해외 전용 필드를 넣지 마세요.",
+    "guide.json: city, checked, etiquette[{cat, items[{lv: must|warn|tip, t, d, match?}]}], history{lead, eras[{y,t,d,places}]}, culture[{t,d,try?,places}], sources[{label,url}]. 사실은 확인한 것만, 모르면 '{확인 필요}'. match는 올바른 정규식.",
+    "표지: 기존 후쿠오카·파주 손그림 톤(흰 바탕, 가늘고 떨리는 검정 펜선, 파스텔 색연필 빗금, 랜드마크 2~3개, 계절 옷차림의 여행자, 손글씨 도시 이름 외 글자 없음, 가로 3:2)으로 그림 프롬프트를 cover.prompt에 써요. 실제 그림 파일이 없으면 trip.landmark.art를 넣지 말고 cover.status는 not_generated 또는 prompt_only예요.",
+    "개인정보: 전화번호, 예약·확인 번호, 이메일, 개인 주소, 여권·QR·API 키를 어디에도 쓰지 마세요. 비상 연락은 112·119·1330, 영사콜센터 같은 공공 번호만 emergency에 써요. 조건에 없는 사람 이름은 쓰지 마세요.",
+    "스스로 점검: 날짜·요일·시간 겹침·영업시간·이동·예산·일정 id·후보·출처·개인정보를 확인해요. 저장소 도구를 실제로 실행하지 못했으면 '미실행'이라고 적고, 같은 날짜나 slug의 기존 여행이 있으면 덮어쓰지 말고 알려 주세요."
+  ],
+  "domestic_rules": "국내: 기본 교통은 자가용(주차·통행료·휴게소 포함)이고 대중교통 대안을 함께 적어요. map은 naver, budget.unit은 ₩, eyebrow는 '강원 강릉 · 자가용'처럼 지역과 교통.",
+  "abroad_rules": "해외: 기본 교통은 대중교통이고 택시·차량 대안을 함께 적어요. 모든 시각은 여행지 현지 시각(timezone)으로 쓰고 한국 시각은 what에 따로 적어요. 통화 환산 기준일과 공항 이동, 교통카드, 시차를 넣어요.",
+  "output_contract": [
+    "최종 답은 travel-planner-draft/2 형식의 JSON 객체 하나예요. 설명 문장, 주석, 말줄임표(…), 자리표시자, 여러 객체 없이 코드 블록 하나 또는 .json 파일로 주세요.",
+    "{\"schema_version\":\"travel-planner-draft/2\",\"prompt_version\":\"{{PROMPT_VERSION}}\",\"mode\":\"new_trip | date_pending\",\"slug\":\"YYYY-MM-도시영문(소문자, 예: 2027-05-gangneung)\",\"request\":{여행 조건 그대로},\"trip\":{trip.json 전체},\"guide\":{guide.json 전체 또는 null},\"research\":{\"checked\":\"YYYY-MM-DD\",\"sources\":[{\"label\",\"url\"}],\"assumptions\":[],\"unverified\":[],\"candidate_summary\":{\"visit\":0,\"eat\":0,\"cafe\":0,\"shop\":0,\"shortfall\":\"모자란 이유\"}},\"cover\":{\"status\":\"not_generated | prompt_only\",\"prompt\":\"그림 프롬프트\"},\"registration\":{\"status\":\"draft\",\"warnings\":[]}}",
+    "trip 필수: title, short, theme(hakata|ocean|forest|snow|citrus|temple), travelers[{name,tone:pri|acc}], start, end, timezone, country, intro, days, geo{lat,lon,city}, source. 권장: eyebrow, domestic, map, facts[[이름,값]], links[{label,query|url,primary}], stay[[이름,값]], stay_query, transport[[이름,값]], pace{columns,rows}, reservations{required,recommended}, deadlines(확정된 것만), closures[[장소,휴무,\"M/D 요일\",ok|check]], candidates, budget, before{note,lists}, areas{권역:[위도,경도]}, packing, emergency, include_unknown_hours.",
+    "days[] 하루: date, theme, color(ume|hakata|lantern|tide|sea|gold|plum|indigo, 날마다 다르게), summary, simple(아침·오전·점심·오후·저녁·밤 6칸 {slot,time,text}), route{mode: transit|driving|walking, stops[{label,query}] 10곳 이하}, blocks[{id(영문·숫자·_-, 여행 안에서 고유), time(\"HH:MM–HH:MM\"), type(아침|점심|저녁|밤|카페|이동|숙소|활동|쇼핑), place, what, move, note, area?, map_query?, alert?{by,text}}], alternatives[{when,text}], plan_b[2개 이상], places[{name,local,query,address,hours,why,tip,cost}].",
+    "실제 저장소 계약(planner/TRIP_FORMAT.md)과 다르면 저장소가 기준이에요. 모르는 값은 지어내지 말고 '확인 필요'와 research.unverified에 적고, 다 만들지 못했으면 registration.warnings에 미완성이라고 적어요."
+  ],
+  "register": [
+    "아래 Travel Planner 여행 초안을 daily-jh/travel-planner 저장소에 새 여행으로 등록해 주세요. 이 요청은 이 새 여행의 파일 작성·검수·PR까지예요.",
+    "최신 main과 기존 slug·날짜 중복을 먼저 확인하고, planner/TRIP_FORMAT.md·check_trip.py·build.py·live.py·live.js·guide.py·themes.json과 맞춰 trips/<slug>/trip.json·guide.json을 완성하세요. 출처와 미확인 영업시간을 다시 확인하고, 날짜별 대안 2개 이상, 후보·주변 대안 연결, 예산, 캘린더를 확인하세요.",
+    "이미지 생성 도구가 있으면 기존 손그림 표지를 참고해 landmark.webp를 만들고 파일이 있는 걸 확인한 뒤에만 landmark.art를 쓰세요. 도구가 없으면 표지 미완료와 그림 프롬프트를 알려 주세요.",
+    "다른 여행·사용자 기록·잠금·공통 화면은 바꾸지 마세요. 날짜 미정 초안은 확정 여행으로 등록하지 마세요. slug가 겹치면 덮어쓰지 말고 다른 이름을 제안하세요. 개인정보 검사를 끄거나 우회하지 마세요.",
+    "python planner/check_trip.py trips/<slug>, python planner/build.py, 그리고 CI가 요구하는 테스트를 실제로 실행하고, calendar.ics에 대안이 겹쳐 들어가지 않았는지 확인하세요. 만든 파일만 브랜치에 올리고 PR을 만들어 주세요. 병합은 제 승인 뒤에 해요. 권한이 없으면 파일과 방법만 주고 성공했다고 하지 마세요.",
+    "보고: 조건·가정, 후보와 주변 대안 수, 파일별 상태, 미확인 정보, 실행한 명령과 실제 결과, PR·커밋·Actions·페이지 링크, 남은 문제."
+  ],
+  "fix": [
+    "아래 travel-planner-draft/2 초안을 사이트 화면에서 형식 점검했더니 고칠 곳이 있어요. 지적된 곳만 고치고, 나머지 내용과 일정 id는 그대로 둔 채 전체 JSON 객체 하나로 다시 주세요.",
+    "사실을 지어내서 맞추지 말고, 모르는 값은 '확인 필요'와 research.unverified에 적어 주세요."
+  ]
+}

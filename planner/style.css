@@ -2139,3 +2139,92 @@ a.trip[data-trip-status="past"]:hover,a.trip[data-trip-status="past"]:focus-visi
 /* 자동으로 이어진 시간: 배지 대신 시간 글자색으로 */
 .pbd-time.shifted b{color:var(--acc-ink)}
 .pbd-time.shifted::after{content:"자동";font-size:10px;font-weight:700;color:var(--acc-ink);letter-spacing:.02em}
+
+/* 새 여행 만들기 · AI 4단계 (planner/aitrip.js) */
+#aitrip{gap:16px}
+#aitrip .ai-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;counter-reset:ais}
+#aitrip .ai-steps li{counter-increment:ais;display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--label2);line-height:1.3}
+#aitrip .ai-steps li::before{content:"";height:4px;border-radius:4px;background:var(--fill)}
+#aitrip .ai-steps li.done{color:var(--ink)}
+#aitrip .ai-steps li.done::before{background:var(--acc-ink)}
+#aitrip .ai-step{display:grid;gap:12px;padding:14px;border:1px solid var(--sep);border-radius:16px;background:var(--card)}
+#aitrip .ai-step h3{display:flex;align-items:center;gap:8px;margin:0;font-size:16px}
+#aitrip .ai-step h3 span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--card);font-size:13px}
+#aitrip fieldset.ai-f{border:0;margin:0;padding:0;display:grid;gap:8px}
+#aitrip legend{font-size:13px;font-weight:600;color:var(--ink);padding:0;margin-bottom:6px}
+#aitrip .ai-chips{display:flex;flex-wrap:wrap;gap:6px}
+#aitrip .ai-chip{position:relative;display:inline-flex}
+#aitrip .ai-chip input{position:absolute;opacity:0;width:1px;height:1px}
+#aitrip .ai-chip span{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;background:var(--fill);font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+#aitrip .ai-chip input:checked+span{background:var(--ink);color:var(--card)}
+#aitrip .ai-chip input:focus-visible+span{outline:2px solid var(--pri);outline-offset:1px}
+#aitrip .ai-r{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;min-height:40px;color:var(--ink)}
+#aitrip .ai-r input{width:20px;height:20px;accent-color:var(--pri)}
+#aitrip select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface,var(--card));border:1px solid var(--line,var(--sep));border-radius:10px;padding:8px 10px;min-height:42px;width:100%;min-width:0}
+#aitrip .ai-dur{margin:0;font-size:13px;font-weight:600;color:var(--acc-ink)}
+#aitrip .ai-dur:empty,#aitrip .ai-req-msg:empty,#aitrip .ai-copy-status:empty{display:none}
+#aitrip .ai-req-msg,#aitrip .ai-copy-status{margin:0;font-size:13px;color:var(--label2)}
+#aitrip .ai-req-msg.bad,#aitrip .ai-copy-status.bad{color:var(--red-ink);font-weight:600}
+#aitrip .ai-privacy,#aitrip .ai-note{margin:0;font-size:12.5px;line-height:1.55;color:var(--label2)}
+#aitrip .ai-more summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--ink);min-height:36px;display:flex;align-items:center}
+#aitrip .ai-more[open]{display:grid;gap:10px}
+#aitrip .ai-plugin p{margin:0;font-size:13px;line-height:1.6;color:var(--label2)}
+#aitrip .ai-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+#aitrip .ai-mode{position:relative;display:grid;gap:4px;padding:12px 14px 12px 40px;border:1px solid var(--sep);border-radius:12px;cursor:pointer;min-height:44px}
+#aitrip .ai-mode input{position:absolute;left:14px;top:14px;width:18px;height:18px;accent-color:var(--pri)}
+#aitrip .ai-mode b{font-size:14px}
+#aitrip .ai-mode small{font-size:12px;line-height:1.45;color:var(--label2)}
+#aitrip .ai-mode:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#aitrip .ai-mode:has(input:focus-visible){outline:2px solid var(--pri);outline-offset:2px}
+#aitrip .ai-prompt{font-family:var(--f-data,ui-monospace,monospace);font-size:12px;max-height:40vh}
+#aitrip .ai-paste{font-family:var(--f-data,ui-monospace,monospace);font-size:12px}
+#aitrip .ai-row .btn{min-height:44px}
+#aitrip .ai-row .btn:disabled{opacity:.45;cursor:not-allowed}
+#aitrip .ai-filebtn{cursor:pointer}
+#aitrip .ai-result{display:grid;gap:10px}
+#aitrip .ai-result:empty{display:none}
+#aitrip .ai-result.warn{background:var(--surface2,var(--fill));border-color:var(--acc-ink)}
+#aitrip .ai-head{display:grid;gap:4px}
+#aitrip .ai-head b{font-size:15px}
+#aitrip .ai-head small{font-size:12px;line-height:1.5;color:var(--label2)}
+#aitrip .ai-pv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}
+#aitrip .ai-pv dt{color:var(--label2);font-weight:600}
+#aitrip .ai-pv dd{margin:0;overflow-wrap:anywhere}
+#aitrip .ai-days{margin:0;padding-left:18px;font-size:13px;line-height:1.6}
+#aitrip .ai-list h4{margin:0 0 4px;font-size:13px}
+#aitrip .ai-list.e h4{color:var(--red-ink)}
+#aitrip .ai-list ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.55;max-height:260px;overflow:auto}
+#aitrip .ai-list code{font-size:11.5px;background:var(--fill);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+#aitrip .ai-list small{color:var(--label2)}
+#aitrip .ai-dates[hidden]{display:none}
+@media (min-width:900px){#aitrip .ai-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* 대안·근처·후보에서 골라 넣기 (planner/edit.js #ed-pick) */
+.pbd-pick{background:var(--acc-soft)!important;color:var(--acc-ink)!important;border-color:transparent!important}
+.ed-chips>button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.kp-top{display:grid;gap:10px;margin-bottom:10px}
+.kp-top .seg{margin:0}
+.kp-tabs button small{font-family:var(--f-data);font-weight:500;color:var(--label2);margin-left:2px}
+.kp-where{display:grid;gap:4px;margin:0;font-size:13px;font-weight:600;color:var(--label2)}
+.kp-where select{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--sep);background:var(--card);color:var(--ink);max-width:100%}
+.kp-q{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--sep);background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+.kp-q:focus-visible,.kp-where select:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.kp-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.kp-it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--fill)}
+.kp-it.in{opacity:.78}
+.kp-tx{flex:1;min-width:0;display:grid;gap:2px}
+.kp-tx b{font-size:15.5px;color:var(--ink);overflow-wrap:anywhere}
+.kp-tx small{font-size:12.5px;color:var(--label2);overflow-wrap:anywhere}
+.kp-tx .kp-note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kp-tag{justify-self:start;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--card);color:var(--label2)}
+.kp-tag.near{background:var(--acc-soft);color:var(--acc-ink)}
+.kp-act{display:flex;align-items:center;gap:4px;flex:none}
+.kp-act .btn{min-height:40px;padding:6px 14px;font-size:14px}
+.kp-more{font:inherit;font-size:18px;line-height:1;min-width:40px;min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--label2);cursor:pointer}
+.kp-more:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.kp-empty{padding:18px 12px;text-align:center;font-size:14px;color:var(--label2)}
+.kp-top>*,.kp-where select,.kp-list,.kp-it{min-width:0}
+.kp-where select{width:100%}
+.ed-pick .sheet-b{overflow-x:hidden}
+.kp-tabs button[aria-pressed=true] small{color:inherit}
+#aitrip .ai-list ul:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
