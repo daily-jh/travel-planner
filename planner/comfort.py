@@ -132,7 +132,7 @@ def sheets(t):
     S = B.sheet
     out = [S("tool-carry", "오늘 챙길 것", "그날 일정에서 뽑았어요 · 이 휴대폰에 저장돼요",
              '<div class="carry"><div class="seg carry-days" role="tablist"></div><p class="carry-head"></p>'
-             '<ul class="bag carry-list"></ul><div class="carry-co" hidden><h4>방 나가기 전</h4><ul class="bag carry-out"></ul></div>'
+             '<ul class="bag carry-list" role="group" aria-label="오늘 챙길 것"></ul><div class="carry-co" hidden><h4>방 나가기 전</h4><ul class="bag carry-out" role="group" aria-label="방 나가기 전 챙길 것"></ul></div>'
              '<form class="bag-add carry-add"><input name="it" placeholder="이날 챙길 것 직접 추가" required><button class="btn primary" type="submit">추가</button></form></div>')]
     out.append(S("tool-les", "다음 여행 메모", "이번 여행에서 배운 것 · 다음 여행 준비 때 다시 보여 줘요",
                  '<div class="les"><form class="les-add"><div class="seg les-cat" role="group"></div>'

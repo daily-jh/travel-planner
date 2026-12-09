@@ -280,12 +280,20 @@ def head_meta(title, depth, og):
     return "\n".join(m) + "\n"
 
 
+# 화면 테마(자동·밝게·어둡게) 선택을 그리기 전에 적용해 깜빡임을 막는다. 버튼과 전환은 app.js.
+THEME_BOOT = ('<script>try{var t=localStorage.getItem("tp-theme");if(t==="light"||t==="dark")'
+              'document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>\n')
+THEME_BTN = ('<button type="button" class="help theme-btn" aria-label="화면 테마: 기기 설정 따름" title="화면 테마">'
+             '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/>'
+             '<path d="M12 4.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button>')
+
+
 def page(title, body, depth, theme="hakata", font_themes=None, og=None):
     up = "../" * depth
     return (f'<!doctype html>\n<html lang="ko">\n<meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             + head_meta(title, depth, og)
-            + ('<meta name="feedback" content="on">' if FEEDBACK else "") + f'<title>{e(title)}</title>\n{fonts(font_themes or [theme])}\n<link rel="stylesheet" href="{up}assets/style.css?v={ASSET_V['css']}">\n'
+            + ('<meta name="feedback" content="on">' if FEEDBACK else "") + THEME_BOOT + f'<title>{e(title)}</title>\n{fonts(font_themes or [theme])}\n<link rel="stylesheet" href="{up}assets/style.css?v={ASSET_V['css']}">\n'
             f'<body class="theme-{e(theme)}">\n{body}\n<div class="toast" role="status" aria-live="polite" hidden></div><a class="totop" href="#" aria-label="맨 위로">↑</a>\n<script src="{up}assets/app.js?v={ASSET_V['js']}"></script>\n</body>\n</html>\n')
 
 
@@ -452,7 +460,7 @@ def render_trip(slug, t):
         links.append(f'<button class="btn share" type="button" data-title="{e(t.get("short", t["title"]))} 여행 일정">일행에게 공유</button>')
     title_html = re.sub(r"\*(.+?)\*", r"<em>\1</em>", e(t["title"]))
     w(f'''<header class="hero" style="view-transition-name:trip-card-{slug.encode().hex()}"><div class="wrap">
-<div class="topbar">{brand("../../")}<a class="back" href="../../">여행 목록</a><button type="button" class="find-btn" data-open="find" aria-label="이 여행에서 찾기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="help" data-open="welcome" aria-label="사용법">?</button></div>
+<div class="topbar">{brand("../../")}<a class="back" href="../../">여행 목록</a><button type="button" class="find-btn" data-open="find" aria-label="이 여행에서 찾기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="help" data-open="welcome" aria-label="사용법">?</button>{THEME_BTN}</div>
 <div class="eyebrow">{e(t.get("eyebrow", ""))} · {date_label} · {nights}박 {nights + 1}일</div>
 <h1 style="view-transition-name:trip-title-{slug.encode().hex()}">{title_html}</h1>
 <p>{rich(t.get("intro", ""))}</p>
@@ -621,7 +629,7 @@ def render_trip(slug, t):
     if pk:
         inner = ('<div class="bag-top"><div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="bg"/><circle cx="18" cy="18" r="15.5" class="fg" pathLength="100"/></svg><b class="bag-pct">0%</b></div>'
                  '<div class="bag-filter seg" role="group"><button type="button" data-bf="all" aria-pressed="true">전체</button><button type="button" data-bf="기내" aria-pressed="false">기내</button><button type="button" data-bf="위탁" aria-pressed="false">위탁</button><button type="button" data-bf="left" aria-pressed="false">남은 것</button></div></div>'
-                 + "".join(f'<div class="bag-cat"><h4>{e(c["cat"])}</h4><ul class="bag">' + "".join(
+                 + "".join(f'<div class="bag-cat"><h4>{e(c["cat"])}</h4><ul class="bag" role="group" aria-label="{e(c["cat"])}">' + "".join(
                      f'<li data-bag="{e(c["cat"])}-{n}" data-where="{e(wh)}" tabindex="0" role="checkbox" aria-checked="false"><span class="box"></span><span class="nm">{e(it)}</span><span class="wh {"cab" if wh == "기내" else "chk"}">{e(wh)}</span></li>'
                      for n, (it, wh) in enumerate(c["items"])) + '</ul></div>' for c in pk)
                  + '<form class="bag-add"><input name="it" placeholder="챙길 것 직접 추가" required><select name="wh" aria-label="기내 또는 위탁"><option>기내</option><option>위탁</option></select><button class="btn primary" type="submit">추가</button></form>'
@@ -1038,7 +1046,7 @@ def render_home(trips):
 <li>GitHub에 올리면 1~2분 뒤 이 목록과 캘린더 파일이 자동으로 바뀌어요.</li>
 </ol>''')
     body = f'''<header class="hero"><div class="wrap">
-<div class="topbar">{brand("")}</div>
+<div class="topbar">{brand("")}{THEME_BTN}</div>
 <div class="eyebrow">TRAVEL PLANNER</div>
 <h1>우리 여행을 <em>한곳에</em></h1>
 <p>우리 여행의 동선, 지도, 예약, 비용을 한곳에서 봐요. 여행을 누르면 날짜별 일정과 지도가 열려요.</p>
@@ -1067,7 +1075,7 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     open(os.path.join(OUT, "assets", "app.js"), "w", encoding="utf-8").write(
         "\n".join(open(os.path.join(here, f), encoding="utf-8").read() for f in ("app.js", "live.js", "deadlines.js", "guide.js", "together.js", "seat.js", "day-adjust.js", "workspace.js")))
-    open(os.path.join(OUT, "assets", "style.css"), "w", encoding="utf-8").write(extras.theme_css() + open(os.path.join(here, "style.css"), encoding="utf-8").read())
+    open(os.path.join(OUT, "assets", "style.css"), "w", encoding="utf-8").write(extras.mirror_dark(extras.theme_css() + open(os.path.join(here, "style.css"), encoding="utf-8").read()))
     for f in ("favicon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og-home.png"):
         shutil.copy(os.path.join(here, "brand", f), os.path.join(OUT, "assets", f))
     with open(os.path.join(OUT, "assets", "app.js"), "a", encoding="utf-8") as fp:  # 여행자 편의 스크립트는 맨 뒤에

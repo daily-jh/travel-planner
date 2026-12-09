@@ -52,18 +52,57 @@ window.TPConfirm=(function(){
 function tpLoadingMarkup(count,kind){var n=Math.max(1,Math.min(6,Number(count)||3));return '<div class="tp-skeleton '+(kind==='photo'?'tp-skeleton-photo':'')+'" aria-hidden="true">'+Array.from({length:n},function(){return '<span></span>';}).join('')+'</div>';}
 // 11.2: one notification timer and one visible status, including modal contexts.
 window.TPNotify=(function(){
+  // Lucian #435 토스트: 글로 알리고, 되돌릴 수 있는 일은 '실행 취소' 버튼을 함께 둔다(action={label,run}).
   var timer, node=document.querySelector('.toast'), active=null;
-  function hide(){if(!active)return;active.hidden=true;active.textContent='';if(active!==node)active.remove();active=null;}
-  return function(message,ms){
+  function hide(){if(!active)return;active.hidden=true;active.textContent='';active.classList.remove('has-act');if(active!==node)active.remove();active=null;}
+  return function(message,ms,action){
     clearTimeout(timer);hide();
     var focused=document.activeElement, dialog=focused&&focused.closest('dialog[open]');
     if(!dialog){var dialogs=document.querySelectorAll('dialog[open]');dialog=dialogs[dialogs.length-1];}
     if(dialog){active=document.createElement('div');active.className='toast toast-in-dialog';active.setAttribute('role','status');active.setAttribute('aria-live','polite');dialog.appendChild(active);}
     else active=node;
     if(!active)return;
-    active.hidden=false;active.textContent=String(message);timer=setTimeout(hide,ms||3200);
+    active.hidden=false;active.textContent=String(message);
+    if(action&&typeof action.run==='function'){
+      var b=document.createElement('button'), box=active; b.type='button'; b.className='toast-act'; b.textContent=action.label||'실행 취소';
+      b.addEventListener('click',function(){ clearTimeout(timer); hide(); action.run(); });
+      box.classList.add('has-act'); box.appendChild(document.createTextNode(' ')); box.appendChild(b);
+    }
+    timer=setTimeout(hide,ms||(action?6000:3200));
   };
 })();
+// Lucian #447 화면 테마: 자동(기기 설정) → 밝게 → 어둡게. 이 기기에만 기억하고, 열린 화면에서 바로 바뀐다.
+(function(){
+  var KEY='tp-theme', order=['auto','light','dark'], label={auto:'화면 테마: 기기 설정 따름',light:'화면 테마: 밝게',dark:'화면 테마: 어둡게'};
+  var icon={auto:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg>',
+    light:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>',
+    dark:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z" fill="currentColor"/></svg>'};
+  function get(){ try{ var v=localStorage.getItem(KEY); return order.indexOf(v)>0?v:'auto'; }catch(e){ return 'auto'; } }
+  function apply(v){
+    var root=document.documentElement; if(v==='auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',v);
+    var dark=v==='dark'||(v==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches), meta=document.querySelector('meta[name="theme-color"]');
+    if(meta){ if(!meta.dataset.light) meta.dataset.light=meta.content; meta.content=dark?'#000000':meta.dataset.light; }
+    document.querySelectorAll('.theme-btn').forEach(function(b){ b.innerHTML=icon[v]; b.setAttribute('aria-label',label[v]); b.title=label[v]; b.dataset.mode=v; });
+    document.dispatchEvent(new CustomEvent('tp-theme',{detail:{mode:v,dark:dark}}));
+  }
+  document.addEventListener('click',function(ev){
+    var b=ev.target.closest&&ev.target.closest('.theme-btn'); if(!b) return;
+    var next=order[(order.indexOf(get())+1)%order.length];
+    try{ if(next==='auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY,next); }catch(e){}
+    apply(next); if(window.TPNotify) TPNotify({auto:'화면 테마를 기기 설정에 맞출게요',light:'밝은 화면으로 볼게요',dark:'어두운 화면으로 볼게요'}[next]);
+  });
+  var mq=matchMedia('(prefers-color-scheme: dark)'); if(mq.addEventListener) mq.addEventListener('change',function(){ if(get()==='auto') apply('auto'); });
+  apply(get());
+})();
+// Lucian #471 커맨드 버튼: ⌘K·Ctrl+K 또는 / 로 '이 여행에서 찾기'를 연다 (글을 쓰는 중에는 / 무시)
+document.addEventListener('keydown',function(ev){
+  var k=ev.key&&ev.key.toLowerCase(), typing=ev.target&&ev.target.closest&&ev.target.closest('input,textarea,select,[contenteditable="true"]');
+  if(!((k==='k'&&(ev.metaKey||ev.ctrlKey)&&!ev.altKey&&!ev.shiftKey)||(k==='/'&&!typing&&!ev.metaKey&&!ev.ctrlKey&&!ev.altKey))) return;
+  var opener=document.querySelector('.find-btn[data-open="find"]'), dlg=document.getElementById('find'); if(!opener||!dlg) return;
+  ev.preventDefault(); if(dlg.open){ var q=dlg.querySelector('.find-q'); if(q) q.focus(); return; }
+  document.querySelectorAll('dialog[open]').forEach(function(d){ if(d!==dlg&&d.id!=='find'&&typeof d.close==='function') d.close(); });
+  opener.click();
+});
 // 미리보기: 주소 뒤에 ?now=2027-03-01T19:30 을 붙이면 그 시각인 것처럼 보여 준다
 window.TPNow=function(){var q=new URLSearchParams(location.search).get('now'); return q?new Date(q):new Date();};
 // 날짜별 지도: 외부 링크와 화면 안 선택을 분리한다. 검색 지도는 클릭할 때만 불러온다.
@@ -710,6 +749,14 @@ function tpEqualSettlement(summary,names,scale){
       ex=next;
       if(exf.dataset.edit===gone.id){ exf.querySelector('[name=what]').value=''; exf.querySelector('[name=amt]').value=''; exMode(null); }
       renderEx(); nowMode();
+      // Lucian #470 되돌리기: 지운 지출은 몇 초 동안 '실행 취소'로 원래 자리에 되돌린다.
+      TPNotify('‘'+gone.what+'’ 지출을 지웠어요',6000,{label:'실행 취소',run:function(){
+        if(ex.some(function(x){return x.id===gone.id})) return;
+        var back=ex.slice(), at=Math.min(index,back.length); back.splice(at,0,gone);
+        var w={}; w[EK]=JSON.stringify(back); w[XK]=JSON.stringify(LS.get(XK,[]).filter(function(id){return id!==gone.id}));
+        if(!commitRecords(w)) return; ex=back; renderEx(); nowMode(); TPNotify('지출을 되돌렸어요');
+        var again=exl.querySelector('[data-edit="'+gone.id.replace(/"/g,'')+'"]'); if(again) again.focus();
+      }});
     });
     renderEx();
   }
@@ -749,9 +796,9 @@ function tpEqualSettlement(summary,names,scale){
   function renderBag(){
     if(!bagRoot) return;
     var mine=bagRoot.querySelector('.bag-mine');
-    mine.innerHTML=bag.mine.length?'<h4>직접 추가</h4><ul class="bag">'+bag.mine.map(function(x,i){ return '<li data-bag="m-'+x.id+'" data-where="'+x.wh+'" tabindex="0" role="checkbox"><span class="box"></span><span class="nm">'+x.it.replace(/</g,'&lt;')+'</span><span class="wh '+(x.wh==='기내'?'cab':'chk')+'">'+x.wh+'</span><button type="button" class="del" data-bdel="'+i+'" aria-label="삭제">✕</button></li>'; }).join('')+'</ul>':'';
+    mine.innerHTML=bag.mine.length?'<h4>직접 추가</h4><ul class="bag" role="group" aria-label="직접 추가한 짐">'+bag.mine.map(function(x,i){ return '<li data-bag="m-'+x.id+'" data-where="'+x.wh+'"><span class="ck" role="checkbox" tabindex="0" aria-checked="false"><span class="box"></span><span class="nm">'+x.it.replace(/</g,'&lt;')+'</span><span class="wh '+(x.wh==='기내'?'cab':'chk')+'">'+x.wh+'</span></span><button type="button" class="del" data-bdel="'+i+'" aria-label="삭제">✕</button></li>'; }).join('')+'</ul>':'';
     var all=bagItems(), n=0;
-    all.forEach(function(li){ var on=!!bag.c[li.dataset.bag]; li.setAttribute('aria-checked',on); li.classList.toggle('done',on); if(on) n++;
+    all.forEach(function(li){ var on=!!bag.c[li.dataset.bag]; (li.querySelector('.ck')||li).setAttribute('aria-checked',on); li.classList.toggle('done',on); if(on) n++;
       li.hidden=(bf==='left'&&on)||(bf!=='all'&&bf!=='left'&&li.dataset.where!==bf); });
     bagRoot.querySelectorAll('.bag-cat').forEach(function(c){ c.hidden=![].some.call(c.querySelectorAll('li'),function(li){return !li.hidden}); });
     var pct=all.length?Math.round(n/all.length*100):0;
@@ -765,7 +812,7 @@ function tpEqualSettlement(summary,names,scale){
       var f=ev.target.closest('[data-bf]'); if(f){ bf=f.dataset.bf; bagRoot.querySelectorAll('[data-bf]').forEach(function(x){x.setAttribute('aria-pressed',x===f)}); renderBag(); return; }
       if(ev.target.closest('.bag-reset')){ bag.c={}; LS.set(BK,bag); renderBag(); return; }
       var li=ev.target.closest('li[data-bag]'); if(li){ bag.c[li.dataset.bag]=!bag.c[li.dataset.bag]; LS.set(BK,bag); renderBag(); nowMode(); } });
-    bagRoot.addEventListener('keydown',function(ev){ var li=ev.target.closest('li[data-bag]'); if(li&&(ev.key===' '||ev.key==='Enter')){ ev.preventDefault(); li.click(); } });
+    bagRoot.addEventListener('keydown',function(ev){ var li=ev.target.matches('[role=checkbox]')&&ev.target.closest('li[data-bag]'); if(li&&(ev.key===' '||ev.key==='Enter')){ ev.preventDefault(); li.click(); } });
     bagRoot.querySelector('.bag-add').addEventListener('submit',function(ev){ ev.preventDefault(); var f=new FormData(ev.target);
       bag.mine.push({id:Date.now().toString(36),it:String(f.get('it')).slice(0,40),wh:f.get('wh')}); LS.set(BK,bag); ev.target.reset(); renderBag(); });
     renderBag();
@@ -1937,7 +1984,7 @@ function tpPrepDeadlineState(at,allDay,open,done,now){
   grid.before(panel);
   var metrics=panel.querySelector('.prep-metrics'), count=panel.querySelector('.prep-count'), filter='all';
   var specs=[{label:'출발 전 확인',items:function(){return Array.from(grid.querySelectorAll('li[data-ck]'));},done:function(li){return li.getAttribute('aria-checked')==='true';}}];
-  if(bag)specs.push({label:'캐리어 짐',items:function(){return Array.from(bag.querySelectorAll('li[data-bag]'));},done:function(li){return li.getAttribute('aria-checked')==='true';},open:'tool-bag'});
+  if(bag)specs.push({label:'캐리어 짐',items:function(){return Array.from(bag.querySelectorAll('li[data-bag]'));},done:function(li){return li.classList.contains('done');},open:'tool-bag'});
   if(deadlines)specs.push({label:'예약 알림 확인',reservation:true,items:function(){return Array.from(deadlines.querySelectorAll('li.dl[data-store][data-id]'));},done:function(li){try{return !!(JSON.parse(localStorage.getItem(li.dataset.store)||'{}')||{})[li.dataset.id];}catch(e){return false;}}});
   specs.forEach(function(spec){
     var node=document.createElement('div');node.className='prep-metric';
@@ -2012,3 +2059,13 @@ function tpFindRank(rows,q,kind){
   }).filter(Boolean).sort(function(a,b){return b.score-a.score||a.i-b.i;}).map(function(h){return h.x;});
 }
 function tpFindNext(i,key,count){if(!count)return null;if(key==='ArrowUp')return i-1;if(key==='ArrowDown')return Math.min(count-1,i+1);if(key==='Home')return 0;if(key==='End')return count-1;return null;}
+
+// Lucian 품질 기준(키보드): 버튼이 없는 긴 안내 팝업도 키보드로 스크롤할 수 있게 본문에 초점을 둘 수 있게 한다.
+(function(){
+  if(typeof document==='undefined') return;
+  document.querySelectorAll('dialog.sheet .sheet-b').forEach(function(b){
+    if(b.querySelector('a[href],button,input,select,textarea,summary,[tabindex]')) return;
+    var d=b.closest('dialog'), t=d&&d.getAttribute('aria-labelledby'), h=t&&document.getElementById(t);
+    b.tabIndex=0; b.setAttribute('role','region'); b.setAttribute('aria-label',(h?h.textContent.trim():'안내')+' 내용');
+  });
+})();
