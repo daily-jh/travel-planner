@@ -6,11 +6,39 @@
   var filter=sec.querySelector("[data-shfilter]"), search=sec.querySelector("[data-shsearch]"), count=sec.querySelector("[data-shcount]"), fold=sec.querySelector(".sh-fold");
   var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var mapFold=sec.querySelector('.sh-map'), activeShop=null;
-  function replay(f){if(!still&&f&&mapFold&&mapFold.open&&(!fold||fold.open)){f.classList.remove('play');void f.getBoundingClientRect();f.classList.add('play');}}
+  function loadBasemap(f){
+    if(!f||!mapFold||!mapFold.open||(fold&&!fold.open))return;
+    f.querySelectorAll('.sm-panel').forEach(function(panel){
+      if(panel.dataset.tilesStarted)return;
+      var tiles=Array.from(panel.querySelectorAll('image[data-gsi-src]')),status=panel.querySelector('.sm-tile-status'),done=0,failed=0;
+      if(!tiles.length)return;
+      panel.dataset.tilesStarted='1';
+      if(status)status.textContent='지도 배경 불러오는 중…';
+      function finish(ok){
+        done++;if(!ok)failed++;
+        if(done===tiles.length){
+          panel.classList.toggle('sm-basemap-ready',failed===0);
+          if(status)status.textContent=failed?'일부 지도 배경을 불러오지 못했어요. 핀과 일정은 볼 수 있어요.':'실제 지형 · 일정 연결선은 개략 표시';
+        }
+      }
+      tiles.forEach(function(tile){
+        tile.addEventListener('load',function(){finish(true);},{once:true});
+        tile.addEventListener('error',function(){tile.remove();finish(false);},{once:true});
+        tile.setAttribute('href',tile.dataset.gsiSrc);
+      });
+    });
+  }
+  function replay(f){
+    loadBasemap(f);
+    if(!still&&f&&mapFold&&mapFold.open&&(!fold||fold.open)){
+      f.classList.remove('play');void f.getBoundingClientRect();f.classList.add('play');
+    }
+  }
   function mark(id){
     activeShop=id||null;
     rows.forEach(function(r){r.classList.toggle('is-linked',!!id&&'shop-'+r.dataset.shop===id);});
     sec.querySelectorAll('.sm-pin').forEach(function(p){p.classList.toggle('is-linked',!!id&&p.dataset.open===id);});
+    sec.querySelectorAll('.sm-pin-connector').forEach(function(p){p.classList.toggle('is-linked',!!id&&p.dataset.shopConnector===id);});
     sec.querySelectorAll('.sm-hoverline').forEach(function(line){
       var panel=line.closest('.sm-panel'), pin=id&&Array.from(panel.querySelectorAll('.sm-pin')).find(function(p){return p.dataset.open===id&&p.style.display!=='none';});
       line.textContent=pin?pin.getAttribute('aria-label'):'번호를 선택하면 매장 상세가 열려요.';
@@ -37,6 +65,7 @@
     if(count) count.textContent=rows.filter(function(r){return !r.hidden;}).length+"곳";
     var visible=new Set(rows.filter(function(r){return !r.hidden;}).map(function(r){return "shop-"+r.dataset.shop;}));
     sec.querySelectorAll(".sm-pin").forEach(function(p){p.style.display=visible.has(p.dataset.open)?"":"none";});
+    sec.querySelectorAll(".sm-pin-connector").forEach(function(p){p.style.display=visible.has(p.dataset.shopConnector)?"":"none";});
   }
   sec.addEventListener('click',function(ev){ var b=ev.target.closest('[data-shv]'); if(b) pick(b.dataset.shv); });
   sec.addEventListener('keydown',function(ev){ var b=ev.target.closest('[data-shv]'); if(!b) return; var i=tabs.indexOf(b), n=tabs.length;
