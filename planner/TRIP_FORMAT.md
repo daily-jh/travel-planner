@@ -191,3 +191,5 @@ python planner/build.py && node planner/tools/render-assets.js 2027-10-osaka
 - `map_context`(선택): 권역별 `region`, `center`, `radius_km`, `points` (label, xy, kind, days, query, source), note. 소품샵 지역 안내도에 숙소·역·랜드마크·공원 표시, 외곽 지역은 별도 지도. 개략도이며 실제 도로·보행 경로 아님.
 
 - 지도 배경: 일본 국토지리원(GSI) 담색 지도 타일을 Web Mercator 좌표로 배치. 지도 섹션을 열 때만 현재 표시 권역의 타일을 요청하며 API 키 불필요. 출처 링크 유지. 실패 시 기존 개략 배경·핀·목록 유지. 물방울 핀과 일정 방문 순서 곡선은 별도 SVG 오버레이이며 실제 보행 경로가 아니다.
+
+- 소품샵 지도 확대 범위는 해당 날짜/권역의 소품샵과 850m 이내 주요 시설에 맞춘다. 먼 관광지 및 해안선 강제 확장은 하지 않으며 전체 여행 일정 지도에는 영향을 주지 않는다.

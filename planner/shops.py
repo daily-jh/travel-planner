@@ -177,18 +177,19 @@ def illustrated_map(t, S, L, v, order):
         selected = [(k, L[n-1]) for k, n in enumerate(order, 1) if matches(L[n-1]["shop"]["xy"])]
         if not selected:
             continue
-        features = [p for p in ctx["points"] if not v or v in p.get("days", [])]
+        # Frame the shops, not the whole sightseeing itinerary. Distant landmarks
+        # remain in the trip itinerary and never force the shopping map to zoom out.
+        shop_coords = [x["shop"]["xy"] for _, x in selected]
+        near_shop = lambda xy: min(km(xy, q) for q in shop_coords) <= 0.85
+        features = [p for p in ctx["points"] if (not v or v in p.get("days", []))
+                    and near_shop(p["xy"])]
         if v:
-            route = [p for i, ps in anchors(t, S) if i == v for p in ps if matches(p["xy"])]
+            route = [p for i, ps in anchors(t, S) if i == v for p in ps
+                     if matches(p["xy"])]
         else:
             route = []
-        coords = [x["shop"]["xy"] for _, x in selected] + [p["xy"] for p in features]
-        if not coords:
-            continue
-        # Keep the bay visible on the city overview; preserve local zoom on daily maps.
-        if ctx["region"] == "후쿠오카 시내" and not v:
-            coords += [[33.606,130.395], [33.599,130.351]]
-        P, tile_html, scale_m, scale_px = _basemap(coords)
+        coords = shop_coords + [p["xy"] for p in features]
+        P, tile_html, scale_m, scale_px = _basemap(coords, pad=50)
         g = ['<rect width="720" height="350" rx="12" class="sm-paper"/>']
         g.append('<g class="sm-grid" aria-hidden="true">' +
                  "".join(f'<path d="M{x} 0V350"/>' for x in range(32,720,32)) +
