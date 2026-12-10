@@ -119,6 +119,74 @@ def exercise(page, base):
     expect(page.locator(".tabbar [aria-current=page]")).to_have_attribute("data-tab", "home")
 
 
+
+def exercise_day3_layers(page, base):
+    """Test the actual four-layer map and shared shop filters on each viewport."""
+    page.goto(base + "trips/2027-03-fukuoka/#day3")
+    welcome = page.locator("#welcome[open] [data-close]")
+    if welcome.count():
+        welcome.last.click()
+    page.locator(".tabbar [data-tab=places]").click()
+    shops = page.locator("#shops")
+    fold = shops.locator(".sh-fold")
+    if not fold.evaluate("el => el.open"):
+        fold.locator("summary").first.click()
+    map_fold = shops.locator(".sh-map")
+    if not map_fold.evaluate("el => el.open"):
+        map_fold.locator("summary").first.click()
+    shops.locator("[data-shv='3']").click()
+    panel = shops.locator("[data-shm='3'] .is-layered")
+    expect(panel).to_be_visible()
+    stack = panel.locator(".sm-layer-stack")
+    expect(stack.locator(":scope > .sm-stack-layer")).to_have_count(4)
+    box = stack.bounding_box()
+    assert abs(box["width"] / box["height"] - 16/9) < 0.04, box
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.evaluate("""async () => {
+        const img = new Image();
+        img.src = 'fukuoka-day3-basemap.png';
+        await img.decode();
+        return img.naturalWidth === 2720 && img.naturalHeight === 1530;
+    }""")
+    for kind in ("routes", "landmarks"):
+        toggle = panel.locator(f"[data-smlayer='{kind}']")
+        layer = stack.locator(f".sm-stack-{kind}")
+        expect(layer).to_be_visible()
+        toggle.uncheck()
+        expect(layer).to_be_hidden()
+        toggle.check()
+        expect(layer).to_be_visible()
+    required = panel.locator("[data-smlayer='required-only']")
+    pins = stack.locator(".sm-stack-pins .sm-pin")
+    expect(pins).to_have_count(16)
+    expect(page.locator("dialog[id^='shop-']")).to_have_count(24)
+    required.check()
+    expect(stack.locator(".sm-pin.sm-extra:visible")).to_have_count(0)
+    assert stack.locator(".sm-pin.sm-essential:visible").count() > 0
+    expect(shops.locator("[data-shfilter]")).to_have_value("1")
+    pin = stack.locator(".sm-pin.sm-essential:visible").last
+    target = pin.get_attribute("data-open")
+    pin.focus()
+    page.keyboard.press("Enter")
+    expect(page.locator(f"#{target}")).to_be_visible()
+    page.keyboard.press("Escape")
+    required.uncheck()
+    expect(shops.locator("[data-shfilter]")).to_have_value("all")
+    expect(stack.locator(".sm-pin:visible")).to_have_count(16)
+    # Pointer target on topmost visible pin also opens the existing shop detail.
+    pin = stack.locator(".sm-pin:visible").last
+    target = pin.get_attribute("data-open")
+    pin.locator(".sm-tag").click()
+    expect(page.locator(f"#{target}")).to_be_visible()
+    page.keyboard.press("Escape")
+    shops.locator("[data-shv='2']").click()
+    day2 = shops.locator("[data-shm='2']")
+    expect(day2).to_be_visible()
+    expect(day2.locator(".sm-stack-layer")).to_have_count(0)
+    expect(day2.locator("svg[aria-label='유후인 여행 안내도']")).to_be_visible()
+    assert day2.locator("image[data-gsi-src]").count() > 0
+
+
 def check_password(browser):
     # Encrypt one disposable page with the same generator used by Pages.
     sys.path.insert(0, str(ROOT / "planner"))
@@ -173,6 +241,7 @@ def main():
                     url = page.locator('meta[property="og:image"]').get_attribute("content")
                     assert (SITE / url.split("/travel-planner/")[-1]).is_file(), url
                 exercise(page, base)
+                exercise_day3_layers(page, base)
                 assert not errors, errors
                 ctx.close()
                 print(width, scheme, "passed", flush=True)
