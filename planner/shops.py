@@ -219,7 +219,7 @@ def illustrated_map(t, S, L, v, order):
             # Radial search keeps crowded pins within the illustration.
             choices = [(0,0)] + [(r*math.cos(a*math.pi/4),r*math.sin(a*math.pi/4)) for r in (24, 40, 56, 72, 88, 104) for a in range(8)]
             cand = [(round(q[0]+dx,1),round(q[1]+dy,1)) for dx,dy in choices]
-            loc = next((pt for pt in cand if 17 <= pt[0] <= 703 and 30 <= pt[1] <= 330 and all(math.hypot(pt[0]-a,pt[1]-b)>=25 for a,b in pins) and all(math.hypot(pt[0]-a,pt[1]-b)>=20 for a,b in reserved)), q)
+            loc = next((pt for pt in cand if 17 <= pt[0] <= 703 and 30 <= pt[1] <= 330 and all(((pt[0]-a)/25)**2 + ((pt[1]-b)/34)**2 >= 1 for a,b in pins) and all(math.hypot(pt[0]-a,pt[1]-b)>=20 for a,b in reserved)), q)
             pins.append(loc)
             if loc != q:
                 g.append(f'<g class="sm-pin-connector" data-shop-connector="shop-{x["n"]}"><path class="sm-leader" d="M{q[0]},{q[1]} L{loc[0]},{loc[1]}"/><circle class="sm-anchor-dot" cx="{q[0]}" cy="{q[1]}" r="2.5"/></g>')
@@ -415,7 +415,7 @@ def section(slug, t, S, L):
             '<p class="sh-foot">필수는 우선 확인할 추천 목록이며 확정 일정은 아니에요. 거리·영업시간은 추정이며 방문 전 확인하세요.</p>'
             f'<div class="seg sh-seg" role="tablist" aria-label="날짜별 소품샵">{seg}</div>'
             '<div class="sh-filters"><label>구분 <select data-shfilter><option value="all">전체</option><option value="1">필수 추천</option><option value="0">추가 후보</option></select></label><input type="search" data-shsearch placeholder="매장·지역·종류 검색" aria-label="소품샵 검색"><small data-shcount role="status"></small></div>'
-            f'<details class="sh-map"><summary>지역 안내 지도 · 펼치기</summary>{"".join(maps)}</details>'
+            f'<details class="sh-map" open><summary>지역 안내 지도</summary>{"".join(maps)}</details>'
             f'<ul class="sh-list" aria-live="polite">{"".join(rows)}</ul>{ex_html}'
             f'<p class="sh-foot">{rich(S.get("note", ""))}</p></details></section>' + "".join(dlgs))
 
