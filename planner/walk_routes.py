@@ -75,6 +75,10 @@ def main(slug, refresh=False):
     for _, pairs in shops.route_legs(t, S):
         for a, b in pairs:
             keys.append(shops.leg_key(a, b))
+    # 가게 → 그 날 가장 가까운 일정 장소 (지도 '동선까지' 점선과 목록의 걸어서 약 N분)
+    for x in shops.link(t, S):
+        for l in x["links"] + ([x["best"]] if x["best"] else []):
+            keys.append(shops.leg_key(x["shop"]["xy"], l["xy"]))
     for k in dict.fromkeys(keys):
         if k in old.get("legs", {}):
             legs[k] = old["legs"][k]

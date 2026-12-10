@@ -49,6 +49,7 @@
     rows.forEach(function(r){r.classList.toggle('is-linked',!!id&&'shop-'+r.dataset.shop===id);});
     sec.querySelectorAll('.sm-pin').forEach(function(p){p.classList.toggle('is-linked',!!id&&p.dataset.open===id);});
     sec.querySelectorAll('.sm-pin-connector').forEach(function(p){p.classList.toggle('is-linked',!!id&&p.dataset.shopConnector===id);});
+    sec.querySelectorAll('.sm-near').forEach(function(p){p.classList.toggle('is-linked',!!id&&p.dataset.near===id);});
     sec.querySelectorAll('.sm-hoverline').forEach(function(line){
       var panel=line.closest('.sm-panel'), pin=id&&Array.from(panel.querySelectorAll('.sm-pin')).find(function(p){return p.dataset.open===id&&p.style.display!=='none';});
       line.textContent=pin?pin.getAttribute('aria-label'):'번호를 선택하면 매장 상세가 열려요.';
@@ -82,7 +83,22 @@
     if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'){ ev.preventDefault(); pick(tabs[(i+(ev.key==='ArrowRight'?1:n-1))%n].dataset.shv,true); }
     else if(ev.key==='Home'||ev.key==='End'){ ev.preventDefault(); pick(tabs[ev.key==='Home'?0:n-1].dataset.shv,true); } });
   // 일정 탭·홈의 '근처 소품샵'에서 오면 그 날로 맞춘다 (화면 이동은 app.js data-goto 가 한다)
-  document.addEventListener('click',function(ev){ var g=ev.target.closest('[data-shday]'); if(g){ if(fold) fold.open=true; if(filter) filter.value="all"; if(search) search.value=""; pick(g.dataset.shday); } else if(ev.target.closest('[href="#shops"],[data-goto="shops"]')&&fold) fold.open=true; });
+  // 일정 카드의 '근거리 소품샵'에서 오면: 그 일정 기준으로 가까운 가게를 위로, 지도엔 동선까지 걷는 길을 강조
+  var fromBox=document.createElement('p'); fromBox.className='sh-from'; fromBox.hidden=true; fromBox.setAttribute('role','status');
+  var list=sec.querySelector('.sh-list'); if(list) list.parentNode.insertBefore(fromBox,list);
+  function fromBlock(btn){
+    var ids=(btn&&btn.dataset.shbids||'').split(' ').filter(Boolean), hit=[];
+    sec.querySelectorAll('.sm-near.is-from').forEach(function(n){n.classList.remove('is-from');});
+    rows.forEach(function(r){ r.classList.remove('is-from'); if(!ids.length||r.hidden) return;
+      var c=r.querySelector('.sh-ctx:not([hidden])'); if(c&&ids.indexOf(c.dataset.bid)>=0){ r.classList.add('is-from'); r.style.order=-100+(+c.dataset.pos||0); hit.push(r);
+        sec.querySelectorAll('.sm-near[data-near="shop-'+r.dataset.shop+'"]').forEach(function(n){n.classList.add('is-from');}); } });
+    if(!hit.length){ fromBox.hidden=true; return; }
+    fromBox.innerHTML='<b></b> 근처 소품샵 '+hit.length+'곳을 위에 모았어요. 지도 점선은 그 일정까지 걷는 길이에요. <button type="button" class="linkbtn">전체 보기</button>';
+    fromBox.querySelector('b').textContent='‘'+(btn.dataset.shplace||'').split('·')[0].trim()+'’';
+    fromBox.querySelector('button').onclick=function(){ fromBlock(null); pick(sec.dataset.v||'0'); };
+    fromBox.hidden=false;
+  }
+  document.addEventListener('click',function(ev){ var g=ev.target.closest('[data-shday]'); if(g){ if(fold) fold.open=true; if(filter) filter.value="all"; if(search) search.value=""; pick(g.dataset.shday); fromBlock(g.dataset.shbids?g:null); } else if(ev.target.closest('[href="#shops"],[data-goto="shops"]')&&fold) fold.open=true; });
   // 지도 핀: 키보드로도 열 수 있게 (핀은 data-open 이라 누르면 app.js 가 팝업을 연다)
   sec.addEventListener('keydown',function(ev){ var p=ev.target.closest('.sm-pin'); if(p&&(ev.key==='Enter'||ev.key===' ')){ ev.preventDefault(); p.dispatchEvent(new MouseEvent('click',{bubbles:true})); } });
   sec.querySelectorAll('.sm-pin').forEach(function(p){ p.setAttribute('tabindex','0'); });
@@ -100,10 +116,13 @@
   document.addEventListener('tp-plan',boardNear); boardNear();
   
   sec.addEventListener('change',function(ev){
+    var dchk=ev.target.closest('[data-smday]');
+    if(dchk){ var dp=dchk.closest('.sm-panel'); if(dp) dp.querySelectorAll('.sm-day-layer[data-day="'+dchk.dataset.smday+'"]').forEach(function(g){ g.classList.toggle('is-off',!dchk.checked); }); return; }
     var chk=ev.target.closest('[data-smlayer]'); if(!chk) return;
     var panel=chk.closest('.sm-panel'); if(!panel) return;
     var kind=chk.dataset.smlayer;
     if(kind==='routes'){ panel.querySelectorAll('.sm-layer-routes').forEach(function(rg){ rg.style.display=chk.checked?'':'none'; }); }
+    else if(kind==='near'){ panel.querySelectorAll('.sm-layer-near').forEach(function(g){ g.style.display=chk.checked?'':'none'; }); }
     else if(kind==='landmarks'){ var lg=panel.querySelector('.sm-layer-landmarks'); if(lg) lg.style.display=chk.checked?'':'none'; }
     else if(kind==='required-only'){ if(filter){ filter.value=chk.checked?'1':'all'; pick(sec.dataset.v||'0'); } }
   });

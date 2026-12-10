@@ -16,13 +16,18 @@ import build as B
 WALK_KMH = 4.5      # 걷는 속도
 DETOUR = 1.3        # 직선거리 → 실제 걷는 길 보정
 WK = "월화수목금토일"
+DAY_COLORS = ["#b8325e", "#2f5ea3", "#9a6410", "#1f7a6f", "#6d43a6", "#4f6b1f", "#a3441f"]  # 지도에서 1일차·2일차… 구분 (밝은 그림 위라 고정색)
 WALK_FAR_MIN = 30   # 소품샵 지도 연결선: 이보다 오래 걸리는 구간은 점선 + "걸으면 약 N분"
 STRONG_MIN = 8      # 가장 가까운 날이 아니어도 이만큼 가까우면 그 날에도 붙인다
 
 
 def load(slug):
     p = os.path.join(B.ROOT, "trips", slug, "shops.json")
-    return json.load(open(p, encoding="utf-8")) if os.path.isfile(p) else None
+    if not os.path.isfile(p):
+        return None
+    S = json.load(open(p, encoding="utf-8"))
+    S["_walks"] = load_walks(slug).get("legs", {})  # 받아 둔 실제 도보 길 (planner/walk_routes.py)
+    return S
 
 
 def km(a, b):
@@ -90,6 +95,10 @@ def route_legs(t, S):
     return out
 
 
+def _dist(m):
+    return f"{m / 1000:.1f}km" if m >= 1000 else f"{round(m, -1):.0f}m"
+
+
 def load_walks(slug):
     """planner/walk_routes.py 가 받아 둔 도보 경로. 없으면 빈 dict (지도는 직선 + 추정 시간)."""
     p = os.path.join(B.ROOT, "trips", slug, "walk_routes.json") if slug else ""
@@ -110,7 +119,7 @@ def link(t, S):
                 continue
             ds = sorted(((km(s["xy"], p["xy"]), p) for p in pts), key=lambda x: (round(x[0], 3), x[1]["label"].startswith("숙소")))
             d0, p0 = ds[0]
-            cand = {"day": i, "km": round(d0, 2), "walk": walk_min(d0), "at": p0["label"], "wd": WK[wd], "bid": p0["bid"]}
+            cand = {"day": i, "km": round(d0, 2), "walk": walk_min(d0), "at": p0["label"], "wd": WK[wd], "bid": p0["bid"], "xy": p0["xy"]}
             if best is None or d0 < best["km"]:
                 best = dict(cand)
             if d0 > near:
@@ -123,7 +132,7 @@ def link(t, S):
             fit = [(d, p) for d, p in inside if p["start"] is None or o is None or c is None or o <= p["start"] < c - 20]
             if fit:
                 d1, p1 = fit[0]
-                cand.update(km=round(d1, 2), walk=walk_min(d1), at=p1["label"], bid=p1["bid"], warn="")
+                cand.update(km=round(d1, 2), walk=walk_min(d1), at=p1["label"], bid=p1["bid"], xy=p1["xy"], warn="")
             else:
                 st = min(p["start"] for _, p in inside if p["start"] is not None)
                 cand["warn"] = f'근처 일정 시간({st // 60:02d}:{st % 60:02d}~)엔 닫혀 있을 수 있어요 · 영업 {s.get("open")}~{s.get("close")}'
@@ -135,6 +144,11 @@ def link(t, S):
             links = [l for l in ok if l["km"] <= top + 0.05 or l["walk"] <= STRONG_MIN]
         elif links:
             links = [min(links, key=lambda l: l["km"])]
+        # 화면에 보이는 걸음 시간은 받아 둔 실제 도보 길이 있으면 그 값 (어느 날에 붙일지는 위의 직선거리 기준 그대로)
+        for l in links + [best] if best else links:
+            leg = S.get("_walks", {}).get(leg_key(s["xy"], l["xy"]))
+            if leg:
+                l.update(walk=leg_min(leg), m=leg["m"], real=True)
         res.append({"n": n, "shop": s, "links": sorted(links, key=lambda x: x["km"]), "closed": closed, "best": best})
     return res
 
@@ -260,7 +274,7 @@ def illustrated_map(t, S, L, v, order, slug=""):
     """Coordinate-based local illustrations; supports 16:9 4-layer custom basemap and GSI fallback."""
     e = B.e
     panels = []
-    walks = load_walks(slug).get("legs", {})
+    walks = S.get("_walks") or load_walks(slug).get("legs", {})
     for ctx in S.get("map_context", []):
         matches = lambda xy: km(ctx["center"], xy) <= ctx.get("radius_km", 8)
         selected = [(k, L[n-1]) for k, n in enumerate(order, 1) if matches(L[n-1]["shop"]["xy"])]
@@ -270,11 +284,16 @@ def illustrated_map(t, S, L, v, order, slug=""):
         near_shop = lambda xy: min(km(xy, q) for q in shop_coords) <= 0.85
         features = [p for p in ctx["points"] if (not v or v in p.get("days", []))
                     and near_shop(p["xy"])]
-        if v:
-            route = [p for i, ps in anchors(t, S) if i == v for p in ps
-                     if matches(p["xy"])]
-        else:
-            route = []
+        # 날짜별 주요 일정 장소 (같은 곳 80m 안은 하나로). 하루 보기면 그 날만, 전체 보기면 모든 날을 겹친다
+        stops = {}
+        for i, ps in anchors(t, S):
+            if v and i != v:
+                continue
+            for p in ps:
+                # 권역 이름 자체(예: '유후인')는 실제 장소가 아니라 지역 중심점이라 점으로 찍지 않는다
+                if matches(p["xy"]) and p["label"] != ctx["region"] and not any(km(q["xy"], p["xy"]) < 0.08 for q in stops.get(i, [])):
+                    stops.setdefault(i, []).append(p)
+        route = [p for ps in stops.values() for p in ps]
 
         bart = ctx.get("basemap_art")
         art_file = os.path.join(B.ROOT, "trips", slug, bart) if (slug and bart) else ""
@@ -291,13 +310,6 @@ def illustrated_map(t, S, L, v, order, slug=""):
                 f'<image class="sm-custom-basemap" data-art-src="{e(bart)}?v={ver}" x="{fx}" y="{fy}" width="{fw}" height="{fh}" preserveAspectRatio="none"/>'
                 f'</g>'
             )
-            layer_toggles = (
-                '<div class="sm-layer-toggles" role="group" aria-label="지도 레이어 표시 설정">'
-                '<label><input type="checkbox" checked data-smlayer="routes"> 일정 동선</label>'
-                '<label><input type="checkbox" checked data-smlayer="landmarks"> 역·공원 라벨</label>'
-                '<label><input type="checkbox" data-smlayer="required-only"> 필수 소품샵만</label>'
-                '</div>'
-            )
             meta_html = (
                 '<div class="sm-map-meta">'
                 '<span class="sm-tile-status" aria-live="polite">지도를 열면 그림을 불러와요.</span>'
@@ -313,13 +325,26 @@ def illustrated_map(t, S, L, v, order, slug=""):
                 "".join(f'<path d="M0 {y}H{vw}"/>' for y in range(32, vh, 32)) + '</g>'
                 f'<g class="sm-base-tiles" aria-hidden="true">{tile_html}</g>'
             )
-            layer_toggles = ""
             meta_html = (
                 '<div class="sm-map-meta">'
                 '<span class="sm-tile-status" aria-live="polite">지도를 열면 배경을 불러와요.</span>'
                 '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">지도: 일본 국토지리원 (GSI)</a>' + (f'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">도보 길: © OpenStreetMap</a>' if walks else '') +
                 '</div>'
             )
+
+        # 켜고 끄기: 일정(동선·장소), 동선까지 거리, 역·공원 라벨, 필수만 + 전체 보기에선 날짜별로 겹쳐 보기
+        day_keys = sorted(stops)
+        layer_toggles = (
+            '<div class="sm-layer-toggles" role="group" aria-label="지도에 보일 것">'
+            '<label><input type="checkbox" checked data-smlayer="routes"> 일정 동선</label>'
+            + ('<label><input type="checkbox" checked data-smlayer="near"> 동선까지 거리</label>' if v else '')
+            + '<label><input type="checkbox" checked data-smlayer="landmarks"> 역·공원 라벨</label>'
+            '<label><input type="checkbox" data-smlayer="required-only"> 필수 소품샵만</label>'
+            '</div>'
+            + ('<div class="sm-day-toggles" role="group" aria-label="겹쳐 볼 날짜">'
+               + "".join(f'<label style="--dc:{DAY_COLORS[(d - 1) % len(DAY_COLORS)]}"><input type="checkbox" checked data-smday="{d}"><i></i>{d}일차</label>' for d in day_keys)
+               + '</div>' if not v and len(day_keys) > 1 else '')
+        )
 
         # Layer 01: Base Map
         g = [f'<rect width="{vw}" height="{vh}" rx="12" class="sm-paper"/>', layer01]
@@ -331,30 +356,62 @@ def illustrated_map(t, S, L, v, order, slug=""):
                     g.append(f'<path d="M{x-12},{y+4} Q{x},{y-10} {x+12},{y+4}" class="sm-water sm-fallback-park"/>')
 
         # Layer 02: Routes SVG — 받아 둔 도보 경로(walk_routes.json)가 있으면 실제 길을 따라, 없으면 점선 직선
-        route_g = ['<g class="sm-layer sm-layer-routes sm-visit-route" data-layer="routes">']
-        legs = [(a, b) for d, pairs in route_legs(t, S) if d == v for a, b in pairs
-                if _in_ctx(ctx, a) and _in_ctx(ctx, b)] if v else []
+        route_g = []
+        day_legs = {d: [(a, b) for a, b in pairs if _in_ctx(ctx, a) and _in_ctx(ctx, b)]
+                    for d, pairs in route_legs(t, S) if d in stops}
+        legs = day_legs.get(v, []) if v else []
         inside = lambda q, m=10: m <= q[0] <= vw - m and m <= q[1] <= vh - m
         tag_cands = []
-        for a, b in legs:
-            leg = walks.get(leg_key(a, b))
-            line = [P(q) for q in (leg["line"] if leg else [a, b])]
-            mins = leg_min(leg) if leg else max(1, round(km(a, b) * DETOUR / WALK_KMH * 60))
-            d = "M" + " L".join(f"{x},{y}" for x, y in line)
-            far = mins > WALK_FAR_MIN   # 이 정도면 실제로는 지하철·버스로 갈 구간: 점선으로 흐리게
-            cls = "sm-walk" + ("" if leg else " sm-walk-guess") + (" sm-walk-far" if far else "")
-            route_g.append(f'<g class="{cls}"><path class="sm-route sm-route-under" d="{d}" pathLength="1"/><path class="sm-route sm-illustrated-route" d="{d}" pathLength="1"/>'
-                           f'<path class="sm-route sm-route-flow" d="{d}" pathLength="1"/><title>걸어서 약 {mins}분{"" if leg else " (직선거리로 추정)"}</title></g>')
-            seg = [q for q in line if inside(q, 34)]
-            if seg:
-                tag_cands.append((seg, f"걸으면 약 {mins}분" if far else f"약 {mins}분", leg, far, (a, b), mins))
-        if legs:
-            ends = [P(legs[0][0]), P(legs[-1][1])]
-            for q in ends:
-                if inside(q):
-                    route_g.append(f'<circle class="sm-route-end" cx="{q[0]}" cy="{q[1]}" r="4.5"/>')
-        route_g.append('</g>')
+        for d in day_keys:
+            route_g.append(f'<g class="sm-layer sm-layer-routes sm-visit-route sm-day-layer" data-layer="routes" data-day="{d}" style="--dc:{DAY_COLORS[(d - 1) % len(DAY_COLORS)]}">')
+            for a, b in day_legs.get(d, []):
+                leg = walks.get(leg_key(a, b))
+                line = [P(q) for q in (leg["line"] if leg else [a, b])]
+                mins = leg_min(leg) if leg else max(1, round(km(a, b) * DETOUR / WALK_KMH * 60))
+                dp = "M" + " L".join(f"{x},{y}" for x, y in line)
+                far = mins > WALK_FAR_MIN   # 이 정도면 실제로는 지하철·버스로 갈 구간: 점선으로 흐리게
+                cls = "sm-walk" + ("" if leg else " sm-walk-guess") + (" sm-walk-far" if far else "")
+                route_g.append(f'<g class="{cls}"><path class="sm-route sm-route-under" d="{dp}" pathLength="1"/><path class="sm-route sm-illustrated-route" d="{dp}" pathLength="1"/>'
+                               f'<path class="sm-route sm-route-flow" d="{dp}" pathLength="1"/><title>걸어서 약 {mins}분{"" if leg else " (직선거리로 추정)"}</title></g>')
+                seg = [q for q in line if inside(q, 34)]
+                if seg and v:
+                    tag_cands.append((seg, f"걸으면 약 {mins}분" if far else f"약 {mins}분", leg, far, (a, b), mins))
+            route_g.append('</g>')
+        # 주요 일정 장소: 날짜 색 점. 하루 보기는 시각·이름 라벨(자리 있으면), 전체 보기는 점 안에 날짜 숫자
+        stop_cands = []
+        for d in day_keys:
+            dc = DAY_COLORS[(d - 1) % len(DAY_COLORS)]
+            dots = []
+            for p in stops[d]:
+                x, y = P(p["xy"])
+                if not inside((x, y), 6):
+                    continue
+                st = f'{p["start"] // 60:02d}:{p["start"] % 60:02d}' if p["start"] is not None else ""
+                name = p["label"]
+                dots.append(f'<g class="sm-stop" transform="translate({x} {y})"><circle r="{6.5 if v else 7.5}"/>'
+                            + ('' if v else f'<text y="3.4">{d}</text>') + f'<title>{d}일차 {st} {e(name)}</title></g>')
+                if v:
+                    stop_cands.append((x, y, f"{st} {name}".strip()))
+            route_g.append(f'<g class="sm-layer sm-layer-routes sm-stops sm-day-layer" data-layer="routes" data-day="{d}" style="--dc:{dc}">{"".join(dots)}</g>')
         g.extend(route_g)
+
+        # 가게 → 그 날 가장 가까운 일정 장소까지 걷는 길 (점선). 핀을 고르면 '약 N분'이 같이 보인다
+        near_g = []
+        if v:
+            for k, x in selected:
+                l = next((l for l in x["links"] if l["day"] == v), None)
+                if not l or not l.get("xy") or l["at"] == ctx["region"] or km(x["shop"]["xy"], l["xy"]) < 0.03:
+                    continue
+                leg = walks.get(leg_key(x["shop"]["xy"], l["xy"]))
+                line = [P(q) for q in (leg["line"] if leg else [x["shop"]["xy"], l["xy"]])]
+                dpath = "M" + " L".join(f"{a},{b}" for a, b in line)
+                mx, my = line[len(line) // 2]
+                dist = f' · {l["m"]}m' if l.get("m") else ""
+                near_g.append(f'<g class="sm-near" data-near="shop-{x["n"]}"><path d="{dpath}"/>'
+                              f'<g class="sm-near-tag" transform="translate({mx} {my})"><rect x="-34" y="-9" width="68" height="18" rx="9"/><text y="4">약 {l["walk"]}분</text></g>'
+                              f'<title>{e(x["shop"]["name"])} → {e(l["at"])} 걸어서 약 {l["walk"]}분{dist}</title></g>')
+        if near_g:
+            g.append(f'<g class="sm-layer sm-layer-near" data-layer="near">{"".join(near_g)}</g>')
 
         # Layer 04 prep: Interactive Pins
         pins = []
@@ -373,6 +430,19 @@ def illustrated_map(t, S, L, v, order, slug=""):
 
         # Layer 03: Landmarks
         used = [(x-13,y-31,x+13,y+3) for x,y in pins]
+        # 일정 장소 라벨 (하루 보기): 핀·역 라벨과 안 겹치는 자리에만
+        stop_labels = []
+        for x, y, text in stop_cands:
+            w = 10 + len(text) * 8.2
+            for a, b in ((x + 10, y - 8), (x - w - 10, y - 8), (x - w / 2, y + 10), (x - w / 2, y - 26), (x + 10, y + 6), (x + 10, y - 22), (x - w - 10, y + 6), (x - w - 10, y - 22), (x - w / 2, y + 26), (x - w / 2, y - 42)):
+                bx = (a, b, a + w, b + 16)
+                if a >= 4 and b >= 4 and a + w <= vw - 4 and b + 16 <= vh - 4 and all(bx[2] < c or bx[0] > dd or bx[3] < z or bx[1] > h for c, z, dd, h in used):
+                    used.append(bx)
+                    stop_labels.append(f'<g class="sm-stop-label"><path class="sm-leader" d="M{x},{y} L{a + w / 2 if b > y + 4 or b + 16 < y - 4 else (a if a > x else a + w)},{b + 8}"/><rect x="{a}" y="{b}" width="{w}" height="16" rx="8"/><text x="{a + 5}" y="{b + 11.5}">{e(text)}</text></g>')
+                    break
+        if stop_labels:
+            g.append(f'<g class="sm-layer sm-layer-routes sm-stop-labels" data-layer="routes" style="--dc:{DAY_COLORS[(v - 1) % len(DAY_COLORS)]}">{"".join(stop_labels)}</g>')
+
         marks, captions = [], []
         icons = {
             "hotel": '<path d="M-4 3V-4M-4 0H4V3M-4 -1H-1V-3H-4M-1 0H3V-2H-1"/>',
@@ -423,7 +493,7 @@ def illustrated_map(t, S, L, v, order, slug=""):
                            f'<path class="sm-walk-glyph" d="M{-w/2+9},-3.5 a1.6 1.6 0 1 0 .01 0 M{-w/2+9},-1.5 l-1.6 4.5 M{-w/2+9},-1.5 l1.6 4.5"/>'
                            f'<text x="{-w/2+14}" y="4">{label}</text><title>걸어서 약 {mins}분</title></g>')
         if tag_els:
-            g.append(f'<g class="sm-layer sm-layer-routes sm-walk-tags" data-layer="routes">{"".join(tag_els)}</g>')
+            g.append(f'<g class="sm-layer sm-layer-routes sm-walk-tags" data-layer="routes" style="--dc:{DAY_COLORS[(v - 1) % len(DAY_COLORS)]}">{"".join(tag_els)}</g>')
         g.append(f'<g class="sm-layer sm-layer-pins" data-layer="pins">{"".join(pin_els)}</g>')
 
         unit = f"{scale_m/1000:g} km" if scale_m >= 1000 else f"{scale_m} m"
@@ -437,7 +507,7 @@ def illustrated_map(t, S, L, v, order, slug=""):
                 chain.append(f'<li class="sm-wc-place">{e(names.get(tuple(a), ""))}</li>')
             far = mins > WALK_FAR_MIN
             chain.append(f'<li class="sm-wc-leg{" is-far" if far else ""}">{"걸으면 " if far else ""}약 {mins}분</li><li class="sm-wc-place">{e(names.get(tuple(b), ""))}</li>')
-        walk_more = (f'<ol class="sm-walk-chain sm-layer-routes" aria-label="일정 순서대로 걷는 시간">{"".join(chain)}</ol>' if chain else "")
+        walk_more = (f'<ol class="sm-walk-chain sm-layer-routes" style="--dc:{DAY_COLORS[(v - 1) % len(DAY_COLORS)]}" aria-label="일정 순서대로 걷는 시간">{"".join(chain)}</ol>' if chain else "")
         legend = '<div class="sm-legend"><span class="sm-leg-hotel">숙소</span><span class="sm-leg-station">역</span><span class="sm-leg-landmark">주요 일정</span><span class="sm-leg-park">공원·호수</span><span class="sm-leg-required">필수 소품샵</span><span class="sm-leg-extra">추가 소품샵</span></div>'
         panel_cls = "sm-panel is-layered" if is_layered else "sm-panel"
         panels.append(f'<div class="{panel_cls}"><div class="sm-panel-title"><b>{title}</b><small>북쪽 ↑ · {"그림 지도 / 일정 동선" if is_layered else "지도 / 일정 동선"}</small></div>'
@@ -543,7 +613,7 @@ def section(slug, t, S, L):
         empty = ('<p class="sm-empty">이 날은 동선 근처(걸어서 약 20분 안)에 소품샵이 없어요.'
                  + (f' {theme} 날이에요.' if theme else "") + '</p>') if v and not order else ""
         maps.append(f'<figure class="sm" data-shm="{v}"{"" if v == 0 else " hidden"}>{m}{empty}'
-                    f'<figcaption>{"번호 핀은 소품샵 상세, 역·숙소·관광지는 구글 지도에서 열려요. 점선은 일정 순서의 개략 표시예요." if v else "번호는 목록 순서예요. 날짜를 선택하면 해당 지역과 일정 중심으로 표시해요."}</figcaption></figure>')
+                    f'<figcaption>{"번호 핀은 소품샵 상세, 역·숙소·관광지는 구글 지도에서 열려요. 색 선은 그 날 일정 순서대로 걷는 길, 보라 점선은 가게에서 동선까지 걷는 길이에요." if v else "번호는 목록 순서예요. 날짜 칩으로 날짜별 동선을 겹쳐 보거나 끌 수 있고, 날짜를 고르면 그 날 일정과 걷는 시간을 보여 줘요."}</figcaption></figure>')
     rows, dlgs = [], []
     for x in L:
         s, n = x["shop"], x["n"]
@@ -555,15 +625,16 @@ def section(slug, t, S, L):
                     tag, line = f'{min(l["day"] for l in x["links"])}일차', f'{days} 동선 근처'
                 else:
                     b = x["best"]
-                    tag, line = "멀어요", f'가장 가까운 일정: {b["day"]}일차 {b["at"]} · 걸어서 약 {b["walk"]}분'
+                    tag, line = "멀어요", f'가장 가까운 일정: {b["day"]}일차 {b["at"]} · 걸어서 약 {b["walk"]}분' + (f' ({_dist(b["m"])})' if b.get("m") else "")
                 warn = ""
             else:
                 l = next((l for l in x["links"] if l["day"] == v), None)
                 if not l:
                     continue
-                tag, line, warn = f'{l["walk"]}분', f'{l["at"]} 근처 · 걸어서 약 {l["walk"]}분', l.get("warn", "")
+                tag, line, warn = f'{l["walk"]}분', f'동선({l["at"]})까지 걸어서 약 {l["walk"]}분' + (f' · {_dist(l["m"])}' if l.get("m") else ""), l.get("warn", "")
             pos = orders[v].index(n) + 1 if n in orders[v] else 0
-            ctx.append(f'<span class="sh-ctx" data-v="{v}" data-pos="{pos}"{"" if v == 0 else " hidden"}><b class="sh-tag"><i>{pos}</i>{e(tag)}</b>'
+            bid_attr = f' data-bid="{e(l["bid"])}" data-at="{e(l["at"])}"' if v else ""
+            ctx.append(f'<span class="sh-ctx" data-v="{v}" data-pos="{pos}"{bid_attr}{"" if v == 0 else " hidden"}><b class="sh-tag"><i>{pos}</i>{e(tag)}</b>'
                        f'<span class="sh-at">{e(line)}</span>' + (f'<span class="sh-warn">{e(warn)}</span>' if warn else "") + '</span>')
         vs = " ".join(str(v) for v, _ in views if v == 0 or any(l["day"] == v for l in x["links"]))
         off = "".join(f' <em class="sh-off">{c["day"]}일차({c["wd"]}) 휴무</em>' for c in x["closed"])
@@ -621,7 +692,7 @@ def block_near(L, i, bid, place, block_id=None):
     e = B.e
     n = len(xs)
     first = xs[0][0]["shop"]["name"]
-    return (f'<button type="button" class="sh-block-near" data-shblock="{e(bid)}" data-shplace="{e(place)}" '
+    return (f'<button type="button" class="sh-block-near" data-shblock="{e(bid)}" data-shbids="{e(" ".join(sorted(ids)))}" data-shplace="{e(place)}" '
             f'data-goto="shops" data-shday="{i}">근거리 소품샵 {n}곳 · {e(first)}'
             f'{" 외" if n > 1 else ""} ›</button>')
 
