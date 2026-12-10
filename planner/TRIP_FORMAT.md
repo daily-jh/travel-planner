@@ -185,3 +185,5 @@ python planner/build.py && node planner/tools/render-assets.js 2027-10-osaka
 - 주변 대안의 좌표 등록 UI는 해당 기기 localStorage에만 저장하며 원본 JSON이나 일행 공유를 변경하지 않음. 실제 장소 핀 좌표 확인 필요. 보조 지도는 사용자가 열 때만 Leaflet 1.9.4 / OpenStreetMap 타일을 로드. 기존 구글/네이버 지도 검색 및 길찾기 유지. OSM 타일은 사전 다운로드하지 않으며 외부 서비스 가용성에 의존.
 
 - 좌표 출처가 확인된 경우 `coordinate_source: {url, label, checked, precision}`를 후보에 함께 기록. `precision: place_reference`는 실제 시설/주소의 대표 위치로 출입구나 정확한 길찾기 도착점이 아님. 기존 검색 링크와 추천 점수는 변경하지 않음.
+
+- `required: true`는 사용자 지정 필수 추천이며 자동 일정 확정이 아니다. `false`는 추가 후보. 장소 탭 기본 접힘, 구분·검색 및 선택 지도. 일정표의 블록별 근거리 소품샵은 기본 장소가 유지될 때만 표시하고 날짜 목록으로 이동한다. 변경한 일정의 추천은 아직 자동 재계산하지 않는다.

@@ -50,7 +50,7 @@ def anchors(t, S):
             if b["type"] == "이동":
                 continue
             place = B.plain(b["place"])
-            key = next((k for k in named if k in place or place.startswith(k.split()[0])), None)
+            key = next((k for k in named if k in place), None)
             if key:
                 xy, label = named[key], key
             elif b.get("area") in areas:
@@ -76,7 +76,7 @@ def link(t, S):
                 continue
             ds = sorted(((km(s["xy"], p["xy"]), p) for p in pts), key=lambda x: (round(x[0], 3), x[1]["label"].startswith("숙소")))
             d0, p0 = ds[0]
-            cand = {"day": i, "km": round(d0, 2), "walk": walk_min(d0), "at": p0["label"], "wd": WK[wd]}
+            cand = {"day": i, "km": round(d0, 2), "walk": walk_min(d0), "at": p0["label"], "wd": WK[wd], "bid": p0["bid"]}
             if best is None or d0 < best["km"]:
                 best = dict(cand)
             if d0 > near:
@@ -86,10 +86,10 @@ def link(t, S):
                 continue
             # 근처(near 안) 일정 가운데 영업시간 안에 있는 줄이 있으면 그 줄을 기준으로
             inside = [(d, p) for d, p in ds if d <= near]
-            fit = [(d, p) for d, p in inside if p["start"] is None or o is None or c is None or o - 30 <= p["start"] < c - 20]
+            fit = [(d, p) for d, p in inside if p["start"] is None or o is None or c is None or o <= p["start"] < c - 20]
             if fit:
                 d1, p1 = fit[0]
-                cand.update(km=round(d1, 2), walk=walk_min(d1), at=p1["label"], warn="")
+                cand.update(km=round(d1, 2), walk=walk_min(d1), at=p1["label"], bid=p1["bid"], warn="")
             else:
                 st = min(p["start"] for _, p in inside if p["start"] is not None)
                 cand["warn"] = f'근처 일정 시간({st // 60:02d}:{st % 60:02d}~)엔 닫혀 있을 수 있어요 · 영업 {s.get("open")}~{s.get("close")}'
@@ -251,9 +251,9 @@ def section(slug, t, S, L):
                        f'<span class="sh-at">{e(line)}</span>' + (f'<span class="sh-warn">{e(warn)}</span>' if warn else "") + '</span>')
         vs = " ".join(str(v) for v, _ in views if v == 0 or any(l["day"] == v for l in x["links"]))
         off = "".join(f' <em class="sh-off">{c["day"]}일차({c["wd"]}) 휴무</em>' for c in x["closed"])
-        rows.append(f'<li class="sh-row" data-shop="{n}" data-vs="{vs}" style="order:{orders[0].index(n)}">'
+        rows.append(f'<li class="sh-row" data-shop="{n}" data-vs="{vs}" data-required="{int(bool(s.get("required")))}" style="order:{orders[0].index(n)}">'
                     f'<button type="button" class="sh-open" data-open="shop-{n}">{"".join(ctx)}'
-                    f'<span class="sh-main"><b class="sh-nm">{e(s["name"])}</b><small>{e(s["kind"])} · {e(s["area"])}</small>'
+                    f'<span class="sh-main"><b class="sh-nm">{e(s["name"])} <span class="sh-priority">{"필수" if s.get("required") else "추가"}</span></b><small>{e(s["kind"])} · {e(s["area"])}</small>'
                     f'<span class="sh-hr">{rich(re.sub(r"\s*\([^)]*\)", "", s["hours"]))}{off}</span></span>{_stars(s.get("stars", 0))}</button>'
                     f'{B.pick_bar(s["name"], _ai(s))}</li>')
         # 가게 팝업
@@ -266,7 +266,7 @@ def section(slug, t, S, L):
             near_html = f'<li>일정 근처는 아니에요. 가장 가까운 곳은 {b["day"]}일차 {e(b["at"])} · 걸어서 약 {b["walk"]}분</li>'
         src = " · ".join(f'<a href="{e(u)}" target="_blank" rel="noopener">{e(lab)}</a>' for lab, u in s.get("sources", []))
         day0 = x["links"][0]["day"] if x["links"] else 0
-        inner = (f'<div class="sh-head">{_stars(s.get("stars", 0))}<span>{e(s.get("pick", ""))}</span></div>'
+        inner = (f'<div class="sh-head"><b class="sh-priority">{"필수 추천" if s.get("required") else "추가 후보"}</b>{_stars(s.get("stars", 0))}<span>{e(s.get("pick", ""))}</span></div>'
                  f'<h4 class="sh-h4">어느 날 동선 근처인가요</h4><ul class="sh-near">{near_html}</ul>'
                  f'<p class="sh-note">시간은 비워 뒀어요. 마음에 들면 아래 \'일정에 넣기\'로 직접 넣어요.</p>'
                  f'<dl class="kv"><dt>주소</dt><dd>{rich(s["address"])}</dd><dt>영업시간</dt><dd>{rich(s["hours"])}</dd><dt>정기휴일</dt><dd>{rich(s["closed"])}</dd>'
@@ -281,11 +281,32 @@ def section(slug, t, S, L):
     ex_html = (f'<details class="sh-ex"><summary>가이드에 있었지만 뺀 곳 {len(excl)}</summary><ul>'
                + "".join(f'<li><b>{e(a)}</b><span>{e(b)}</span></li>' for a, b in excl) + '</ul></details>') if excl else ""
     near_m = walk_min(float(S.get("near_km", 1.2)))
+    required = sum(bool(x["shop"].get("required")) for x in L)
     return (f'<section id="shops" class="shops-sec"><h2>{e(S.get("title", "소품샵"))}</h2>'
-            f'<p class="lead">리빙·잡화·편집샵 {len(L)}곳을 일정 장소에서 걸어서 약 {near_m}분 안이면 그 날에 붙였어요. 쉬는 요일이면 붙이지 않고, 시간은 비워 뒀어요.</p>'
-            f'<div class="card sh-card"><div class="seg sh-seg" role="tablist" aria-label="날짜별 소품샵">{seg}</div>{"".join(maps)}</div>'
+            f'<details class="card sh-fold"><summary><b>소품샵 {len(L)}곳</b><small>필수 {required} · 추가 {len(L)-required} · 목록 보기</small></summary>'
+            '<p class="sh-foot">필수는 우선 확인할 추천 목록이며 확정 일정은 아니에요. 거리·영업시간은 추정이며 방문 전 확인하세요.</p>'
+            f'<div class="seg sh-seg" role="tablist" aria-label="날짜별 소품샵">{seg}</div>'
+            '<div class="sh-filters"><label>구분 <select data-shfilter><option value="all">전체</option><option value="1">필수 추천</option><option value="0">추가 후보</option></select></label><input type="search" data-shsearch placeholder="매장·지역·종류 검색" aria-label="소품샵 검색"><small data-shcount role="status"></small></div>'
+            f'<details class="sh-map"><summary>동선 개략도 펼치기 · 약 {near_m}분 범위</summary>{"".join(maps)}</details>'
             f'<ul class="sh-list" aria-live="polite">{"".join(rows)}</ul>{ex_html}'
-            f'<p class="sh-foot">{rich(S.get("note", ""))}</p></section>' + "".join(dlgs))
+            f'<p class="sh-foot">{rich(S.get("note", ""))}</p></details></section>' + "".join(dlgs))
+
+
+def block_near(L, i, bid, place):
+    """기본 일정 블록의 근거리 소품샵. 편집 보드에서는 동일 장소일 때만 표시."""
+    if not L:
+        return ""
+    xs = sorted(((x, l) for x in L for l in x["links"] if l["day"] == i and l.get("bid") == bid),
+                key=lambda p: (not p[0]["shop"].get("required"), p[1]["km"]))
+    if not xs:
+        return ""
+    e = B.e
+    n = len(xs)
+    first = xs[0][0]["shop"]["name"]
+    return (f'<button type="button" class="sh-block-near" data-shblock="{e(bid)}" data-shplace="{e(place)}" '
+            f'data-goto="shops" data-shday="{i}">근거리 소품샵 {n}곳 · {e(first)}'
+            f'{" 외" if n > 1 else ""} ›</button>')
+
 
 
 def day_strip(t, L, i):
@@ -297,11 +318,11 @@ def day_strip(t, L, i):
     if not xs:
         return ""
     chips = "".join(
-        f'<button type="button" class="pchip shchip" data-open="shop-{x["n"]}"><span class="nm">{e(x["shop"]["name"])}</span>'
+        f'<button type="button" class="pchip shchip" data-open="shop-{x["n"]}"><span class="nm">{"필수 · " if x["shop"].get("required") else "추가 · "}{e(x["shop"]["name"])}</span>'
         f'<span class="cost">{e(l["at"])} · 걸어서 {l["walk"]}분{" · 시간 확인" if l.get("warn") else ""}</span></button>' for x, l in xs)
     hidden = "".join(B.ed_btn(x["shop"]["name"], x["shop"].get("query"), "쇼핑 · " + x["shop"]["kind"], B.plain(x["shop"]["hours"]), i, area=x["shop"]["area"], group="근처 소품샵") for x, _ in xs)
-    return (f'<div class="sh-strip"><div class="sub">근처 소품샵 {len(xs)}곳 · 시간은 비워 뒀어요</div><div class="pchips">{chips}</div>'
-            f'<div hidden>{hidden}</div><button type="button" class="linkbtn" data-goto="shops" data-shday="{i}">지도에서 보기 ›</button></div>')
+    return (f'<details class="card sh-strip"><summary>근거리 소품샵 {len(xs)}곳 · 필수 {sum(bool(x["shop"].get("required")) for x, _ in xs)}곳</summary><div class="pchips">{chips}</div>'
+            f'<div hidden>{hidden}</div><button type="button" class="linkbtn" data-goto="shops" data-shday="{i}">목록·지도 보기 ›</button></details>')
 
 
 def home_btn(L, i):
