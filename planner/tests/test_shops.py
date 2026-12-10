@@ -85,7 +85,7 @@ class ShopsTest(unittest.TestCase):
         self.assertTrue(asset.is_file(), "Missing original custom PNG; upload before merge")
         with asset.open("rb") as f:
             header = f.read(24)
-        self.assertEqual(header[:8], b"\\x89PNG\\r\\n\\x1a\\n")
+        self.assertEqual(header[:8], bytes.fromhex("89504e470d0a1a0a"))
         w, h = int.from_bytes(header[16:20], "big"), int.from_bytes(header[20:24], "big")
         self.assertEqual(w*9, h*16)
         L = shops.link(self.t, self.S)
