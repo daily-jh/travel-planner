@@ -64,3 +64,49 @@
   [].slice.call(list.children).filter(function(a){ var d=a.querySelector('.dday[data-end]'); return d&&new Date(d.dataset.end+'T00:00:00')<today; })
     .reverse().forEach(function(a){ list.appendChild(a); });
 })();
+
+// 첫 화면 '다음 여행': 여행 중이면 그 여행, 아니면 가장 가까운 예정 여행을 표지 안에 크게 (보류·다녀온 여행 제외)
+(function(){
+  var box=document.querySelector('.next-trip'), list=document.querySelector('.trips'); if(!box||!list) return;
+  var DAY=864e5, today=window.TPNow(); today.setHours(0,0,0,0);
+  var day=function(s){ return new Date(s+'T00:00:00'); };
+  var best=null;
+  [].slice.call(list.querySelectorAll(':scope > a.trip[data-trip-start]')).forEach(function(a){
+    if(a.dataset.tripHeld==='1'||a.hidden) return;
+    var s=day(a.dataset.tripStart), z=day(a.dataset.tripEnd); if(z<today) return;
+    if(!best||s<best.s) best={a:a,s:s,z:z};
+  });
+  if(!best) return;
+  var a=best.a, on=best.s<=today, n=Math.round((best.s-today)/DAY);
+  box.href=a.getAttribute('href');
+  box.querySelector('.nt-k').textContent=on?'여행 중 · '+(Math.round((today-best.s)/DAY)+1)+'일차':(n===0?'오늘 출발':n===1?'내일 출발 · D-1':'다음 여행 · D-'+n);
+  box.querySelector('.nt-t').textContent=(a.querySelector('.ttl')||a).textContent.trim();
+  box.querySelector('.nt-w').textContent=((a.querySelector('.when')||{}).textContent||'').trim();
+  var img=a.querySelector('img'); if(img){ var i=new Image(); i.src=img.getAttribute('src'); i.alt=''; i.decoding='async'; box.querySelector('.nt-art').appendChild(i); } else box.classList.add('no-art');
+  box.setAttribute('aria-label',box.querySelector('.nt-k').textContent+', '+box.querySelector('.nt-t').textContent+' 열기');
+  box.classList.toggle('soon',on||n<=3);
+  box.hidden=false;
+})();
+
+// 첫 화면 '다가오는 예약'은 가까운 3건만 먼저 보여 주고 나머지는 '더 보기'로 (했어요·지난 건 deadlines 가 이미 숨김)
+(function(){
+  var sec=document.querySelector('.dlhome'); if(!sec) return;
+  var LIMIT=3, all=false, btn=document.createElement('button');
+  btn.type='button'; btn.className='btn dl-more'; btn.hidden=true; sec.appendChild(btn);
+  function fold(){
+    var vis=[].slice.call(sec.querySelectorAll('li.dl')).filter(function(li){ return !li.hidden; });
+    vis.forEach(function(li,i){ li.classList.toggle('dl-extra',!all&&i>=LIMIT); });
+    var more=vis.length-LIMIT; btn.hidden=more<=0; btn.setAttribute('aria-expanded',String(all));
+    btn.textContent=all?'접기':more+'건 더 보기';
+  }
+  btn.addEventListener('click',function(){ all=!all; fold(); });
+  document.addEventListener('tp-dl-painted',fold); fold();
+})();
+
+// 여행 카드 그림: 다 받으면 .ok (종이색 자리에서 부드럽게 나타남). 실패해도 자리 애니메이션은 멈춘다
+(function(){
+  [].slice.call(document.querySelectorAll('a.trip.lm .lm-ph img')).forEach(function(img){
+    var ph=img.parentNode, ok=function(){ ph.classList.add('ok'); };
+    if(img.complete) ok(); else { img.addEventListener('load',ok); img.addEventListener('error',ok); }
+  });
+})();

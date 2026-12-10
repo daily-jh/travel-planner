@@ -1843,6 +1843,11 @@ function tpEqualSettlement(summary,names,scale){
   var order={prep:['prep','local','share'],local:['local','share','prep'],share:['share','local','prep']}[ph];
   order.forEach(function(g){ var el=box.querySelector('[data-g="'+g+'"]'); if(el) box.appendChild(el); });
   var first=box.querySelector('[data-g="'+ph+'"] .tg-now'); if(first) first.hidden=false;
+  // 홈 맨 위 '지금 쓰는 도구': 지금 묶음의 앞 6개를 복사해 한 줄로. 누르면 원래 타일과 같은 팝업·링크(클릭은 문서에서 받음)
+  var tq=document.querySelector('.tquick'), lead=box.querySelector('[data-g="'+ph+'"]')||box.querySelector('.tgrp');
+  if(tq&&lead){ var row=tq.querySelector('.tq-row');
+    [].slice.call(lead.querySelectorAll('.tools > .tool')).slice(0,6).forEach(function(t,i){ var c=t.cloneNode(true); c.classList.remove('tool-filtered'); c.style.setProperty('--i',i); row.appendChild(c); });
+    tq.hidden=!row.children.length; }
 })();
 
 // 이 여행에서 찾기: 팝업(장소·시간표·후보·도구)과 화면 제목을 한 번에 찾아 바로 연다
@@ -2013,7 +2018,7 @@ function tpPrepDeadlineState(at,allDay,open,done,now){
 (function(){
   var before=document.getElementById('before'), grid=before&&before.querySelector('.grid2');
   if(!grid)return;
-  var bag=document.getElementById('tool-bag'), deadlines=document.querySelector('#tools .dlcard');
+  var bag=document.getElementById('tool-bag'), deadlines=document.querySelector('#brief .dlcard');
   var panel=document.createElement('div');panel.className='card prep-overview';
   panel.innerHTML='<h3>출발 준비 현황</h3><p class="prep-note">이 기기에 기록한 체크 상태입니다. 실제 예약 확정 여부와는 다릅니다. 각 항목은 중복될 수 있어 합산하지 않습니다.</p><div class="prep-metrics"></div><div class="prep-filter" role="group" aria-label="출발 전 확인 필터"><button type="button" class="btn" aria-pressed="true" data-prep-filter="all">전체</button><button type="button" class="btn" aria-pressed="false" data-prep-filter="left">미완료</button><span class="prep-count" role="status"></span></div>';
   grid.before(panel);
@@ -2025,7 +2030,7 @@ function tpPrepDeadlineState(at,allDay,open,done,now){
     var node=document.createElement('div');node.className='prep-metric';
     node.innerHTML='<div class="prep-metric-top"><b></b><span class="prep-value"></span></div><progress max="100" value="0"></progress><small></small>';
     node.querySelector('b').textContent=spec.label;node.querySelector('progress').setAttribute('aria-label',spec.label+' 체크 진행률');
-    if(spec.reservation){var btn=document.createElement('button');btn.type='button';btn.className='btn';btn.dataset.goto='tools';btn.textContent='예약 알림 보기';node.appendChild(btn);}
+    if(spec.reservation){var btn=document.createElement('button');btn.type='button';btn.className='btn';btn.dataset.goto='brief';btn.textContent='예약 알림 보기';node.appendChild(btn);}
     if(spec.open){var btn=document.createElement('button');btn.type='button';btn.className='btn';btn.dataset.open=spec.open;btn.textContent='짐 목록 열기';node.appendChild(btn);}
     metrics.appendChild(node);spec.node=node;
   });

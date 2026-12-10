@@ -615,7 +615,10 @@ def render_trip(slug, t):
             tl.append(f'<a class="tool {cls}" href="{gmap(t.get("stay_query") or city)}" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">{ic}</span><b>{name}</b>{sub}</a>')
         else:
             tl.append(f'<button type="button" class="tool {cls}" data-open="{did}"><span class="ti" aria-hidden="true">{ic}</span><b>{name}</b>{sub}</button>')
-    w('<section id="tools" class="tools-sec">' + deadlines.trip_card(slug, t) + '<div class="nowcard card" hidden></div><h2>여행 도구</h2><div class="tgroups">' + "".join(
+    # 홈 맨 위: 놓치면 안 되는 예약 + 지금 카드 + 지금 쓰는 도구 몇 개(app.js가 채움). 전체 도구 묶음은 시간순 일정·원래 일정 아래
+    w('<section id="brief" class="brief-sec">' + deadlines.trip_card(slug, t) + '<div class="nowcard card" hidden></div>'
+      '<div class="tquick" hidden><div class="tq-h"><b>지금 쓰는 도구</b><button type="button" class="linkbtn" data-goto="tools">도구 전체 보기</button></div><div class="tq-row"></div></div></section>')
+    w('<section id="tools" class="tools-sec"><h2>여행 도구</h2><div class="tgroups">' + "".join(
         f'<div class="tgrp" data-g="{g}"><h3>{lab}<em class="tg-now" hidden>지금</em></h3><div class="tools">' + "".join(groups[g]) + '</div></div>'
         for g, lab in TOOL_GROUPS if groups[g]) + '</div></section>')
     w(sheet("tool-wx", "날씨", e(city) + " · 지금과 여행 날짜", '<div class="wx" aria-live="polite"><p class="lead">불러오는 중이에요…</p></div><p class="lead" style="margin:12px 0 0;font-size:13px">여행이 가까워지면 예보를, 출발까지 시간이 남으면 작년 같은 날짜 자료를 보여 줘요. 다녀온 여행은 여행 당시의 과거 자료를 보여 줘요. 자료: Open-Meteo</p>'))
@@ -876,7 +879,7 @@ def render_trip(slug, t):
     og = {"title": t.get("short", t["title"]) + " 여행 · " + t["start"].replace("-", ".") + "~",
           "desc": f'{nights}박 {nights + 1}일 일정과 지도: {days_txt}', "image": share_image, "path": f"trips/{slug}/"}
     body = "\n".join(P)
-    views = {"simple": "home", "original": "home", "tools": "home", "detail": "plan", "picks": "places", "cands": "places", "shops": "places",
+    views = {"brief": "home", "simple": "home", "original": "home", "tools": "home", "detail": "plan", "picks": "places", "cands": "places", "shops": "places",
              "overview": "prep", "money": "money", "budget": "money", "before": "prep", "export": "prep", "feedback": "prep"}
     for sid, v in views.items():
         body = body.replace(f'<section id="{sid}"', f'<section data-view="{v}" id="{sid}"', 1)
@@ -1085,11 +1088,12 @@ def render_home(trips):
 <div class="eyebrow">TRAVEL PLANNER</div>
 <h1>우리 여행을 <em>한곳에</em></h1>
 <p>우리 여행의 동선, 지도, 예약, 비용을 한곳에서 봐요. 여행을 누르면 날짜별 일정과 지도가 열려요.</p>
+<a class="next-trip" href="./" hidden><span class="nt-art" aria-hidden="true"></span><span class="nt-txt"><small class="nt-k"></small><b class="nt-t"></b><span class="nt-w"></span></span><span class="nt-go" aria-hidden="true">›</span></a>
 <div class="cta"><button class="btn share" type="button" data-title="{SITE_NAME}">일행에게 공유</button></div>
 </div><div class="kenjo" aria-hidden="true"></div></header>
 <main class="wrap">
 {deadlines.home_section([(slug, t) for slug, t in trips if t.get("schedule_status") != "hold"])}
-<section id="trip-library"><div class="trip-list-head"><div><h2>우리 여행</h2><p class="lead">다가오는 여행부터, 지난 여행의 기억까지.</p></div><span class="trip-total">{len(trips)}개</span><button type="button" class="btn trip-manage" aria-pressed="false" hidden>여행 정리</button></div>
+<section id="trip-library"><div class="trip-list-head"><div><h2>우리 여행 <span class="trip-total">{len(trips)}개</span></h2><p class="lead">다가오는 여행부터, 지난 여행의 기억까지.</p></div><button type="button" class="btn trip-manage" aria-pressed="false" hidden>여행 정리</button></div>
 <div class="trip-controls" hidden><label class="search"><span class="trip-label">여행 검색</span><input type="search" class="trip-q" placeholder="여행지, 나라, 날짜" autocomplete="off"></label>
 <div class="seg trip-status" role="group" aria-label="여행 상태"><button type="button" data-trip-filter="all" aria-pressed="true">전체</button><button type="button" data-trip-filter="active" aria-pressed="false">여행 중</button><button type="button" data-trip-filter="upcoming" aria-pressed="false">예정</button><button type="button" data-trip-filter="past" aria-pressed="false">완료</button><button type="button" data-trip-filter="hold" aria-pressed="false">보류</button></div>
 <div class="trip-region-row"><label>지역 <select class="trip-region"><option value="all">국내·해외 전체</option><option value="domestic">국내</option><option value="abroad">해외</option></select></label><span class="trip-results" role="status"></span></div></div>
