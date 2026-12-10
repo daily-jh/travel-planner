@@ -2333,3 +2333,17 @@ a.trip[data-trip-status="past"]:hover,a.trip[data-trip-status="past"]:focus-visi
 @media(prefers-color-scheme:dark){.sm-tile{filter:brightness(.63) saturate(.65)}}
 [data-theme="dark"] .sm-tile{filter:brightness(.63) saturate(.65)}
 [data-theme="light"] .sm-tile{filter:saturate(.72)}
+
+/* Day3: independent absolute SVG layers sharing 16:9 coordinates. */
+.sm-custom-basemap{pointer-events:none;transition:filter .2s ease}
+.sm-layer-toggles{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:6px 10px;margin-bottom:8px;border-radius:9px;background:var(--surface2);border:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--ink)}
+.sm-layer-toggles label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none;min-height:34px}
+.sm-layer-toggles input[type="checkbox"]{accent-color:var(--acc);width:16px;height:16px;margin:0}
+.sh-map .sm-layer-stack{position:relative;aspect-ratio:16/9;width:100%;min-width:0;overflow:hidden;isolation:isolate;background:var(--surface2)}
+.sh-map .sm-layer-stack>.sm-stack-layer{position:absolute;inset:0;width:100%;height:100%;min-width:0;max-height:none;aspect-ratio:16/9;overflow:hidden;border-radius:0;background:transparent;pointer-events:none}
+.sm-stack-base{z-index:1}.sm-stack-routes{z-index:2}.sm-stack-landmarks{z-index:3}.sm-stack-pins{z-index:4}
+.sm-stack-landmarks .sm-place-link,.sm-stack-pins .sm-pin .sm-tag{pointer-events:auto;cursor:pointer}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .sm-custom-basemap{filter:brightness(.78) contrast(1.06) saturate(.88)}}
+[data-theme="dark"] .sm-custom-basemap{filter:brightness(.78) contrast(1.06) saturate(.88)}
+[data-theme="light"] .sm-custom-basemap{filter:none}
+@media(prefers-reduced-motion:reduce){.sm-custom-basemap{transition:none}}

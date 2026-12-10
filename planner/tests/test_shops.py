@@ -65,6 +65,44 @@ class ShopsTest(unittest.TestCase):
         order3 = [x["n"] for x in L if any(l["day"] == 3 for l in x["links"])]
         self.assertIn("sm-route-flow", shops.svg_map(self.t, self.S, L, 3, order3))
 
+    def test_shop_map_focus_excludes_distant_landmarks(self):
+        L = shops.link(self.t, self.S)
+        order = [x["n"] for x in L]
+        html = shops.svg_map(self.t, self.S, L, 0, order)
+        self.assertNotIn("후쿠오카 타워", html)
+        self.assertNotIn("오호리공원역", html)
+        self.assertIn("하카타역", html)
+        self.assertIn("텐진역", html)
+        self.assertIn("야쿠인역", html)
+        self.assertEqual(html.count('data-open="shop-'), 24)
+        order4 = [x["n"] for x in L if any(l["day"] == 4 for l in x["links"])]
+        html4 = shops.svg_map(self.t, self.S, L, 4, order4)
+        self.assertNotIn("후쿠오카 타워", html4)
+        self.assertIn("하카타역", html4)
+
+    def test_day3_layered_asset_and_scope(self):
+        asset = PLANNER.parent / "trips" / SLUG / "fukuoka-day3-basemap.png"
+        self.assertTrue(asset.is_file(), "Missing original custom PNG; upload before merge")
+        with asset.open("rb") as f:
+            header = f.read(24)
+        self.assertEqual(header[:8], bytes.fromhex("89504e470d0a1a0a"))
+        w, h = int.from_bytes(header[16:20], "big"), int.from_bytes(header[20:24], "big")
+        self.assertEqual(w*9, h*16)
+        L = shops.link(self.t, self.S)
+        all_ids = [x["n"] for x in L]
+        overview = shops.svg_map(self.t, self.S, L, 0, all_ids, slug=SLUG)
+        self.assertNotIn("fukuoka-day3-basemap.png", overview)
+        self.assertIn("유후인 여행 안내도", overview)
+        self.assertIn("data-gsi-src=", overview)
+        ids3 = [x["n"] for x in L if any(l["day"] == 3 for l in x["links"])]
+        html = shops.svg_map(self.t, self.S, L, 3, ids3, slug=SLUG)
+        self.assertEqual(html.count("sm-stack-layer sm-stack-"), 4)
+        self.assertEqual(html.count('data-open="shop-'), len(ids3))
+        self.assertIn("fukuoka-day3-basemap.png", html)
+        self.assertNotIn("data-gsi-src=", html)
+        for kind in ("routes", "landmarks", "required-only"):
+            self.assertIn(f'data-smlayer="{kind}"', html)
+
     def test_closed_weekday_is_not_linked(self):
         S = copy.deepcopy(self.S)
         loft = next(s for s in S["shops"] if s["name"] == "텐진 로프트")
