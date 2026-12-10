@@ -65,6 +65,21 @@ class ShopsTest(unittest.TestCase):
         order3 = [x["n"] for x in L if any(l["day"] == 3 for l in x["links"])]
         self.assertIn("sm-route-flow", shops.svg_map(self.t, self.S, L, 3, order3))
 
+    def test_shop_map_focus_excludes_distant_landmarks(self):
+        L = shops.link(self.t, self.S)
+        order = [x["n"] for x in L]
+        html = shops.svg_map(self.t, self.S, L, 0, order)
+        self.assertNotIn("후쿠오카 타워", html)
+        self.assertNotIn("오호리공원역", html)
+        self.assertIn("하카타역", html)
+        self.assertIn("텐진역", html)
+        self.assertIn("야쿠인역", html)
+        self.assertEqual(html.count('data-open="shop-'), 24)
+        order4 = [x["n"] for x in L if any(l["day"] == 4 for l in x["links"])]
+        html4 = shops.svg_map(self.t, self.S, L, 4, order4)
+        self.assertNotIn("후쿠오카 타워", html4)
+        self.assertIn("하카타역", html4)
+
     def test_closed_weekday_is_not_linked(self):
         S = copy.deepcopy(self.S)
         loft = next(s for s in S["shops"] if s["name"] == "텐진 로프트")
