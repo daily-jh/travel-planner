@@ -756,7 +756,7 @@ tr.visited td.time::after{content:" ✓";color:#34c759;font-weight:800}
 /* ================================================================ v6 앱처럼: 아래 탭 4개로 화면을 나눈다 */
 main.wrap{display:flex;flex-direction:column;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 main.wrap>*{min-width:0}
-#tools{order:-2}
+#brief{order:-2}
 body.views [data-view]{display:none}
 body.views[data-view="home"] [data-view="home"],body.views[data-view="plan"] [data-view="plan"],
 body.views[data-view="places"] [data-view="places"],body.views[data-view="prep"] [data-view="prep"],body.views[data-view="money"] [data-view="money"]{display:block;animation:viewin .32s var(--ease) both}
@@ -887,14 +887,14 @@ dialog.sheet .alt p{margin:4px 0 0;font-size:15px}
 /* 내려받기·연동 */
 .dls{display:grid;gap:var(--sp-2);grid-template-columns:minmax(0,1fr)}
 @media (min-width:760px){.dls{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.dl{display:flex;align-items:center;gap:var(--sp-3);min-width:0;padding:var(--sp-3) var(--sp-4);border:none;border-radius:var(--r-card);background:var(--card);box-shadow:var(--elev-1);color:var(--ink);text-decoration:none;font:inherit;text-align:left;cursor:pointer;transition:transform var(--dur-1) var(--ease)}
-.dl:active{transform:scale(.98)}
+.dls .dl{display:flex;align-items:center;gap:var(--sp-3);min-width:0;padding:var(--sp-3) var(--sp-4);border:none;border-radius:var(--r-card);background:var(--card);box-shadow:var(--elev-1);color:var(--ink);text-decoration:none;font:inherit;text-align:left;cursor:pointer;transition:transform var(--dur-1) var(--ease)}
+.dls .dl:active{transform:scale(.98)}
 .dl-ic{flex:none;width:40px;height:40px;border-radius:var(--r-sm);display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;letter-spacing:-.02em}
 .dl-ic.xls{background:#1d7a46}.dl-ic.pdf{background:#d93a2b}.dl-ic.prn{background:#636366;font-size:18px}.dl-ic.cal{background:#1a73e8}
 .dl-ic.ical{background:linear-gradient(#fff,#fff) padding-box;color:#ff3b30;box-shadow:inset 0 0 0 1px var(--sep)}
 .dl-ic.ical:before{content:"31";font-size:15px}.dl-ic.gs{background:#188038;font-size:18px}.dl-ic.csv{background:var(--pri)}
 .dl-t{display:grid;min-width:0;flex:1}.dl-t b{font-size:var(--fs-sub);font-weight:650}.dl-t small{font-size:var(--fs-foot);color:var(--label2);line-height:1.35}
-.dl-go{color:var(--label3);font-size:18px}
+.dls .dl-go{color:var(--label3);font-size:18px}
 .gs-how{margin-top:var(--sp-3)}.gs-how summary{cursor:pointer;font-weight:600;font-size:var(--fs-sub)}.gs-how code{word-break:break-all;font-size:12px;background:var(--fill);padding:2px 4px;border-radius:4px}
 
 /* 여행 리포트 */
@@ -1265,7 +1265,7 @@ a.trip{align-content:start}
 .dlhome{margin-bottom:8px}
 .dlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .dlcard .dlist{padding:2px 0 0}
-.dl{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--fill);border-radius:14px;padding:12px 14px;animation:rise .5s cubic-bezier(.2,.7,.2,1) both;transition:opacity .3s ease,background-color .3s ease}
+li.dl{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--fill);border-radius:14px;padding:12px 14px;animation:rise .5s cubic-bezier(.2,.7,.2,1) both;transition:opacity .3s ease,background-color .3s ease}
 .dlhome .dl{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
 .dl[hidden]{display:none}
 .dl-when{display:grid;gap:2px;min-width:74px;text-align:center;padding:6px 4px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
@@ -2133,6 +2133,77 @@ a.trip[data-trip-status="past"]:hover,a.trip[data-trip-status="past"]:focus-visi
 .ed-mmove select{font:inherit;font-size:16px;min-height:48px;border-radius:12px;border:0;background:var(--fill);color:var(--ink);padding:0 10px}
 .ed-mlist button:focus-visible,.ed-mmove select:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
 @media (max-width:380px){.pbd-item{grid-template-columns:26px 52px minmax(0,1fr) 36px}.pbd-time b{font-size:14px}}
+/* ================================================================ 2026-12-10 전체 배치 다듬기
+   여행 홈: 예약·지금 카드·지금 쓰는 도구(#brief) → 시간순 일정 → 원래 일정 → 여행 도구 전체 */
+body.views main.wrap>#brief:not([hidden]){padding-top:18px}
+#brief:not(:has(>:not([hidden]))){display:none!important}
+#brief>.dlcard,#brief>.nowcard{margin-bottom:14px}
+.tquick{margin:2px 0 6px}
+.tq-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 10px}
+.tq-h b{font-size:var(--fs-sub);font-weight:700;letter-spacing:-.01em}
+.tq-h .linkbtn{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;font-size:var(--fs-foot);font-weight:600;text-decoration:none;color:var(--pri-ink)}
+.tq-h .linkbtn::after{content:"›";margin-left:4px;font-size:15px}
+.tq-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(108px,31%);gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:2px 2px 12px;margin:0 -2px;scrollbar-width:none}
+.tq-row::-webkit-scrollbar{display:none}
+.tq-row .tool{scroll-snap-align:start;padding:12px 10px 10px;border-radius:var(--r-md);animation:tqin .5s var(--ease) both;animation-delay:calc(var(--i,0) * 45ms)}
+.tq-row .tool .ti{width:30px;height:30px;font-size:15px;margin-bottom:6px}
+.tq-row .tool b{font-size:14px}
+.tq-row .tool small{white-space:nowrap}
+@keyframes tqin{from{opacity:0;transform:translateY(6px) scale(.98)}}
+@media (min-width:760px){.tq-row{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible}}
+/* 넓은 화면: 펼친 날은 한 줄을 다 써서 옆 칸이 길게 비지 않게 */
+@media (min-width:760px){.days>details.day[open]{grid-column:1/-1}}
+/* 일정 보드 시각이 두 줄로 쪼개지지 않게 (20:4/5) */
+.pbd-time b,.pbd-time small{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:380px){.pbd-item{grid-template-columns:26px 56px minmax(0,1fr) 36px}.pbd-time{padding-inline:3px}}
+/* 휴대폰 여행 화면 맨 위 줄: 로고 글자는 숨기고(읽기 이름은 남김) 한 줄에 */
+@media (max-width:430px){.topbar:has(.back){flex-wrap:nowrap;gap:6px}.topbar:has(.back) .brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+
+/* 첫 화면: 표지 안 '다음 여행' */
+.next-trip{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:14px;margin-top:20px;padding:10px 16px 10px 10px;max-width:520px;border-radius:var(--r-card);text-decoration:none;color:#fff;
+ background:rgba(255,255,255,.13);-webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 14px 34px -18px rgba(0,0,0,.5);
+ animation:rise .6s cubic-bezier(.2,.7,.2,1) .22s both;transition:transform var(--dur-1) var(--ease),background-color .2s}
+.next-trip[hidden]{display:none}
+.next-trip:hover{background:rgba(255,255,255,.2)}
+.next-trip:active{transform:scale(.98)}
+.next-trip:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.nt-art{width:64px;height:64px;border-radius:14px;overflow:hidden;background:#fffdf9;box-shadow:0 6px 16px -6px rgba(0,0,0,.45)}
+.nt-art img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 100%;animation:ntsway 6s ease-in-out 1s infinite alternate}
+.next-trip.no-art{grid-template-columns:minmax(0,1fr) auto;padding-left:16px}.next-trip.no-art .nt-art{display:none}
+.nt-txt{display:grid;gap:2px;min-width:0}
+.nt-k{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-cap);font-weight:700;letter-spacing:.02em;color:rgba(255,255,255,.86)}
+.next-trip.soon .nt-k::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff9f0a;box-shadow:0 0 0 0 rgba(255,159,10,.6);animation:livepulse 1.6s infinite}
+.nt-t{font-size:var(--fs-body);font-weight:700;letter-spacing:-.02em;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt-w{font-size:var(--fs-foot);color:rgba(255,255,255,.78);font-variant-numeric:tabular-nums}
+.nt-go{font-size:24px;line-height:1;color:rgba(255,255,255,.8);transition:transform .25s var(--ease)}
+.next-trip:hover .nt-go{transform:translateX(3px)}
+@keyframes ntsway{from{transform:scale(1.04) rotate(-.6deg)}to{transform:scale(1.1) rotate(.6deg)}}
+/* 첫 화면: 다가오는 예약 3건 넘으면 접기 */
+.dlhome li.dl.dl-extra{display:none}
+.dlhome .dl-more{margin-top:8px;width:100%;min-height:44px}
+/* 여행 목록 머리: 개수는 제목 옆, 정리 버튼은 오른쪽 */
+.trip-list-head{align-items:flex-end}
+.trip-list-head h2 .trip-total{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:var(--r-pill);background:var(--fill);font-family:var(--f-sys);font-size:var(--fs-foot);font-weight:600;letter-spacing:0;vertical-align:4px;color:var(--label2)}
+.trip-list-head .trip-manage{flex:none;margin-bottom:12px}
+/* 그림이 늦게 올 때: 종이색 자리 → 살짝 떠오르며 나타남 */
+a.trip.lm .lm-ph{background:linear-gradient(100deg,#fbf7ef 30%,#f4eee2 50%,#fbf7ef 70%) 0 0/250% 100%;animation:lmwait 1.6s linear infinite}
+a.trip.lm .lm-ph.ok{animation:none;background:#fffdf9}
+a.trip.lm .lm-ph img{opacity:0;transition:opacity .6s ease,transform .6s var(--ease)}
+a.trip.lm .lm-ph.ok img{opacity:1}
+@keyframes lmwait{to{background-position:-250% 0}}
+@media (prefers-reduced-motion:reduce){.nt-art img,.next-trip.soon .nt-k::before,a.trip.lm .lm-ph,.tq-row .tool,.next-trip{animation:none}a.trip.lm .lm-ph img{transition:none}}
+.dl-more[hidden]{display:none!important}
+.trip-list-head{flex-wrap:nowrap}.trip-list-head>div{flex:1;min-width:0}
+/* 휴대폰 여행 표지: 링크 단추가 여러 줄로 쌓여 표지가 화면 두 개 높이가 되던 것 → 옆으로 넘기는 한 줄 */
+@media (max-width:759px){
+ header.hero[data-view] .cta{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:16px;scrollbar-width:none;margin-inline:calc(-1 * 16px);padding:2px 16px 4px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 28px),transparent)}
+ header.hero[data-view] .cta::-webkit-scrollbar{display:none}
+ header.hero[data-view] .cta>*{flex:none;scroll-snap-align:start;white-space:nowrap}
+}
+/* 예약 카드의 날짜 상자 폭을 맞춰 제목 줄이 들쭉날쭉하지 않게 */
+li.dl{grid-template-columns:88px minmax(0,1fr)}
+li.dl .dl-when{min-width:0}
 /* 토스트가 화면 가운데에서 반 폭으로 접히지 않게 */
 .toast{width:max-content;max-width:min(440px,calc(100% - 32px));box-sizing:border-box}
 .toast.has-act{justify-content:space-between}
