@@ -2364,3 +2364,29 @@ a.trip[data-trip-status="past"]:hover,a.trip[data-trip-status="past"]:focus-visi
 .sm-wc-leg::before{content:"→";font-weight:400;opacity:.8}
 .sm-wc-leg.is-far{background:transparent;color:var(--muted);border:1px dashed var(--muted)}
 .sh-strip>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none}.sh-strip>summary::-webkit-details-marker{display:none}.sh-strip>summary::after{content:"＋";color:var(--muted);font-size:16px;font-weight:400}.sh-strip[open]>summary::after{content:"−"}
+
+/* 날짜별 겹쳐 보기 · 주요 일정 장소 · 동선까지 거리 */
+.sm-illustrated .sm-day-layer .sm-illustrated-route{stroke:var(--dc,#426f87)}
+.sm-illustrated .sm-day-layer.is-off{display:none}
+.sm-stop circle{fill:var(--dc);stroke:#fff;stroke-width:2}
+.sm-stop text{font:800 9px var(--f-data,var(--f-body));fill:#fff;text-anchor:middle;pointer-events:none}
+.sm-stop-label rect{fill:#fff;stroke:var(--dc);stroke-width:1.2;opacity:.96}
+.sm-stop-label text{font:700 10px var(--f-body);fill:#26323a}
+.sm-near path{fill:none;stroke:#7a5a8c;stroke-width:1.6;stroke-dasharray:3 3;opacity:.55}
+.sm-near-tag{opacity:0;transition:opacity .15s}
+.sm-near-tag rect{fill:#fff;stroke:#7a5a8c;stroke-width:1.2}.sm-near-tag text{font:700 10px var(--f-body);fill:#4d3560;text-anchor:middle}
+.sm-near.is-linked path,.sm-near.is-from path{opacity:1;stroke-width:2.4}
+.sm-near.is-linked .sm-near-tag,.sm-near.is-from .sm-near-tag{opacity:1}
+.sm-day-toggles{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.sm-day-toggles label{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 6px;border:1px solid var(--line);border-radius:99px;font-size:12px;font-weight:700;color:var(--ink);background:var(--surface);cursor:pointer}
+.sm-day-toggles input{position:absolute;opacity:0;width:1px;height:1px}
+.sm-day-toggles i{width:14px;height:14px;border-radius:50%;background:var(--dc);box-shadow:inset 0 0 0 2px var(--surface)}
+.sm-day-toggles label:has(input:not(:checked)){opacity:.45;text-decoration:line-through}
+.sm-day-toggles label:has(input:focus-visible){outline:2px solid var(--pri);outline-offset:2px}
+.sh-from{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--surface2);font-size:12.5px;color:var(--ink)}
+.sh-from .linkbtn{margin-left:4px}
+.sh-row.is-from{box-shadow:inset 3px 0 0 #7a5a8c}
+@media(prefers-reduced-motion:reduce){.sm-near-tag{transition:none}}
+.sm-walk-tag rect{fill:var(--dc,#426f87)}.sm-walk-tag.is-far rect,.sm-walk-tag.is-guess rect{fill:#fff;stroke:var(--dc,#426f87)}.sm-walk-tag.is-far text,.sm-walk-tag.is-guess text{fill:var(--dc,#2f5568)}.sm-walk-tag.is-far .sm-walk-glyph,.sm-walk-tag.is-guess .sm-walk-glyph{stroke:var(--dc,#2f5568)}
+.sm-wc-leg{background:var(--dc,#426f87)}
+.sm-stop-label .sm-leader{stroke:var(--dc);opacity:.7}

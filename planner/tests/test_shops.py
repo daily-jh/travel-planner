@@ -61,7 +61,10 @@ class ShopsTest(unittest.TestCase):
         order = [x["n"] for x in L]
         html = shops.svg_map(self.t, self.S, L, 0, order, slug=SLUG)
         self.assertEqual(html.count('class="sm-pin-motion"'), 24)
-        self.assertIn("지도: 일본 국토지리원 (GSI)", html)
+        self.assertIn("yufuin-basemap.webp", html)
+        # 전체 보기: 날짜별로 겹쳐 보고 켜고 끌 수 있다
+        self.assertIn('data-smday="1"', html)
+        self.assertIn('class="sm-layer sm-layer-routes sm-stops sm-day-layer"', html)
         order3 = [x["n"] for x in L if any(l["day"] == 3 for l in x["links"])]
         html3 = shops.svg_map(self.t, self.S, L, 3, order3, slug=SLUG)
         self.assertIn("sm-route-flow", html3)
@@ -111,6 +114,17 @@ class ShopsTest(unittest.TestCase):
         self.assertIn("sm-walk-chain", html3)
         self.assertIn("약 ", html3)
         self.assertIn("OpenStreetMap", html3)
+
+    def test_day_view_shows_stops_and_distance_to_route(self):
+        L = shops.link(self.t, self.S)
+        order3 = [x["n"] for x in L if any(l["day"] == 3 for l in x["links"])]
+        html3 = shops.svg_map(self.t, self.S, L, 3, order3, slug=SLUG)
+        self.assertIn('class="sm-stop"', html3)
+        self.assertIn('class="sm-near"', html3)
+        self.assertIn('data-smlayer="near"', html3)
+        sec = shops.section(SLUG, self.t, self.S, L)
+        self.assertIn("동선(", sec)
+        self.assertIn('data-bid="', sec)
 
     def test_block_near_matches_trip_block_ids(self):
         # link()는 trip.json 블록 id, 일정 표·보드는 blk-i-j 를 쓴다: 둘 다 맞아야 보드 카드에 '근거리 소품샵'이 뜬다
