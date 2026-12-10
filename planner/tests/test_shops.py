@@ -38,6 +38,33 @@ class ShopsTest(unittest.TestCase):
         self.assertTrue(all(l.get("bid") for x in L for l in x["links"]))
         self.assertIn("sh-fold", shops.section(SLUG, self.t, self.S, L))
 
+    def test_illustrated_map_splits_regions(self):
+        L = shops.link(self.t, self.S)
+        html = shops.svg_map(self.t, self.S, L, 0, [x["n"] for x in L])
+        self.assertIn("후쿠오카 시내 여행 안내도", html)
+        self.assertIn("유후인 여행 안내도", html)
+        self.assertIn("크룸 하카타", html)
+        self.assertIn("하카타역", html)
+        self.assertEqual(html.count('data-open="shop-'), 24)
+
+    def test_real_basemap_projection_and_pins(self):
+        P, tiles, scale_m, scale_px = shops._basemap([[33.59,130.39],[33.60,130.42]])
+        a, b = P([33.59,130.39]), P([33.60,130.42])
+        self.assertLess(a[0], b[0])
+        self.assertGreater(a[1], b[1])
+        self.assertIn("https://cyberjapandata.gsi.go.jp/xyz/pale/", tiles)
+        self.assertIn("data-gsi-src=", tiles)
+        self.assertNotIn(' href=', tiles)
+        self.assertGreater(scale_m, 0)
+        self.assertGreater(scale_px, 0)
+        L = shops.link(self.t, self.S)
+        order = [x["n"] for x in L]
+        html = shops.svg_map(self.t, self.S, L, 0, order)
+        self.assertEqual(html.count('class="sm-pin-motion"'), 24)
+        self.assertIn("지도: 일본 국토지리원 (GSI)", html)
+        order3 = [x["n"] for x in L if any(l["day"] == 3 for l in x["links"])]
+        self.assertIn("sm-route-flow", shops.svg_map(self.t, self.S, L, 3, order3))
+
     def test_closed_weekday_is_not_linked(self):
         S = copy.deepcopy(self.S)
         loft = next(s for s in S["shops"] if s["name"] == "텐진 로프트")

@@ -187,3 +187,7 @@ python planner/build.py && node planner/tools/render-assets.js 2027-10-osaka
 - 좌표 출처가 확인된 경우 `coordinate_source: {url, label, checked, precision}`를 후보에 함께 기록. `precision: place_reference`는 실제 시설/주소의 대표 위치로 출입구나 정확한 길찾기 도착점이 아님. 기존 검색 링크와 추천 점수는 변경하지 않음.
 
 - `required: true`는 사용자 지정 필수 추천이며 자동 일정 확정이 아니다. `false`는 추가 후보. 장소 탭 기본 접힘, 구분·검색 및 선택 지도. 일정표의 블록별 근거리 소품샵은 기본 장소가 유지될 때만 표시하고 날짜 목록으로 이동한다. 변경한 일정의 추천은 아직 자동 재계산하지 않는다.
+
+- `map_context`(선택): 권역별 `region`, `center`, `radius_km`, `points` (label, xy, kind, days, query, source), note. 소품샵 지역 안내도에 숙소·역·랜드마크·공원 표시, 외곽 지역은 별도 지도. 개략도이며 실제 도로·보행 경로 아님.
+
+- 지도 배경: 일본 국토지리원(GSI) 담색 지도 타일을 Web Mercator 좌표로 배치. 지도 섹션을 열 때만 현재 표시 권역의 타일을 요청하며 API 키 불필요. 출처 링크 유지. 실패 시 기존 개략 배경·핀·목록 유지. 물방울 핀과 일정 방문 순서 곡선은 별도 SVG 오버레이이며 실제 보행 경로가 아니다.
