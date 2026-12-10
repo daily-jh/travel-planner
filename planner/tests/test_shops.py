@@ -96,6 +96,22 @@ class ShopsTest(unittest.TestCase):
             for tx, ty in re.findall(r'class="sm-pin[^"]*"[^>]*transform="translate\(([-\d.]+)[ ,]([-\d.]+)\)', html):
                 self.assertTrue(0 <= float(tx) <= 720 and 0 <= float(ty) <= 405, (d, tx, ty))
 
+    def test_walk_routes_follow_roads_with_times(self):
+        walks = shops.load_walks(SLUG).get("legs", {})
+        legs = [ab for d, pairs in shops.route_legs(self.t, self.S) if d == 3 for ab in pairs]
+        self.assertTrue(legs)
+        for a, b in legs:
+            leg = walks.get(shops.leg_key(a, b))
+            self.assertIsNotNone(leg, "planner/walk_routes.py 를 다시 돌려 주세요")
+            self.assertGreater(len(leg["line"]), 2)
+        L = shops.link(self.t, self.S)
+        order3 = [x["n"] for x in L if any(l["day"] == 3 for l in x["links"])]
+        html3 = shops.svg_map(self.t, self.S, L, 3, order3, slug=SLUG)
+        self.assertIn('class="sm-walk-tag', html3)
+        self.assertIn("sm-walk-chain", html3)
+        self.assertIn("약 ", html3)
+        self.assertIn("OpenStreetMap", html3)
+
     def test_shop_map_focus_excludes_distant_landmarks(self):
         L = shops.link(self.t, self.S)
         order = [x["n"] for x in L]

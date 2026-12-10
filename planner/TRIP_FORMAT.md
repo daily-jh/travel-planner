@@ -197,3 +197,4 @@ python planner/build.py && node planner/tools/render-assets.js 2027-10-osaka
 - 그림 바탕 지도(선택): `map_context` 항목에 `basemap_art`(여행 폴더의 webp 그림)와 `basemap_control`을 넣으면 GSI 타일 대신 그 그림 위에 핀을 올린다 (16:9, 레이어 켜고 끄기: 일정 동선·역·공원 라벨·필수 소품샵만).
   - `basemap_control`: `{"size": [그림 가로, 세로], "points": [[위도, 경도, 그림 x, 그림 y], ...]}`. 그림에서 알아볼 수 있는 장소(역·성터·탑·호수 가운데) 3곳 이상을 넣는다. 생성 그림은 축척이 정확하지 않으니 모서리 경계 두 점으로 맞추지 말 것. 최소제곱으로 맞추고 테스트가 오차 200m 안인지 본다.
   - 날짜마다 그 날 가게·동선이 들어가게 그림을 잘라 확대한다. 그림은 지도를 펼칠 때만 불러온다. PNG 대신 webp(품질 80 안팎)로 넣는다.
+- 소품샵 지도 일정 연결선 = 실제 걷는 길: `python3 planner/walk_routes.py <폴더>`가 일정 순서 구간마다 도보 길(OSRM foot, routing.openstreetmap.de)을 받아 `trips/<폴더>/walk_routes.json`에 저장한다. 빌드는 이 파일만 읽는다. 일정 장소가 바뀌면 다시 돌린다. 받지 못한 구간은 점선 직선 + 직선거리 추정 시간. 구간마다 '약 N분' 꼬리표(자리가 없으면 지도 아래 순서 줄에만), 30분 넘는 구간은 점선 + '걸으면 약 N분'.

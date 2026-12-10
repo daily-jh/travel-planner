@@ -15,7 +15,7 @@
         panel.dataset.tilesStarted='1';
         var st=panel.querySelector('.sm-tile-status');
         if(st)st.textContent='그림 지도 불러오는 중…';
-        art.addEventListener('load',function(){panel.classList.add('sm-basemap-ready');if(st)st.textContent='곡선은 일정 순서예요';},{once:true});
+        art.addEventListener('load',function(){panel.classList.add('sm-basemap-ready');if(st)st.textContent='선은 일정 순서대로 걷는 길이에요';},{once:true});
         art.addEventListener('error',function(){art.remove();if(st)st.textContent='그림 지도를 불러오지 못했어요. 핀과 일정은 볼 수 있어요.';},{once:true});
         art.setAttribute('href',art.dataset.artSrc);
         return;
@@ -103,7 +103,7 @@
     var chk=ev.target.closest('[data-smlayer]'); if(!chk) return;
     var panel=chk.closest('.sm-panel'); if(!panel) return;
     var kind=chk.dataset.smlayer;
-    if(kind==='routes'){ var rg=panel.querySelector('.sm-layer-routes'); if(rg) rg.style.display=chk.checked?'':'none'; }
+    if(kind==='routes'){ panel.querySelectorAll('.sm-layer-routes').forEach(function(rg){ rg.style.display=chk.checked?'':'none'; }); }
     else if(kind==='landmarks'){ var lg=panel.querySelector('.sm-layer-landmarks'); if(lg) lg.style.display=chk.checked?'':'none'; }
     else if(kind==='required-only'){ if(filter){ filter.value=chk.checked?'1':'all'; pick(sec.dataset.v||'0'); } }
   });

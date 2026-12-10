@@ -2344,3 +2344,22 @@ a.trip[data-trip-status="past"]:hover,a.trip[data-trip-status="past"]:focus-visi
 @media(prefers-color-scheme:dark){.sm-custom-basemap{filter:brightness(.78) contrast(1.06) saturate(.88)}}
 [data-theme="dark"] .sm-custom-basemap{filter:brightness(.78) contrast(1.06) saturate(.88)}
 [data-theme="light"] .sm-custom-basemap{filter:none}
+
+/* 일정 연결선 = 실제 걷는 길 (walk_routes.json), 구간마다 '약 N분' */
+.sm-illustrated .sm-walk path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.sm-illustrated .sm-walk-far .sm-illustrated-route,.sm.play .sm-illustrated .sm-walk-far .sm-illustrated-route{stroke-dasharray:.012 .01;stroke-dashoffset:0;animation:none;opacity:.6;stroke-width:2.2}
+.sm-illustrated .sm-walk-far .sm-route-flow,.sm-illustrated .sm-walk-guess .sm-route-flow{display:none}
+.sm-illustrated .sm-walk-guess .sm-illustrated-route,.sm.play .sm-illustrated .sm-walk-guess .sm-illustrated-route{stroke-dasharray:.02 .015;animation:none}
+.sm-walk-tag rect{fill:#426f87;stroke:#fff;stroke-width:1.5}
+.sm-walk-tag text{font:700 10px var(--f-data,var(--f-body));fill:#fff}
+.sm-walk-glyph{fill:none;stroke:#fff;stroke-width:1.3;stroke-linecap:round}
+.sm-walk-tag.is-far rect,.sm-walk-tag.is-guess rect{fill:#fff;stroke:#426f87}
+.sm-walk-tag.is-far text,.sm-walk-tag.is-guess text{fill:#2f5568}
+.sm-walk-tag.is-far .sm-walk-glyph,.sm-walk-tag.is-guess .sm-walk-glyph{stroke:#2f5568}
+.sm.play .sm-walk-tag{animation:sm-atlas-fade .3s .6s ease both}
+@media(prefers-reduced-motion:reduce){.sm.play .sm-walk-tag{animation:none}}
+.sm-walk-more{margin:4px 2px 0;font-size:11px;color:var(--muted)}
+.sm-walk-chain{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 4px;margin:6px 2px 2px;padding:0;font-size:11.5px;line-height:1.35;color:var(--ink)}
+.sm-wc-leg{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;background:#426f87;color:#fff;font-weight:700;font-size:10.5px;white-space:nowrap}
+.sm-wc-leg::before{content:"→";font-weight:400;opacity:.8}
+.sm-wc-leg.is-far{background:transparent;color:var(--muted);border:1px dashed var(--muted)}
