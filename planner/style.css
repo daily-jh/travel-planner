@@ -2363,3 +2363,4 @@ a.trip[data-trip-status="past"]:hover,a.trip[data-trip-status="past"]:focus-visi
 .sm-wc-leg{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;background:#426f87;color:#fff;font-weight:700;font-size:10.5px;white-space:nowrap}
 .sm-wc-leg::before{content:"→";font-weight:400;opacity:.8}
 .sm-wc-leg.is-far{background:transparent;color:var(--muted);border:1px dashed var(--muted)}
+.sh-strip>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none}.sh-strip>summary::-webkit-details-marker{display:none}.sh-strip>summary::after{content:"＋";color:var(--muted);font-size:16px;font-weight:400}.sh-strip[open]>summary::after{content:"−"}

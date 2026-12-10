@@ -112,6 +112,16 @@ class ShopsTest(unittest.TestCase):
         self.assertIn("약 ", html3)
         self.assertIn("OpenStreetMap", html3)
 
+    def test_block_near_matches_trip_block_ids(self):
+        # link()는 trip.json 블록 id, 일정 표·보드는 blk-i-j 를 쓴다: 둘 다 맞아야 보드 카드에 '근거리 소품샵'이 뜬다
+        L = shops.link(self.t, self.S)
+        hits = 0
+        for i, d in enumerate(self.t["days"], 1):
+            for j, b in enumerate(d["blocks"], 1):
+                if shops.block_near(L, i, f"blk-{i}-{j}", "", b.get("id")):
+                    hits += 1
+        self.assertGreaterEqual(hits, 10)
+
     def test_shop_map_focus_excludes_distant_landmarks(self):
         L = shops.link(self.t, self.S)
         order = [x["n"] for x in L]

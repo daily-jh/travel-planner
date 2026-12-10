@@ -608,11 +608,13 @@ def section(slug, t, S, L):
             f'<p class="sh-foot">{rich(S.get("note", ""))}</p></details></section>' + "".join(dlgs))
 
 
-def block_near(L, i, bid, place):
-    """기본 일정 블록의 근거리 소품샵. 편집 보드에서는 동일 장소일 때만 표시."""
+def block_near(L, i, bid, place, block_id=None):
+    """기본 일정 블록의 근거리 소품샵. 편집 보드에서는 동일 장소일 때만 표시.
+    link()의 bid는 trip.json 블록 id(있으면), 화면·보드는 'blk-i-j' 라 둘 다 맞춰 본다."""
     if not L:
         return ""
-    xs = sorted(((x, l) for x in L for l in x["links"] if l["day"] == i and l.get("bid") == bid),
+    ids = {bid, block_id} - {None}
+    xs = sorted(((x, l) for x in L for l in x["links"] if l["day"] == i and l.get("bid") in ids),
                 key=lambda p: (not p[0]["shop"].get("required"), p[1]["km"]))
     if not xs:
         return ""
