@@ -184,8 +184,12 @@ def svg_map(t, S, L, v, order):
     for a, xy in labels:
         q = P(xy)
         g.append(f'<circle class="sm-stop" cx="{q[0]}" cy="{q[1]}" r="3.5"/>' + label(q, a, 6, -6))
+    pins = []
     for k, x in enumerate(shops, 1):
         q = P(x["shop"]["xy"])
+        while any(abs(q[0] - a) < 16 and abs(q[1] - b) < 18 for a, b in pins):  # 겹치는 핀은 옆으로 조금 비켜 꽂는다
+            q = (round(q[0] + 15, 1), q[1])
+        pins.append(q)
         g.append(f'<g class="sm-pin" style="--i:{k}" data-open="shop-{x["n"]}" role="button" tabindex="-1" aria-label="{k}. {e(x["shop"]["name"])}">'
                  f'<path class="sm-tag" d="M{q[0]},{q[1] + 2} l-9,-11 a11,11 0 1 1 18,0 z"/><text class="sm-no" x="{q[0]}" y="{q[1] - 12.5}">{k}</text></g>')
     cap = f'{v}일차 동선과 근처 소품샵' if v else '전체 소품샵과 일정 권역'
