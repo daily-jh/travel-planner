@@ -1,7 +1,7 @@
 {
   "title": "소품샵",
   "checked": "2026-12-10",
-  "note": "지훈이 준 후쿠오카 소품샵 가이드(인스타 릴스 정리)를 바탕으로 웹 검색으로 다시 확인했어요. 영업시간·휴무는 야후 지도·NAVITIME· 공식 사이트나 관광 안내 기준이고, 자료끼리 다르면 {확인 필요}로 남겼어요. 좌표는 주소 기준 추정이라 걷는 시간은 대략이에요.",
+  "note": "지훈이 준 후쿠오카 소품샵 가이드(인스타 릴스 정리)를 바탕으로 웹 검색으로 다시 확인했어요. 영업시간·휴무는 야후 지도·NAVITIME· 공식 사이트나 관광 안내 기준이고, 자료끼리 다르면 {확인 필요}로 남겼어요. 좌표는 주소 기준 추정이라 걷는 시간은 대략이에요. 기존 16곳은 필수 추천(자동 일정 추가 아님), 신규 8곳은 추가 후보. 건물·권역 좌표는 추정이며 2027년 영업/휴무를 방문 전 확인하세요.",
   "near_km": 1.2,
   "anchors": {
     "이치란 본사 총본점": [
@@ -105,7 +105,8 @@
           "LAKOLE 오픈 보도자료",
           "https://www.tv-tokyo.co.jp/plus/external-pr/entry/205940.html"
         ]
-      ]
+      ],
+      "required": true
     },
     {
       "name": "LOWYA 캐널시티 하카타점",
@@ -136,7 +137,8 @@
           "이스트빌딩 16개 매장",
           "https://fukuoka-leapup.jp/city/202607.84002"
         ]
-      ]
+      ],
+      "required": true
     },
     {
       "name": "niko and ... 캐널시티 하카타점",
@@ -163,7 +165,8 @@
           "WWD JAPAN · 이스트빌딩 개장",
           "https://www.wwdjapan.com/articles/2488640"
         ]
-      ]
+      ],
+      "required": true
     },
     {
       "name": "tokineri 토키네리",
@@ -194,7 +197,8 @@
           "NAVITIME",
           "https://japantravel.navitime.com/en/area/jp/spot/02301-13502023"
         ]
-      ]
+      ],
+      "required": true
     },
     {
       "name": "하카타 전통공예관",
@@ -227,7 +231,8 @@
           "Crossroad Fukuoka (이전 주소)",
           "https://www.crossroadfukuoka.jp/spot/13690"
         ]
-      ]
+      ],
+      "required": true
     },
     {
       "name": "핸즈 하카타점",
@@ -254,7 +259,8 @@
           "るるぶ&more",
           "https://rurubu.jp/andmore/spot/80037819"
         ]
-      ]
+      ],
+      "required": true
     },
     {
       "name": "텐진 로프트",
@@ -281,7 +287,8 @@
           "로프트 이전 보도자료",
           "https://www.loft.co.jp/newsrelease/263367d25d8d06c4162d54267451f924a297b657.pdf"
         ]
-      ]
+      ],
+      "required": true
     },
     {
       "name": "MoMA Design Store 후쿠오카",
@@ -312,7 +319,8 @@
           "미술수첩 기사",
           "https://bijutsutecho.com/magazine/news/headline/32138"
         ]
-      ]
+      ],
+      "required": true
     },
     {
       "name": "LOTTO AND TRES",
@@ -343,7 +351,8 @@
           "VIORO → 아뮤플라자 텐진 (Impress Watch)",
           "https://www.watch.impress.co.jp/docs/news/2143298.html"
         ]
-      ]
+      ],
+      "required": true
     },
     {
       "name": "small is beautiful",
@@ -373,7 +382,8 @@
           "NAVITIME 대명 잡화",
           "https://www.navitime.co.jp/category/0404004001/40133/"
         ]
-      ]
+      ],
+      "required": true
     },
     {
       "name": "B·B·B POTTERS",
@@ -404,7 +414,8 @@
           "るるぶ&more",
           "https://rurubu.jp/andmore/spot/80038266"
         ]
-      ]
+      ],
+      "required": true
     },
     {
       "name": "mille 미르",
@@ -431,7 +442,8 @@
           "るるぶ&more",
           "https://rurubu.jp/andmore/spot/80123480"
         ]
-      ]
+      ],
+      "required": true
     },
     {
       "name": "HIGHTIDE STORE FUKUOKA",
@@ -458,7 +470,8 @@
           "HIGHTIDE 공식 매장 안내",
           "https://www.hightide.co.jp/store/hightidestore-fukuoka/"
         ]
-      ]
+      ],
+      "required": true
     },
     {
       "name": "GOOD MARKET KYUSHU",
@@ -489,7 +502,8 @@
           "이스트빌딩 16개 매장",
           "https://fukuoka-leapup.jp/city/202607.84002"
         ]
-      ]
+      ],
+      "required": true
     },
     {
       "name": "NONE TOO SOON LIFE & OBJECT",
@@ -524,7 +538,8 @@
           "후쿠오카 나비",
           "https://www.fukuoka-navi.jp/yokatoko/kurumi-44"
         ]
-      ]
+      ],
+      "required": true
     },
     {
       "name": "KUJIMA 쿠지마",
@@ -557,7 +572,236 @@
           "UMAGA",
           "https://umaga.net/store/33607/"
         ]
-      ]
+      ],
+      "required": true
+    },
+    {
+      "name": "나카가와 마사시치 쇼텐",
+      "local": "中川政七商店 ONE FUKUOKA BLDG.",
+      "kind": "일본 공예·그릇",
+      "area": "텐진",
+      "xy": [
+        33.5912,
+        130.3988
+      ],
+      "address": "주오구 텐진 1-11-1 ONE FUKUOKA BLDG. 3층",
+      "hours": "평일 11:00~20:00 · 주말·공휴일 10:00~20:00",
+      "open": "11:00",
+      "close": "20:00",
+      "closed": "정기·임시휴무 및 2027년 방문일 운영 확인 필요",
+      "closed_wd": [],
+      "feature": "하사미 도자기 등 일본 공예 생활도구와 직물·주방잡화",
+      "tip": "MoMA와 같은 건물에서 규슈 공예품 비교 · 지도 좌표는 건물/권역 기준 추정, 실제 거리는 지도 앱 확인",
+      "stars": 4,
+      "pick": "MoMA와 같은 건물에서 규슈 공예품 비교",
+      "query": "中川政七商店 ONE FUKUOKA BLDG.",
+      "sources": [
+        [
+          "공식 매장·관광 안내",
+          "https://onefukuoka-building.jp/shop/98"
+        ]
+      ],
+      "required": false
+    },
+    {
+      "name": "Editorial 후쿠오카",
+      "local": "Editorial ONE FUKUOKA BLDG.",
+      "kind": "작가·라이프스타일 잡화",
+      "area": "텐진",
+      "xy": [
+        33.5912,
+        130.3988
+      ],
+      "address": "주오구 텐진 1-11-1 ONE FUKUOKA BLDG. 3층",
+      "hours": "평일 11:00~20:00 · 주말·공휴일 10:00~20:00",
+      "open": "11:00",
+      "close": "20:00",
+      "closed": "정기·임시휴무 및 2027년 방문일 운영 확인 필요",
+      "closed_wd": [],
+      "feature": "크리에이터의 패션잡화와 선물용 소품 편집숍",
+      "tip": "나카가와와 같은 층에서 비교 · 지도 좌표는 건물/권역 기준 추정, 실제 거리는 지도 앱 확인",
+      "stars": 4,
+      "pick": "나카가와와 같은 층에서 비교",
+      "query": "Editorial ONE FUKUOKA BLDG.",
+      "sources": [
+        [
+          "공식 매장·관광 안내",
+          "https://onefukuoka-building.jp/shop/71"
+        ]
+      ],
+      "required": false
+    },
+    {
+      "name": "SPIRAL GARDEN 후쿠오카",
+      "local": "SPIRAL GARDEN ONE FUKUOKA BLDG.",
+      "kind": "아트·디자인 오브제",
+      "area": "텐진",
+      "xy": [
+        33.5912,
+        130.3988
+      ],
+      "address": "주오구 텐진 1-11-1 ONE FUKUOKA BLDG. 3층",
+      "hours": "평일 11:00~20:00 · 주말·공휴일 10:00~20:00",
+      "open": "11:00",
+      "close": "20:00",
+      "closed": "정기·임시휴무 및 2027년 방문일 운영 확인 필요",
+      "closed_wd": [],
+      "feature": "갤러리·카페·샵 복합 공간, 작가 디자인 제품",
+      "tip": "전시와 작품 판매는 방문일 확인 · 지도 좌표는 건물/권역 기준 추정, 실제 거리는 지도 앱 확인",
+      "stars": 4,
+      "pick": "전시와 작품 판매는 방문일 확인",
+      "query": "SPIRAL GARDEN ONE FUKUOKA BLDG.",
+      "sources": [
+        [
+          "공식 매장·관광 안내",
+          "https://onefukuoka-building.jp/shop/100"
+        ]
+      ],
+      "required": false
+    },
+    {
+      "name": "인큐브 텐진점",
+      "local": "雑貨館インキューブ 天神店",
+      "kind": "문구·생활잡화",
+      "area": "텐진",
+      "xy": [
+        33.5898,
+        130.3998
+      ],
+      "address": "주오구 텐진 2-11-3 솔라리아 스테이지 3~4층",
+      "hours": "10:00~20:30",
+      "open": "10:00",
+      "close": "20:30",
+      "closed": "정기·임시휴무 및 2027년 방문일 운영 확인 필요",
+      "closed_wd": [],
+      "feature": "문구와 생활용품을 비교하는 종합 잡화점",
+      "tip": "텐진 지하상가와 함께 방문 · 지도 좌표는 건물/권역 기준 추정, 실제 거리는 지도 앱 확인",
+      "stars": 4,
+      "pick": "텐진 지하상가와 함께 방문",
+      "query": "雑貨館インキューブ 天神店",
+      "sources": [
+        [
+          "공식 매장·관광 안내",
+          "https://www.incubenews.com/shop/archives/1"
+        ]
+      ],
+      "required": false
+    },
+    {
+      "name": "NATURAL KITCHEN & 텐진",
+      "local": "ナチュラルキッチン アンド 天神地下街",
+      "kind": "그릇·저가 리빙",
+      "area": "텐진",
+      "xy": [
+        33.5905,
+        130.4005
+      ],
+      "address": "주오구 텐진 지하상가 1번가 342호",
+      "hours": "10:00~20:00",
+      "open": "10:00",
+      "close": "20:00",
+      "closed": "정기·임시휴무 및 2027년 방문일 운영 확인 필요",
+      "closed_wd": [],
+      "feature": "식기·인테리어 소품, 공식 안내 가격 ¥100~2,000",
+      "tip": "가벼운 주방 소품을 찾을 때 추천 · 지도 좌표는 건물/권역 기준 추정, 실제 거리는 지도 앱 확인",
+      "stars": 4,
+      "pick": "가벼운 주방 소품을 찾을 때 추천",
+      "query": "ナチュラルキッチン アンド 天神地下街",
+      "sources": [
+        [
+          "공식 매장·관광 안내",
+          "https://www.tenchika.com/shop/naturalk/"
+        ]
+      ],
+      "required": false
+    },
+    {
+      "name": "BIRTHDAY BAR 텐진",
+      "local": "バースデイ・バー 天神地下街",
+      "kind": "선물·생활잡화",
+      "area": "텐진",
+      "xy": [
+        33.5905,
+        130.4005
+      ],
+      "address": "주오구 텐진 지하상가 동 5번가 208호",
+      "hours": "10:00~20:00",
+      "open": "10:00",
+      "close": "20:00",
+      "closed": "정기·임시휴무 및 2027년 방문일 운영 확인 필요",
+      "closed_wd": [],
+      "feature": "선물용 생활잡화와 패션 소품",
+      "tip": "텐진 지하상가 쇼핑 중 선택 방문 · 지도 좌표는 건물/권역 기준 추정, 실제 거리는 지도 앱 확인",
+      "stars": 4,
+      "pick": "텐진 지하상가 쇼핑 중 선택 방문",
+      "query": "バースデイ・バー 天神地下街",
+      "sources": [
+        [
+          "공식 매장·관광 안내",
+          "https://www.tenchika.com/shop/birthdaybar/"
+        ]
+      ],
+      "required": false
+    },
+    {
+      "name": "Standard Products 하카타",
+      "local": "Standard Products 博多バスターミナル店",
+      "kind": "생활·주방잡화",
+      "area": "하카타역",
+      "xy": [
+        33.5902,
+        130.4207
+      ],
+      "address": "하카타구 하카타에키추오가이 2-1 하카타 버스터미널 5층",
+      "hours": "09:00~21:00",
+      "open": "09:00",
+      "close": "21:00",
+      "closed": "정기·임시휴무 및 2027년 방문일 운영 확인 필요",
+      "closed_wd": [],
+      "feature": "실용적인 생활 도구와 디자인 잡화",
+      "tip": "하카타역 쇼핑·귀국 전 여유시간에 방문 · 지도 좌표는 건물/권역 기준 추정, 실제 거리는 지도 앱 확인",
+      "stars": 4,
+      "pick": "하카타역 쇼핑·귀국 전 여유시간에 방문",
+      "query": "Standard Products 博多バスターミナル店",
+      "sources": [
+        [
+          "공식 매장·관광 안내",
+          "https://www.daiso-sangyo.co.jp/shop/detail/001656"
+        ]
+      ],
+      "required": false
+    },
+    {
+      "name": "도토리의 숲 유후인점",
+      "local": "どんぐりの森 湯布院店",
+      "kind": "캐릭터·기념품",
+      "area": "유후인",
+      "xy": [
+        33.2661594,
+        131.3612199
+      ],
+      "address": "오이타현 유후시 유후인초 가와카미 3019-1",
+      "hours": "10:00~17:00",
+      "open": "10:00",
+      "close": "17:00",
+      "closed": "정기·임시휴무 및 2027년 방문일 운영 확인 필요",
+      "closed_wd": [],
+      "feature": "지브리 캐릭터의 소품과 선물용 굿즈",
+      "tip": "버스투어 자유시간 안에서 선택; 집합시간 우선 · 지도 좌표는 건물/권역 기준 추정, 실제 거리는 지도 앱 확인",
+      "stars": 4,
+      "pick": "버스투어 자유시간 안에서 선택; 집합시간 우선",
+      "query": "どんぐりの森 湯布院店",
+      "sources": [
+        [
+          "공식 매장·관광 안내",
+          "https://yufuin.gr.jp/spot/spot-1158/"
+        ],
+        [
+          "MapFan 좌표",
+          "https://mapfan.com/spots/S34HY%2CJ%2CT5YER"
+        ]
+      ],
+      "required": false
     }
   ]
 }
