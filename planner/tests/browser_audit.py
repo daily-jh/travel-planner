@@ -238,7 +238,7 @@ def main():
                 # load/error handlers exercise the success path rather than removing
                 # every tile merely because the audit blocks external requests.
                 gsi_requests = []
-                tile_png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=")
+                tile_png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP48OEDAAWkAtFabOJuAAAAAElFTkSuQmCC")
                 def route_request(r):
                     url = urlparse(r.request.url)
                     if url.hostname == "127.0.0.1":
