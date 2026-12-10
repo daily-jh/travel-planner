@@ -1,5 +1,6 @@
 """Build with planner/build.py, then run this file with Playwright Chromium installed."""
 import os
+import base64
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -184,7 +185,10 @@ def exercise_day3_layers(page, base):
     expect(day2).to_be_visible()
     expect(day2.locator(".sm-stack-layer")).to_have_count(0)
     expect(day2.locator("svg[aria-label='유후인 여행 안내도']")).to_be_visible()
-    assert day2.locator("image[data-gsi-src]").count() > 0
+    tiles = day2.locator("svg[aria-label='유후인 여행 안내도'] image[data-gsi-src]")
+    assert tiles.count() > 0
+    expect(tiles.first).to_have_attribute("href", tiles.first.get_attribute("data-gsi-src"))
+    expect(day2.locator(".sm-panel").filter(has=day2.locator("svg[aria-label='유후인 여행 안내도']")).locator(".sm-tile-status")).to_contain_text("실제 지형")
 
 
 def check_password(browser):
@@ -229,7 +233,22 @@ def main():
             for scheme in ["light", "dark"]:
                 ctx = browser.new_context(viewport={"width": width, "height": height}, color_scheme=scheme,
                                           has_touch=width < 1000, reduced_motion="reduce", service_workers="block")
-                ctx.route("**/*", lambda r: r.continue_() if urlparse(r.request.url).hostname == "127.0.0.1" else r.abort())
+                # Test local pages without external network dependencies. Return a
+                # valid tiny PNG only for GSI tile requests, so the production
+                # load/error handlers exercise the success path rather than removing
+                # every tile merely because the audit blocks external requests.
+                gsi_requests = []
+                tile_png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=")
+                def route_request(r):
+                    url = urlparse(r.request.url)
+                    if url.hostname == "127.0.0.1":
+                        r.continue_()
+                    elif url.hostname == "cyberjapandata.gsi.go.jp" and url.path.startswith("/xyz/pale/"):
+                        gsi_requests.append(r.request.url)
+                        r.fulfill(status=200, content_type="image/png", body=tile_png)
+                    else:
+                        r.abort()
+                ctx.route("**/*", route_request)
                 page = ctx.new_page()
                 page.set_default_timeout(6000)
                 errors = []
@@ -242,6 +261,7 @@ def main():
                     assert (SITE / url.split("/travel-planner/")[-1]).is_file(), url
                 exercise(page, base)
                 exercise_day3_layers(page, base)
+                assert gsi_requests, "GSI tile request missing"
                 assert not errors, errors
                 ctx.close()
                 print(width, scheme, "passed", flush=True)
