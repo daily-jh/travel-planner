@@ -133,8 +133,83 @@ def _smooth(xy):
     return d
 
 
+
+def illustrated_map(t, S, L, v, order):
+    """Coordinate-based local illustrations; distant regions never distort city zoom."""
+    e = B.e
+    panels = []
+    for ctx in S.get("map_context", []):
+        matches = lambda xy: km(ctx["center"], xy) <= ctx.get("radius_km", 8)
+        selected = [(k, L[n-1]) for k, n in enumerate(order, 1) if matches(L[n-1]["shop"]["xy"])]
+        if not selected:
+            continue
+        features = [p for p in ctx["points"] if not v or v in p.get("days", [])]
+        if v:
+            route = [p for i, ps in anchors(t, S) if i == v for p in ps if matches(p["xy"])]
+        else:
+            route = []
+        coords = [x["shop"]["xy"] for _, x in selected] + [p["xy"] for p in features]
+        if not coords:
+            continue
+        P, _ = _proj(coords, w=640, h=265, pad=68)
+        g = ['<rect width="640" height="265" rx="12" class="sm-paper"/>']
+        # Park/lake symbols are illustrative, not traced boundary polygons.
+        for p in features:
+            if p["kind"] == "park":
+                x, y = P(p["xy"])
+                g.append(f'<ellipse cx="{x}" cy="{y}" rx="22" ry="14" class="sm-green"/>')
+                g.append(f'<path d="M{x-12},{y+4} Q{x},{y-10} {x+12},{y+4}" class="sm-water"/>')
+        # Transit/visit sequence is a dotted connection, not a navigable route.
+        route_xy = []
+        for p in route:
+            q = P(p["xy"])
+            if 10 <= q[0] <= 630 and 10 <= q[1] <= 255 and (not route_xy or q != route_xy[-1]):
+                route_xy.append(q)
+        if len(route_xy) > 1:
+            g.append(f'<path class="sm-route sm-illustrated-route" d="{_smooth(route_xy)}" pathLength="1"/>')
+        pins = []
+        for k, x in selected:
+            q = P(x["shop"]["xy"])
+            # Radial search keeps crowded pins within the illustration.
+            choices = [(0,0)] + [(r*math.cos(a*math.pi/4),r*math.sin(a*math.pi/4)) for r in (19, 34, 49, 64, 79) for a in range(8)]
+            cand = [(round(q[0]+dx,1),round(q[1]+dy,1)) for dx,dy in choices]
+            loc = next((pt for pt in cand if 17 <= pt[0] <= 623 and 26 <= pt[1] <= 250 and all(math.hypot(pt[0]-a,pt[1]-b)>=18 for a,b in pins)), q)
+            pins.append(loc)
+            if loc != q:
+                g.append(f'<path class="sm-leader" d="M{q[0]},{q[1]} L{loc[0]},{loc[1]}"/>')
+            g.append(f'<g class="sm-pin {"sm-essential" if x["shop"].get("required") else "sm-extra"}" style="--i:{k}" data-open="shop-{x["n"]}" role="button" tabindex="-1" aria-label="{k}. {e(x["shop"]["name"])}">'
+                     f'<circle class="sm-tag" cx="{loc[0]}" cy="{loc[1]}" r="10"/><text class="sm-pin-number" x="{loc[0]}" y="{loc[1]+3.5}">{k}</text></g>')
+        # Reserve pin area, then try several label positions with leaders.
+        used = [(x-11,y-11,x+11,y+11) for x,y in pins]
+        marks, captions = [], []
+        icons = {"hotel":"H", "station":"T", "landmark":"◆", "park":"●"}
+        for p in sorted(features, key=lambda p: {"hotel":0,"station":1,"landmark":2,"park":3}.get(p["kind"],4)):
+            x,y = P(p["xy"])
+            kind = p["kind"]
+            name = p["label"]
+            w = max(37, len(name)*10+10)
+            candidates = [(x+12,y-12),(x-w-12,y-12),(x-w/2,y-27),(x-w/2,y+13),(x+12,y+13),(x-w-12,y+13),(x-w/2,y-44),(x-w/2,y+30)]
+            box = next(((a,b,a+w,b+16) for a,b in candidates if a>=4 and b>=4 and a+w<=636 and b+16<=261 and all(a+w<c or a>d or b+16<z or b>h for c,z,d,h in used)),None)
+            q = B.gmap(p.get("query") or name)
+            marks.append(f'<a href="{e(q)}" target="_blank" rel="noopener" aria-label="{e(name)} 지도"><rect x="{x-7}" y="{y-7}" width="14" height="14" rx="4" class="sm-marker sm-{e(kind)}"/><text class="sm-marker-icon" x="{x}" y="{y+3.5}">{icons.get(kind,"•")}</text><title>{e(name)}</title></a>')
+            if box:
+                a,b,d,h = box
+                used.append(box)
+                captions.append(f'<path class="sm-leader" d="M{x},{y} L{(a+d)/2},{(b+h)/2}"/><text class="sm-context-label" x="{a+4}" y="{b+11}">{e(name)}</text>')
+        # Captions above shop pins, markers above background, keep all links keyboard accessible.
+        g.extend(captions + marks)
+        title = e(ctx["region"])
+        legend = '<div class="sm-legend"><span>H 숙소</span><span>T 역</span><span>◆ 주요 일정</span><span>● 공원·호수</span><span>● 필수 소품샵</span><span>○ 추가 소품샵</span></div>'
+        panels.append(f'<div class="sm-panel"><div class="sm-panel-title"><b>{title}</b><small>북쪽 ↑ · 위치 개략도</small></div>'
+                      f'<div class="sm-canvas"><svg class="sm-svg sm-illustrated" viewBox="0 0 640 265" role="group" aria-label="{title} 여행 안내도">{"".join(g)}</svg></div>'
+                      f'{legend}<p class="sm-context-note">{e(ctx.get("note",""))}</p></div>')
+    return "".join(panels)
+
+
 def svg_map(t, S, L, v, order):
     """v=0 전체, v>=1 그 날. order: 핀 번호를 붙일 가게 번호 순서."""
+    if S.get("map_context"):
+        return illustrated_map(t, S, L, v, order)
     e = B.e
     geo = (t.get("geo") or {})
     center = (geo.get("lat"), geo.get("lon"))
@@ -227,7 +302,7 @@ def section(slug, t, S, L):
         empty = ('<p class="sm-empty">이 날은 동선 근처(걸어서 약 20분 안)에 소품샵이 없어요.'
                  + (f' {theme} 날이에요.' if theme else "") + '</p>') if v and not order else ""
         maps.append(f'<figure class="sm" data-shm="{v}"{"" if v == 0 else " hidden"}>{m}{empty}'
-                    f'<figcaption>{"번호 핀을 누르면 가게가 열려요. 선은 그 날 일정을 차례로 이은 거예요." if v else "번호는 일정 순서에 가까운 차례예요. 날짜를 고르면 그 날 동선 위에 놓아 봐요."}</figcaption></figure>')
+                    f'<figcaption>{"번호 핀은 소품샵 상세, 역·숙소·관광지는 구글 지도에서 열려요. 점선은 일정 순서의 개략 표시예요." if v else "번호는 목록 순서예요. 날짜를 선택하면 해당 지역과 일정 중심으로 표시해요."}</figcaption></figure>')
     rows, dlgs = [], []
     for x in L:
         s, n = x["shop"], x["n"]
@@ -287,7 +362,7 @@ def section(slug, t, S, L):
             '<p class="sh-foot">필수는 우선 확인할 추천 목록이며 확정 일정은 아니에요. 거리·영업시간은 추정이며 방문 전 확인하세요.</p>'
             f'<div class="seg sh-seg" role="tablist" aria-label="날짜별 소품샵">{seg}</div>'
             '<div class="sh-filters"><label>구분 <select data-shfilter><option value="all">전체</option><option value="1">필수 추천</option><option value="0">추가 후보</option></select></label><input type="search" data-shsearch placeholder="매장·지역·종류 검색" aria-label="소품샵 검색"><small data-shcount role="status"></small></div>'
-            f'<details class="sh-map"><summary>동선 개략도 펼치기 · 약 {near_m}분 범위</summary>{"".join(maps)}</details>'
+            f'<details class="sh-map"><summary>지역 안내 지도 · 펼치기</summary>{"".join(maps)}</details>'
             f'<ul class="sh-list" aria-live="polite">{"".join(rows)}</ul>{ex_html}'
             f'<p class="sh-foot">{rich(S.get("note", ""))}</p></details></section>' + "".join(dlgs))
 
