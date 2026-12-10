@@ -2,7 +2,7 @@
 // 날짜를 고르면 그 날 동선 지도로 바꾸고, 목록을 그 날 가까운 순으로 다시 놓는다. 목록·팝업은 빌드 때 다 그려 두고 여기선 보이기만 바꾼다.
 (function(){
   var sec=document.getElementById('shops'); if(!sec) return;
-  var tabs=[].slice.call(sec.querySelectorAll('[data-shv]')), rows=[].slice.call(sec.querySelectorAll('.sh-row')), figs=[].slice.call(sec.querySelectorAll('[data-shm]'));
+  var tabs=[].slice.call(sec.querySelectorAll('.sh-seg [data-shv]')), rows=[].slice.call(sec.querySelectorAll('.sh-row')), figs=[].slice.call(sec.querySelectorAll('[data-shm]'));
   var filter=sec.querySelector("[data-shfilter]"), search=sec.querySelector("[data-shsearch]"), count=sec.querySelector("[data-shcount]"), fold=sec.querySelector(".sh-fold");
   var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var mapFold=sec.querySelector('.sh-map'), activeShop=null;
@@ -65,6 +65,7 @@
   function pick(v,focus){
     v=String(v); var changed=sec.dataset.v!==v; mark(null);
     tabs.forEach(function(b){ var on=b.dataset.shv===v; b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1; if(on&&focus) b.focus(); });
+    sec.querySelectorAll('.sm-day-chips [data-shv]').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.shv===v); });
     figs.forEach(function(f){ var on=f.dataset.shm===v; f.hidden=!on; if(on&&changed)replay(f); });
     rows.forEach(function(r){
       var vs=(r.dataset.vs||"").split(" "), q=(search&&search.value||"").trim().toLowerCase(), show=vs.indexOf(v)>=0&&(!filter||filter.value==="all"||r.dataset.required===filter.value)&&(!q||r.textContent.toLowerCase().includes(q)); r.hidden=!show; if(!show) return;
@@ -78,8 +79,8 @@
     sec.querySelectorAll(".sm-pin").forEach(function(p){p.style.display=visible.has(p.dataset.open)?"":"none";});
     sec.querySelectorAll(".sm-pin-connector").forEach(function(p){p.style.display=visible.has(p.dataset.shopConnector)?"":"none";});
   }
-  sec.addEventListener('click',function(ev){ var b=ev.target.closest('[data-shv]'); if(b) pick(b.dataset.shv); });
-  sec.addEventListener('keydown',function(ev){ var b=ev.target.closest('[data-shv]'); if(!b) return; var i=tabs.indexOf(b), n=tabs.length;
+  sec.addEventListener('click',function(ev){ var b=ev.target.closest('[data-shv]'); if(!b) return; var chip=b.closest('.sm-day-chips'); pick(b.dataset.shv); if(chip){ var nc=sec.querySelector('[data-shm="'+b.dataset.shv+'"] .sm-day-chips [data-shv="'+b.dataset.shv+'"]'); if(nc) nc.focus({preventScroll:true}); } });
+  sec.addEventListener('keydown',function(ev){ var b=ev.target.closest('.sh-seg [data-shv]'); if(!b) return; var i=tabs.indexOf(b), n=tabs.length;
     if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'){ ev.preventDefault(); pick(tabs[(i+(ev.key==='ArrowRight'?1:n-1))%n].dataset.shv,true); }
     else if(ev.key==='Home'||ev.key==='End'){ ev.preventDefault(); pick(tabs[ev.key==='Home'?0:n-1].dataset.shv,true); } });
   // 일정 탭·홈의 '근처 소품샵'에서 오면 그 날로 맞춘다 (화면 이동은 app.js data-goto 가 한다)

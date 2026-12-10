@@ -275,7 +275,11 @@ def illustrated_map(t, S, L, v, order, slug=""):
     e = B.e
     panels = []
     walks = S.get("_walks") or load_walks(slug).get("legs", {})
+    chip_days = sorted({l["day"] for x in L for l in x["links"]})
+    chips_done = False
     for ctx in S.get("map_context", []):
+        if not v and ctx.get("show_in_all") is False:
+            continue  # 유후인처럼 하루만 가는 곳은 그 날짜를 골랐을 때만 지도를 띄운다
         matches = lambda xy: km(ctx["center"], xy) <= ctx.get("radius_km", 8)
         selected = [(k, L[n-1]) for k, n in enumerate(order, 1) if matches(L[n-1]["shop"]["xy"])]
         if not selected:
@@ -302,7 +306,7 @@ def illustrated_map(t, S, L, v, order, slug=""):
 
         if is_layered:
             # 확대 범위: 가게 + 가까운 역·공원 + 그 날 동선. 그림 밖(유후인 등)은 빠진다
-            P, scale_m, scale_px, (fx, fy, fw, fh) = _art_basemap(ctx, shop_coords + [p["xy"] for p in features] + [p["xy"] for p in route])
+            P, scale_m, scale_px, (fx, fy, fw, fh) = _art_basemap(ctx, shop_coords + [p["xy"] for p in features] + ([p["xy"] for p in route] if v else []))
             ver = B.asset_ver(art_file) if os.path.isfile(art_file) else "1"
             # 그림은 지도를 펼칠 때 불러온다 (shops.js). 그림 전체를 놓고 보이는 칸만 잘라 보여 준다
             layer01 = (
@@ -341,10 +345,13 @@ def illustrated_map(t, S, L, v, order, slug=""):
             + '<label><input type="checkbox" checked data-smlayer="landmarks"> 역·공원 라벨</label>'
             '<label><input type="checkbox" data-smlayer="required-only"> 필수 소품샵만</label>'
             '</div>'
-            + ('<div class="sm-day-toggles" role="group" aria-label="겹쳐 볼 날짜">'
-               + "".join(f'<label style="--dc:{DAY_COLORS[(d - 1) % len(DAY_COLORS)]}"><input type="checkbox" checked data-smday="{d}"><i></i>{d}일차</label>' for d in day_keys)
-               + '</div>' if not v and len(day_keys) > 1 else '')
+            # 날짜 칩: 누르면 그 날 지도로 바뀐다 (위 날짜 탭과 같은 동작). 전체는 소품샵 중심에 모든 날 동선을 겹쳐 보여 준다
+            + ('<div class="sm-day-chips" role="group" aria-label="날짜별 지도">'
+               f'<button type="button" data-shv="0" aria-pressed="{str(not v).lower()}"><i></i>전체</button>'
+               + "".join(f'<button type="button" data-shv="{d}" aria-pressed="{str(v == d).lower()}" style="--dc:{DAY_COLORS[(d - 1) % len(DAY_COLORS)]}"><i></i>{d}일차</button>' for d in chip_days)
+               + '</div>' if not chips_done and len(chip_days) > 1 else '')
         )
+        chips_done = True
 
         # Layer 01: Base Map
         g = [f'<rect width="{vw}" height="{vh}" rx="12" class="sm-paper"/>', layer01]
