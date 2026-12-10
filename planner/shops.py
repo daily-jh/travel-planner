@@ -168,7 +168,17 @@ def _basemap(pts, w=720, h=350, pad=54):
     return P, "".join(tiles), length, round(length/mpp,1)
 
 
-def illustrated_map(t, S, L, v, order):
+def _fixed_basemap(nw, se, w=720, h=405):
+    """Project existing shop coordinates into the supplied illustration bounds."""
+    x0, y0 = _mercator(nw)
+    x1, y1 = _mercator(se)
+    def P(p):
+        x, y = _mercator(p)
+        return round((x-x0)*w/(x1-x0), 1), round((y-y0)*h/(y1-y0), 1)
+    return P
+
+
+def illustrated_map(t, S, L, v, order, slug=""):
     """Coordinate-based local illustrations; distant regions never distort city zoom."""
     e = B.e
     panels = []
@@ -189,15 +199,27 @@ def illustrated_map(t, S, L, v, order):
         else:
             route = []
         coords = shop_coords + [p["xy"] for p in features]
-        P, tile_html, scale_m, scale_px = _basemap(coords, pad=50)
-        g = ['<rect width="720" height="350" rx="12" class="sm-paper"/>']
+        bart = ctx.get("basemap_art")
+        bounds = ctx.get("basemap_bounds")
+        art_file = os.path.join(B.ROOT, "trips", slug, bart) if slug and bart else ""
+        is_layered = bool(v in ctx.get("basemap_days", [3]) and bart and bounds and slug and os.path.isfile(art_file))
+        vw, vh = (720, 405) if is_layered else (720, 350)
+        if is_layered:
+            P = _fixed_basemap(bounds["nw"], bounds["se"], w=vw, h=vh)
+            ver = B.asset_ver(art_file)
+            base_layer = f'<g class="sm-layer sm-layer-base" data-layer="base"><image class="sm-custom-basemap" href="{e(bart)}?v={ver}" x="0" y="0" width="{vw}" height="{vh}" preserveAspectRatio="none"/></g>'
+        else:
+            P, tile_html, scale_m, scale_px = _basemap(coords, pad=50)
+        g = [f'<rect width="{vw}" height="{vh}" rx="12" class="sm-paper"/>']
+        route_g, pin_g = [], []
         g.append('<g class="sm-grid" aria-hidden="true">' +
                  "".join(f'<path d="M{x} 0V350"/>' for x in range(32,720,32)) +
                  "".join(f'<path d="M0 {y}H720"/>' for y in range(32,350,32)) + '</g>')
-        g.append(f'<g class="sm-base-tiles" aria-hidden="true">{tile_html}</g>')
+        if not is_layered:
+            g.append(f'<g class="sm-base-tiles" aria-hidden="true">{tile_html}</g>')
         # Park/lake symbols are illustrative, not traced boundary polygons.
         for p in features:
-            if p["kind"] == "park":
+            if not is_layered and p["kind"] == "park":
                 x, y = P(p["xy"])
                 g.append(f'<g class="sm-fallback-park"><ellipse cx="{x}" cy="{y}" rx="26" ry="18" class="sm-green sm-park-halo"/><ellipse cx="{x}" cy="{y}" rx="20" ry="12" class="sm-green"/></g>')
                 g.append(f'<path d="M{x-12},{y+4} Q{x},{y-10} {x+12},{y+4}" class="sm-water sm-fallback-park"/>')
@@ -205,14 +227,16 @@ def illustrated_map(t, S, L, v, order):
         route_xy = []
         for p in route:
             q = P(p["xy"])
-            if 10 <= q[0] <= 710 and 10 <= q[1] <= 340 and (not route_xy or q != route_xy[-1]):
+            if 10 <= q[0] <= vw-10 and 10 <= q[1] <= vh-10 and (not route_xy or q != route_xy[-1]):
                 route_xy.append(q)
         if len(route_xy) > 1:
             path = _smooth(route_xy)
-            g.append(f'<g class="sm-visit-route"><path class="sm-route sm-route-under" d="{path}" pathLength="1"/><path class="sm-route sm-illustrated-route" d="{path}" pathLength="1"/><path class="sm-route sm-route-flow" d="{path}" pathLength="1"/>')
+            route_g.append(f'<g class="sm-visit-route"><path class="sm-route sm-route-under" d="{path}" pathLength="1"/><path class="sm-route sm-illustrated-route" d="{path}" pathLength="1"/><path class="sm-route sm-route-flow" d="{path}" pathLength="1"/>')
             for q in (route_xy[0],route_xy[-1]):
-                g.append(f'<circle class="sm-route-end" cx="{q[0]}" cy="{q[1]}" r="4.5"/>')
-            g.append('</g>')
+                route_g.append(f'<circle class="sm-route-end" cx="{q[0]}" cy="{q[1]}" r="4.5"/>')
+            route_g.append('</g>')
+        if not is_layered:
+            g.extend(route_g)
         pins = []
         reserved = [P(p["xy"]) for p in features]
         for k, x in selected:
@@ -220,11 +244,11 @@ def illustrated_map(t, S, L, v, order):
             # Radial search keeps crowded pins within the illustration.
             choices = [(0,0)] + [(r*math.cos(a*math.pi/4),r*math.sin(a*math.pi/4)) for r in (24, 40, 56, 72, 88, 104) for a in range(8)]
             cand = [(round(q[0]+dx,1),round(q[1]+dy,1)) for dx,dy in choices]
-            loc = next((pt for pt in cand if 17 <= pt[0] <= 703 and 30 <= pt[1] <= 330 and all(((pt[0]-a)/25)**2 + ((pt[1]-b)/34)**2 >= 1 for a,b in pins) and all(math.hypot(pt[0]-a,pt[1]-b)>=20 for a,b in reserved)), q)
+            loc = next((pt for pt in cand if 17 <= pt[0] <= vw-17 and 30 <= pt[1] <= vh-20 and all(((pt[0]-a)/25)**2 + ((pt[1]-b)/34)**2 >= 1 for a,b in pins) and all(math.hypot(pt[0]-a,pt[1]-b)>=20 for a,b in reserved)), q)
             pins.append(loc)
             if loc != q:
-                g.append(f'<g class="sm-pin-connector" data-shop-connector="shop-{x["n"]}"><path class="sm-leader" d="M{q[0]},{q[1]} L{loc[0]},{loc[1]}"/><circle class="sm-anchor-dot" cx="{q[0]}" cy="{q[1]}" r="2.5"/></g>')
-            g.append(f'<g class="sm-pin {"sm-essential" if x["shop"].get("required") else "sm-extra"}" style="--i:{k}" data-open="shop-{x["n"]}" role="button" tabindex="-1" aria-label="{k}. {e(x["shop"]["name"])}">'
+                pin_g.append(f'<g class="sm-pin-connector" data-shop-connector="shop-{x["n"]}"><path class="sm-leader" d="M{q[0]},{q[1]} L{loc[0]},{loc[1]}"/><circle class="sm-anchor-dot" cx="{q[0]}" cy="{q[1]}" r="2.5"/></g>')
+            pin_g.append(f'<g class="sm-pin {"sm-essential" if x["shop"].get("required") else "sm-extra"}" style="--i:{k}" data-open="shop-{x["n"]}" role="button" tabindex="-1" aria-label="{k}. {e(x["shop"]["name"])}">'
                      f'<g class="sm-pin-art" transform="translate({loc[0]} {loc[1]})"><g class="sm-pin-motion"><ellipse class="sm-pin-halo" cy="-8" rx="17" ry="18"/><path class="sm-tag" d="M0 1 C-3 -4 -12 -10 -12 -18 A12 12 0 0 1 12 -18 C12 -10 3 -4 0 1 Z"/><text class="sm-pin-number" y="-14.4">{k}</text></g></g><title>{e(x["shop"]["name"])}</title></g>')
         # Reserve pin area, then try several label positions with leaders.
         used = [(x-13,y-31,x+13,y+3) for x,y in pins]
@@ -241,7 +265,7 @@ def illustrated_map(t, S, L, v, order):
             name = p["label"]
             w = max(37, len(name)*10+10)
             candidates = [(x+12,y-12),(x-w-12,y-12),(x-w/2,y-27),(x-w/2,y+13),(x+12,y+13),(x-w-12,y+13),(x-w/2,y-44),(x-w/2,y+30)]
-            box = next(((a,b,a+w,b+16) for a,b in candidates if a>=4 and b>=4 and a+w<=716 and b+16<=346 and all(a+w<c or a>d or b+16<z or b>h for c,z,d,h in used)),None)
+            box = next(((a,b,a+w,b+16) for a,b in candidates if a>=4 and b>=4 and a+w<=vw-4 and b+16<=vh-4 and all(a+w<c or a>d or b+16<z or b>h for c,z,d,h in used)),None)
             q = B.gmap(p.get("query") or name)
             marks.append(f'<a href="{e(q)}" target="_blank" rel="noopener" aria-label="{e(name)} 지도" class="sm-place-link"><g transform="translate({x} {y})"><rect x="-8" y="-8" width="16" height="16" rx="5" class="sm-marker sm-{e(kind)}"/><g class="sm-marker-glyph">{icons.get(kind,"")}</g></g><title>{e(name)}</title></a>')
             if box:
@@ -249,21 +273,42 @@ def illustrated_map(t, S, L, v, order):
                 used.append(box)
                 captions.append(f'<path class="sm-leader" d="M{x},{y} L{(a+d)/2},{(b+h)/2}"/><rect class="sm-label-bg" x="{a}" y="{b}" width="{d-a}" height="{h-b}" rx="4"/><text class="sm-context-label" x="{a+4}" y="{b+11}">{e(name)}</text>')
         # Captions above shop pins, markers above background, keep all links keyboard accessible.
-        g.extend(captions + marks)
-        unit = f"{scale_m/1000:g} km" if scale_m >= 1000 else f"{scale_m} m"
-        g.append(f'<g class="sm-map-chrome" aria-hidden="true"><g class="sm-compass" transform="translate(688 25)"><circle r="14"/><path d="M0 -8L4 5L0 2L-4 5Z"/><text y="-17" text-anchor="middle">N</text></g><g class="sm-scale" transform="translate(16 328)"><rect x="-6" y="-13" width="{scale_px+12}" height="30" rx="5"/><path d="M0 0V4H{scale_px}V0"/><text x="{scale_px/2}" y="-3" text-anchor="middle">{unit}</text></g></g>')
+        if not is_layered:
+            g.extend(pin_g + captions + marks)
+            unit = f"{scale_m/1000:g} km" if scale_m >= 1000 else f"{scale_m} m"
+            g.append(f'<g class="sm-map-chrome" aria-hidden="true"><g class="sm-compass" transform="translate(688 25)"><circle r="14"/><path d="M0 -8L4 5L0 2L-4 5Z"/><text y="-17" text-anchor="middle">N</text></g><g class="sm-scale" transform="translate(16 328)"><rect x="-6" y="-13" width="{scale_px+12}" height="30" rx="5"/><path d="M0 0V4H{scale_px}V0"/><text x="{scale_px/2}" y="-3" text-anchor="middle">{unit}</text></g></g>')
         title = e(ctx["region"])
         legend = '<div class="sm-legend"><span class="sm-leg-hotel">숙소</span><span class="sm-leg-station">역</span><span class="sm-leg-landmark">주요 일정</span><span class="sm-leg-park">공원·호수</span><span class="sm-leg-required">필수 소품샵</span><span class="sm-leg-extra">추가 소품샵</span></div>'
-        panels.append(f'<div class="sm-panel"><div class="sm-panel-title"><b>{title}</b><small>북쪽 ↑ · 지도 / 일정 동선</small></div>'
-                      f'<div class="sm-canvas"><svg class="sm-svg sm-illustrated" viewBox="0 0 720 350" role="group" aria-label="{title} 여행 안내도">{"".join(g)}</svg></div><div class="sm-map-meta"><span class="sm-tile-status" aria-live="polite">지도를 열면 배경을 불러와요.</span><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">지도: 일본 국토지리원 (GSI)</a></div><div class="sm-hoverline" aria-hidden="true">번호를 선택하면 매장 상세가 열려요.</div>'
-                      f'{legend}<p class="sm-context-note">{e(ctx.get("note",""))}</p></div>')
+        if is_layered:
+            def layer_svg(kind, content, label):
+                return f'<svg class="sm-svg sm-illustrated sm-layered-16x9 sm-stack-layer sm-stack-{kind}" viewBox="0 0 {vw} {vh}" role="group" aria-label="{label}">{content}</svg>'
+            canvas = ('<div class="sm-canvas sm-layer-stack" aria-label="4계층 적층 지도">' +
+                      layer_svg("base", base_layer, "커스텀 베이스 지도") +
+                      layer_svg("routes", '<g class="sm-layer sm-layer-routes" data-layer="routes">'+"".join(route_g)+'</g>', "일정 동선") +
+                      layer_svg("landmarks", '<g class="sm-layer sm-layer-landmarks" data-layer="landmarks">'+"".join(captions+marks)+'</g>', "주요 장소 라벨") +
+                      layer_svg("pins", '<g class="sm-layer sm-layer-pins" data-layer="pins">'+"".join(pin_g)+'</g>', "소품샵 매장 핀") + '</div>')
+            toggles = ('<div class="sm-layer-toggles" role="group" aria-label="지도 레이어 표시 설정">'
+                       '<label><input type="checkbox" checked data-smlayer="routes"> 일정 동선</label>'
+                       '<label><input type="checkbox" checked data-smlayer="landmarks"> 역·공원 라벨</label>'
+                       '<label><input type="checkbox" data-smlayer="required-only"> 필수 소품샵만</label></div>')
+            meta = '<div class="sm-map-meta"><span>나노바나나 일러스트 · 실제 지형과 차이가 있을 수 있어요.</span><span>16:9 개략 좌표 · 지리 정합 미검증</span></div>'
+            note = "지도 이미지는 일러스트입니다. 핀은 기존 경위도에 따라 배치했으나 이미지 지형과의 정합성은 검증되지 않았어요. 실제 이동은 상세 구글 지도를 확인하세요."
+        else:
+            canvas = f'<div class="sm-canvas"><svg class="sm-svg sm-illustrated" viewBox="0 0 {vw} {vh}" role="group" aria-label="{title} 여행 안내도">{"".join(g)}</svg></div>'
+            toggles = ""
+            meta = '<div class="sm-map-meta"><span class="sm-tile-status" aria-live="polite">지도를 열면 배경을 불러와요.</span><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">지도: 일본 국토지리원 (GSI)</a></div>'
+            note = ctx.get("note","")
+        panel_cls = "sm-panel is-layered" if is_layered else "sm-panel"
+        panels.append(f'<div class="{panel_cls}"><div class="sm-panel-title"><b>{title}</b><small>{"4계층 적층 지도 (16:9)" if is_layered else "북쪽 ↑ · 지도 / 일정 동선"}</small></div>'
+                      f'{toggles}{canvas}{meta}<div class="sm-hoverline" aria-hidden="true">번호를 선택하면 매장 상세가 열려요.</div>'
+                      f'{legend}<p class="sm-context-note">{e(note)}</p></div>')
     return "".join(panels)
 
 
-def svg_map(t, S, L, v, order):
+def svg_map(t, S, L, v, order, slug=""):
     """v=0 전체, v>=1 그 날. order: 핀 번호를 붙일 가게 번호 순서."""
     if S.get("map_context"):
-        return illustrated_map(t, S, L, v, order)
+        return illustrated_map(t, S, L, v, order, slug=slug)
     e = B.e
     geo = (t.get("geo") or {})
     center = (geo.get("lat"), geo.get("lon"))
@@ -351,7 +396,7 @@ def section(slug, t, S, L):
         else:
             order = [x["n"] for x in sorted(L, key=lambda x: (min([l["day"] for l in x["links"]] or [99]), x["best"]["km"] if x["best"] else 99))]
         orders[v] = order
-        m = svg_map(t, S, L, v, order)
+        m = svg_map(t, S, L, v, order, slug=slug)
         theme = e(t["days"][v - 1]["theme"]) if v else ""
         empty = ('<p class="sm-empty">이 날은 동선 근처(걸어서 약 20분 안)에 소품샵이 없어요.'
                  + (f' {theme} 날이에요.' if theme else "") + '</p>') if v and not order else ""

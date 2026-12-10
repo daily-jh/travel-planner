@@ -62,6 +62,7 @@
       if(!still&&changed){ r.classList.remove('in'); void r.offsetWidth; r.style.setProperty('--d',Math.min(8,(+(ctx&&ctx.dataset.pos)||1))); r.classList.add('in'); }
     });
     sec.dataset.v=v;
+    if(filter) sec.querySelectorAll('[data-smlayer="required-only"]').forEach(function(el){el.checked=filter.value==='1';});
     if(count) count.textContent=rows.filter(function(r){return !r.hidden;}).length+"곳";
     var visible=new Set(rows.filter(function(r){return !r.hidden;}).map(function(r){return "shop-"+r.dataset.shop;}));
     sec.querySelectorAll(".sm-pin").forEach(function(p){p.style.display=visible.has(p.dataset.open)?"":"none";});
@@ -88,5 +89,16 @@
     });
   }
   document.addEventListener('tp-plan',boardNear); boardNear();
+  sec.addEventListener('change',function(ev){
+    var chk=ev.target.closest('[data-smlayer]'); if(!chk) return;
+    var panel=chk.closest('.sm-panel'); if(!panel) return;
+    var kind=chk.dataset.smlayer;
+    if(kind==='routes'||kind==='landmarks'){
+      var layer=panel.querySelector('.sm-stack-'+kind);
+      if(layer) layer.style.display=chk.checked?'':'none';
+    }else if(kind==='required-only'&&filter){
+      filter.value=chk.checked?'1':'all';pick(sec.dataset.v||'0');
+    }
+  });
   pick('0');
 })();

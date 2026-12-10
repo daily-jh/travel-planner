@@ -80,6 +80,29 @@ class ShopsTest(unittest.TestCase):
         self.assertNotIn("후쿠오카 타워", html4)
         self.assertIn("하카타역", html4)
 
+    def test_day3_layered_asset_and_scope(self):
+        asset = PLANNER.parent / "trips" / SLUG / "fukuoka-day3-basemap.png"
+        self.assertTrue(asset.is_file(), "Missing original custom PNG; upload before merge")
+        with asset.open("rb") as f:
+            header = f.read(24)
+        self.assertEqual(header[:8], b"\\x89PNG\\r\\n\\x1a\\n")
+        w, h = int.from_bytes(header[16:20], "big"), int.from_bytes(header[20:24], "big")
+        self.assertEqual(w*9, h*16)
+        L = shops.link(self.t, self.S)
+        all_ids = [x["n"] for x in L]
+        overview = shops.svg_map(self.t, self.S, L, 0, all_ids, slug=SLUG)
+        self.assertNotIn("fukuoka-day3-basemap.png", overview)
+        self.assertIn("유후인 여행 안내도", overview)
+        self.assertIn("data-gsi-src=", overview)
+        ids3 = [x["n"] for x in L if any(l["day"] == 3 for l in x["links"])]
+        html = shops.svg_map(self.t, self.S, L, 3, ids3, slug=SLUG)
+        self.assertEqual(html.count("sm-stack-layer sm-stack-"), 4)
+        self.assertEqual(html.count('data-open="shop-'), len(ids3))
+        self.assertIn("fukuoka-day3-basemap.png", html)
+        self.assertNotIn("data-gsi-src=", html)
+        for kind in ("routes", "landmarks", "required-only"):
+            self.assertIn(f'data-smlayer="{kind}"', html)
+
     def test_closed_weekday_is_not_linked(self):
         S = copy.deepcopy(self.S)
         loft = next(s for s in S["shops"] if s["name"] == "텐진 로프트")

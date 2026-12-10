@@ -193,3 +193,5 @@ python planner/build.py && node planner/tools/render-assets.js 2027-10-osaka
 - 지도 배경: 일본 국토지리원(GSI) 담색 지도 타일을 Web Mercator 좌표로 배치. 지도 섹션을 열 때만 현재 표시 권역의 타일을 요청하며 API 키 불필요. 출처 링크 유지. 실패 시 기존 개략 배경·핀·목록 유지. 물방울 핀과 일정 방문 순서 곡선은 별도 SVG 오버레이이며 실제 보행 경로가 아니다.
 
 - 소품샵 지도 확대 범위는 해당 날짜/권역의 소품샵과 850m 이내 주요 시설에 맞춘다. 먼 관광지 및 해안선 강제 확장은 하지 않으며 전체 여행 일정 지도에는 영향을 주지 않는다.
+
+- Day3 선택 지도 커스텀 이미지: `basemap_art` (여행 폴더 내 PNG), `basemap_bounds` (NW/SE 경위도, 제공된 개략 범위), `basemap_days: [3]`. PNG 미존재 시 GSI fallback. 16:9 4개 absolute SVG 레이어는 동일 좌표계를 공유하며 기존 ID/팝업/필터를 유지. 일러스트 지리 정합은 미검증 상태로 안내, 실제 길찾기에는 사용하지 않음.
