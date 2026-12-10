@@ -757,7 +757,7 @@ def render_trip(slug, t):
             pname = plain(b["place"])
             pid = next((v for k, v in pl_ids.items() if k in pname or (pname and pname.split()[0] in k)), "")
             w(f'<tr class="tap" data-open="{bid}" tabindex="0"><td class="time">{e(b["time"])}</td><td class="cat"><span class="tag {TYPE_CLS.get(b["type"], "act")}">{e(b["type"])}</span></td>'
-              f'<td class="place">{rich(b["place"])}{"".join(f"<span class=\'fl {k}\'>{v}</span>" for k, v in flags(b))}{live.alert_badge(b)}{shops.block_near(SL, i, bid, pname)}</td><td>{rich(b["what"])}</td><td class="move">{rich(b["move"])}</td><td class="note">{rich(b["note"])}</td></tr>')
+              f'<td class="place">{rich(b["place"])}{"".join(f"<span class=\'fl {k}\'>{v}</span>" for k, v in flags(b))}{live.alert_badge(b)}{shops.block_near(SL, i, bid, pname, b.get("id"))}</td><td>{rich(b["what"])}</td><td class="move">{rich(b["move"])}</td><td class="note">{rich(b["note"])}</td></tr>')
             rows = [("할 일", b["what"]), ("이동·소요", b["move"]), ("메모", b["note"])]
             inner = live.block_extra(b) + '<dl class="kv">' + "".join(f"<dt>{k}</dt><dd>{rich(v)}</dd>" for k, v in rows if plain(v) not in ("", "-")) + "</dl>"
             btns = []
@@ -1136,6 +1136,13 @@ def main():
         lmi = (t.get("landmark") or {}).get("art")
         if lmi and os.path.isfile(os.path.join(tdir, slug, lmi)):
             shutil.copy(os.path.join(tdir, slug, lmi), os.path.join(od, os.path.basename(lmi)))
+        sh_data = shops.load(slug)
+        if sh_data:
+            for ctx in sh_data.get("map_context", []):
+                bart = ctx.get("basemap_art")
+                if bart and os.path.isfile(os.path.join(tdir, slug, bart)):
+                    shutil.copy(os.path.join(tdir, slug, bart), os.path.join(od, os.path.basename(bart)))
+                    extra_pre.append(f"trips/{slug}/{os.path.basename(bart)}")
         ics, n = render_ics(slug, t)
         open(os.path.join(od, "calendar.ics"), "w", encoding="utf-8", newline="").write(ics)
         for fn, body in ({} if t.get("schedule_status") == "hold" else deadlines.remind_files(slug, t)).items():

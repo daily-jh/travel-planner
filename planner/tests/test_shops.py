@@ -59,11 +59,83 @@ class ShopsTest(unittest.TestCase):
         self.assertGreater(scale_px, 0)
         L = shops.link(self.t, self.S)
         order = [x["n"] for x in L]
-        html = shops.svg_map(self.t, self.S, L, 0, order)
+        html = shops.svg_map(self.t, self.S, L, 0, order, slug=SLUG)
         self.assertEqual(html.count('class="sm-pin-motion"'), 24)
         self.assertIn("지도: 일본 국토지리원 (GSI)", html)
         order3 = [x["n"] for x in L if any(l["day"] == 3 for l in x["links"])]
-        self.assertIn("sm-route-flow", shops.svg_map(self.t, self.S, L, 3, order3))
+        html3 = shops.svg_map(self.t, self.S, L, 3, order3, slug=SLUG)
+        self.assertIn("sm-route-flow", html3)
+        self.assertIn('viewBox="0 0 720 405"', html3)
+        self.assertIn("fukuoka-city-basemap.webp", html3)
+        self.assertIn("data-art-src=", html3)
+        self.assertIn('data-layer="base"', html3)
+        self.assertIn('data-layer="routes"', html3)
+        self.assertIn('data-layer="landmarks"', html3)
+        self.assertIn('data-layer="pins"', html3)
+        self.assertIn('data-smlayer="routes"', html3)
+        self.assertIn('data-smlayer="landmarks"', html3)
+        self.assertIn('data-smlayer="required-only"', html3)
+
+    def test_art_basemap_calibration(self):
+        ctx = self.S["map_context"][0]
+        F, m_per_px, resid = shops._fit_affine(ctx["basemap_control"]["points"])
+        self.assertLess(resid, 200)
+        self.assertGreater(m_per_px, 1)
+        x, y = F([33.5897, 130.4207])
+        self.assertLess(abs(x - 2280), 40)
+        self.assertLess(abs(y - 720), 40)
+
+    def test_art_basemap_day_pins_inside_canvas(self):
+        import re
+        L = shops.link(self.t, self.S)
+        for d in (1, 2, 3, 4):
+            order = [x["n"] for x in L if any(l["day"] == d for l in x["links"])]
+            if not order:
+                continue
+            html = shops.svg_map(self.t, self.S, L, d, order, slug=SLUG)
+            for tx, ty in re.findall(r'class="sm-pin[^"]*"[^>]*transform="translate\(([-\d.]+)[ ,]([-\d.]+)\)', html):
+                self.assertTrue(0 <= float(tx) <= 720 and 0 <= float(ty) <= 405, (d, tx, ty))
+
+    def test_walk_routes_follow_roads_with_times(self):
+        walks = shops.load_walks(SLUG).get("legs", {})
+        legs = [ab for d, pairs in shops.route_legs(self.t, self.S) if d == 3 for ab in pairs]
+        self.assertTrue(legs)
+        for a, b in legs:
+            leg = walks.get(shops.leg_key(a, b))
+            self.assertIsNotNone(leg, "planner/walk_routes.py 를 다시 돌려 주세요")
+            self.assertGreater(len(leg["line"]), 2)
+        L = shops.link(self.t, self.S)
+        order3 = [x["n"] for x in L if any(l["day"] == 3 for l in x["links"])]
+        html3 = shops.svg_map(self.t, self.S, L, 3, order3, slug=SLUG)
+        self.assertIn('class="sm-walk-tag', html3)
+        self.assertIn("sm-walk-chain", html3)
+        self.assertIn("약 ", html3)
+        self.assertIn("OpenStreetMap", html3)
+
+    def test_block_near_matches_trip_block_ids(self):
+        # link()는 trip.json 블록 id, 일정 표·보드는 blk-i-j 를 쓴다: 둘 다 맞아야 보드 카드에 '근거리 소품샵'이 뜬다
+        L = shops.link(self.t, self.S)
+        hits = 0
+        for i, d in enumerate(self.t["days"], 1):
+            for j, b in enumerate(d["blocks"], 1):
+                if shops.block_near(L, i, f"blk-{i}-{j}", "", b.get("id")):
+                    hits += 1
+        self.assertGreaterEqual(hits, 10)
+
+    def test_shop_map_focus_excludes_distant_landmarks(self):
+        L = shops.link(self.t, self.S)
+        order = [x["n"] for x in L]
+        html = shops.svg_map(self.t, self.S, L, 0, order)
+        self.assertNotIn("후쿠오카 타워", html)
+        self.assertNotIn("오호리공원역", html)
+        self.assertIn("하카타역", html)
+        self.assertIn("텐진역", html)
+        self.assertIn("야쿠인역", html)
+        self.assertEqual(html.count('data-open="shop-'), 24)
+        order4 = [x["n"] for x in L if any(l["day"] == 4 for l in x["links"])]
+        html4 = shops.svg_map(self.t, self.S, L, 4, order4)
+        self.assertNotIn("후쿠오카 타워", html4)
+        self.assertIn("하카타역", html4)
 
     def test_closed_weekday_is_not_linked(self):
         S = copy.deepcopy(self.S)
