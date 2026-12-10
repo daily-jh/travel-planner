@@ -10,6 +10,16 @@
     if(!f||!mapFold||!mapFold.open||(fold&&!fold.open))return;
     f.querySelectorAll('.sm-panel').forEach(function(panel){
       if(panel.dataset.tilesStarted)return;
+      var art=panel.querySelector('image[data-art-src]');
+      if(art){
+        panel.dataset.tilesStarted='1';
+        var st=panel.querySelector('.sm-tile-status');
+        if(st)st.textContent='그림 지도 불러오는 중…';
+        art.addEventListener('load',function(){panel.classList.add('sm-basemap-ready');if(st)st.textContent='곡선은 일정 순서예요';},{once:true});
+        art.addEventListener('error',function(){art.remove();if(st)st.textContent='그림 지도를 불러오지 못했어요. 핀과 일정은 볼 수 있어요.';},{once:true});
+        art.setAttribute('href',art.dataset.artSrc);
+        return;
+      }
       var tiles=Array.from(panel.querySelectorAll('image[data-gsi-src]')),status=panel.querySelector('.sm-tile-status'),done=0,failed=0;
       if(!tiles.length)return;
       panel.dataset.tilesStarted='1';
@@ -88,5 +98,17 @@
     });
   }
   document.addEventListener('tp-plan',boardNear); boardNear();
+  
+  sec.addEventListener('change',function(ev){
+    var chk=ev.target.closest('[data-smlayer]'); if(!chk) return;
+    var panel=chk.closest('.sm-panel'); if(!panel) return;
+    var kind=chk.dataset.smlayer;
+    if(kind==='routes'){ var rg=panel.querySelector('.sm-layer-routes'); if(rg) rg.style.display=chk.checked?'':'none'; }
+    else if(kind==='landmarks'){ var lg=panel.querySelector('.sm-layer-landmarks'); if(lg) lg.style.display=chk.checked?'':'none'; }
+    else if(kind==='required-only'){ if(filter){ filter.value=chk.checked?'1':'all'; pick(sec.dataset.v||'0'); } }
+  });
+  if(filter) filter.addEventListener('change',function(){
+    sec.querySelectorAll('[data-smlayer="required-only"]').forEach(function(el){ el.checked=(filter.value==='1'); });
+  });
   pick('0');
 })();

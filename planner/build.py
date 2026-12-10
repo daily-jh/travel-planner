@@ -1136,6 +1136,13 @@ def main():
         lmi = (t.get("landmark") or {}).get("art")
         if lmi and os.path.isfile(os.path.join(tdir, slug, lmi)):
             shutil.copy(os.path.join(tdir, slug, lmi), os.path.join(od, os.path.basename(lmi)))
+        sh_data = shops.load(slug)
+        if sh_data:
+            for ctx in sh_data.get("map_context", []):
+                bart = ctx.get("basemap_art")
+                if bart and os.path.isfile(os.path.join(tdir, slug, bart)):
+                    shutil.copy(os.path.join(tdir, slug, bart), os.path.join(od, os.path.basename(bart)))
+                    extra_pre.append(f"trips/{slug}/{os.path.basename(bart)}")
         ics, n = render_ics(slug, t)
         open(os.path.join(od, "calendar.ics"), "w", encoding="utf-8", newline="").write(ics)
         for fn, body in ({} if t.get("schedule_status") == "hold" else deadlines.remind_files(slug, t)).items():

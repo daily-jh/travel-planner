@@ -2333,3 +2333,14 @@ a.trip[data-trip-status="past"]:hover,a.trip[data-trip-status="past"]:focus-visi
 @media(prefers-color-scheme:dark){.sm-tile{filter:brightness(.63) saturate(.65)}}
 [data-theme="dark"] .sm-tile{filter:brightness(.63) saturate(.65)}
 [data-theme="light"] .sm-tile{filter:saturate(.72)}
+
+/* 4-Layer Stacked Custom Basemap (Fukuoka Day 3 16:9 Upgrade) */
+.sh-map .sm-illustrated.sm-layered-16x9{aspect-ratio:16/9}
+.sm-custom-basemap{pointer-events:none;transition:filter .2s ease}
+.sm-layer-toggles{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:6px 10px;margin-bottom:8px;border-radius:9px;background:var(--surface2);border:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--ink)}
+.sm-layer-toggles label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none;min-height:28px}
+.sm-layer-toggles input[type="checkbox"]{accent-color:var(--acc);width:14px;height:14px;margin:0}
+.sm-layer{transition:opacity .18s ease}
+@media(prefers-color-scheme:dark){.sm-custom-basemap{filter:brightness(.78) contrast(1.06) saturate(.88)}}
+[data-theme="dark"] .sm-custom-basemap{filter:brightness(.78) contrast(1.06) saturate(.88)}
+[data-theme="light"] .sm-custom-basemap{filter:none}
