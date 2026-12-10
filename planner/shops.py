@@ -153,11 +153,16 @@ def illustrated_map(t, S, L, v, order):
             continue
         P, _ = _proj(coords, w=640, h=265, pad=68)
         g = ['<rect width="640" height="265" rx="12" class="sm-paper"/>']
+        # A quiet coordinate grid, not a fictional street network.
+        g.append('<g class="sm-grid" aria-hidden="true">' +
+                 "".join(f'<path d="M{x} 0V265"/>' for x in range(32,640,32)) +
+                 "".join(f'<path d="M0 {y}H640"/>' for y in range(32,265,32)) + '</g>')
+        g.append('<g class="sm-compass" transform="translate(608 23)" aria-hidden="true"><circle r="13"/><path d="M0 -8L4 5L0 2L-4 5Z"/><text y="-17" text-anchor="middle">N</text></g>')
         # Park/lake symbols are illustrative, not traced boundary polygons.
         for p in features:
             if p["kind"] == "park":
                 x, y = P(p["xy"])
-                g.append(f'<ellipse cx="{x}" cy="{y}" rx="22" ry="14" class="sm-green"/>')
+                g.append(f'<ellipse cx="{x}" cy="{y}" rx="26" ry="18" class="sm-green sm-park-halo"/><ellipse cx="{x}" cy="{y}" rx="20" ry="12" class="sm-green"/>')
                 g.append(f'<path d="M{x-12},{y+4} Q{x},{y-10} {x+12},{y+4}" class="sm-water"/>')
         # Transit/visit sequence is a dotted connection, not a navigable route.
         route_xy = []
@@ -166,7 +171,7 @@ def illustrated_map(t, S, L, v, order):
             if 10 <= q[0] <= 630 and 10 <= q[1] <= 255 and (not route_xy or q != route_xy[-1]):
                 route_xy.append(q)
         if len(route_xy) > 1:
-            g.append(f'<path class="sm-route sm-illustrated-route" d="{_smooth(route_xy)}" pathLength="1"/>')
+            g.append(f'<path class="sm-route sm-route-under" d="{_smooth(route_xy)}" pathLength="1"/><path class="sm-route sm-illustrated-route" d="{_smooth(route_xy)}" pathLength="1"/>')
         pins = []
         for k, x in selected:
             q = P(x["shop"]["xy"])
@@ -178,11 +183,16 @@ def illustrated_map(t, S, L, v, order):
             if loc != q:
                 g.append(f'<path class="sm-leader" d="M{q[0]},{q[1]} L{loc[0]},{loc[1]}"/>')
             g.append(f'<g class="sm-pin {"sm-essential" if x["shop"].get("required") else "sm-extra"}" style="--i:{k}" data-open="shop-{x["n"]}" role="button" tabindex="-1" aria-label="{k}. {e(x["shop"]["name"])}">'
-                     f'<circle class="sm-tag" cx="{loc[0]}" cy="{loc[1]}" r="10"/><text class="sm-pin-number" x="{loc[0]}" y="{loc[1]+3.5}">{k}</text></g>')
+                     f'<g class="sm-pin-art" transform="translate({loc[0]} {loc[1]})"><circle class="sm-pin-halo" r="15"/><circle class="sm-tag" r="10"/><text class="sm-pin-number" y="3.5">{k}</text></g><title>{e(x["shop"]["name"])}</title></g>')
         # Reserve pin area, then try several label positions with leaders.
         used = [(x-11,y-11,x+11,y+11) for x,y in pins]
         marks, captions = [], []
-        icons = {"hotel":"H", "station":"T", "landmark":"◆", "park":"●"}
+        icons = {
+            "hotel": '<path d="M-4 3V-4M-4 0H4V3M-4 -1H-1V-3H-4M-1 0H3V-2H-1"/>',
+            "station": '<rect x="-3.5" y="-4" width="7" height="6" rx="1.5"/><path d="M-2 2L-3 4M2 2L3 4M-3 -1H3"/>',
+            "landmark": '<path d="M-4 3H4M-3 3V-1M3 3V-1M-5 -1L0 -5L5 -1ZM0 -1V3"/>',
+            "park": '<path d="M0 4V1M-4 1L0 -5L4 1Z"/>'
+        }
         for p in sorted(features, key=lambda p: {"hotel":0,"station":1,"landmark":2,"park":3}.get(p["kind"],4)):
             x,y = P(p["xy"])
             kind = p["kind"]
@@ -191,17 +201,17 @@ def illustrated_map(t, S, L, v, order):
             candidates = [(x+12,y-12),(x-w-12,y-12),(x-w/2,y-27),(x-w/2,y+13),(x+12,y+13),(x-w-12,y+13),(x-w/2,y-44),(x-w/2,y+30)]
             box = next(((a,b,a+w,b+16) for a,b in candidates if a>=4 and b>=4 and a+w<=636 and b+16<=261 and all(a+w<c or a>d or b+16<z or b>h for c,z,d,h in used)),None)
             q = B.gmap(p.get("query") or name)
-            marks.append(f'<a href="{e(q)}" target="_blank" rel="noopener" aria-label="{e(name)} 지도"><rect x="{x-7}" y="{y-7}" width="14" height="14" rx="4" class="sm-marker sm-{e(kind)}"/><text class="sm-marker-icon" x="{x}" y="{y+3.5}">{icons.get(kind,"•")}</text><title>{e(name)}</title></a>')
+            marks.append(f'<a href="{e(q)}" target="_blank" rel="noopener" aria-label="{e(name)} 지도" class="sm-place-link"><g transform="translate({x} {y})"><rect x="-8" y="-8" width="16" height="16" rx="5" class="sm-marker sm-{e(kind)}"/><g class="sm-marker-glyph">{icons.get(kind,"")}</g></g><title>{e(name)}</title></a>')
             if box:
                 a,b,d,h = box
                 used.append(box)
-                captions.append(f'<path class="sm-leader" d="M{x},{y} L{(a+d)/2},{(b+h)/2}"/><text class="sm-context-label" x="{a+4}" y="{b+11}">{e(name)}</text>')
+                captions.append(f'<path class="sm-leader" d="M{x},{y} L{(a+d)/2},{(b+h)/2}"/><rect class="sm-label-bg" x="{a}" y="{b}" width="{d-a}" height="{h-b}" rx="4"/><text class="sm-context-label" x="{a+4}" y="{b+11}">{e(name)}</text>')
         # Captions above shop pins, markers above background, keep all links keyboard accessible.
         g.extend(captions + marks)
         title = e(ctx["region"])
-        legend = '<div class="sm-legend"><span>H 숙소</span><span>T 역</span><span>◆ 주요 일정</span><span>● 공원·호수</span><span>● 필수 소품샵</span><span>○ 추가 소품샵</span></div>'
+        legend = '<div class="sm-legend"><span class="sm-leg-hotel">숙소</span><span class="sm-leg-station">역</span><span class="sm-leg-landmark">주요 일정</span><span class="sm-leg-park">공원·호수</span><span class="sm-leg-required">필수 소품샵</span><span class="sm-leg-extra">추가 소품샵</span></div>'
         panels.append(f'<div class="sm-panel"><div class="sm-panel-title"><b>{title}</b><small>북쪽 ↑ · 위치 개략도</small></div>'
-                      f'<div class="sm-canvas"><svg class="sm-svg sm-illustrated" viewBox="0 0 640 265" role="group" aria-label="{title} 여행 안내도">{"".join(g)}</svg></div>'
+                      f'<div class="sm-canvas"><svg class="sm-svg sm-illustrated" viewBox="0 0 640 265" role="group" aria-label="{title} 여행 안내도">{"".join(g)}</svg></div><div class="sm-hoverline" aria-hidden="true">번호를 선택하면 매장 상세가 열려요.</div>'
                       f'{legend}<p class="sm-context-note">{e(ctx.get("note",""))}</p></div>')
     return "".join(panels)
 
