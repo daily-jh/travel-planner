@@ -1851,7 +1851,7 @@ function tpEqualSettlement(summary,names,scale){
   var inp=dlg.querySelector('.find-q'), out=dlg.querySelector('.find-r'), count=dlg.querySelector('.find-count'), category=dlg.querySelector('.find-kind'), idx=null, findLimit=40, composing=false;
   var esc=function(x){ return String(x||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); };
   var norm=tpFindNormalize;
-  var KIND={blk:'일정',pl:'장소',cg:'후보',alt:'플랜 B',tool:'도구',ov:'준비'};
+  var KIND={blk:'일정',pl:'장소',cg:'후보',alt:'플랜 B',tool:'도구',ov:'준비',shop:'소품샵'};
   function build(){
     idx=[];
     document.querySelectorAll('dialog.sheet[id]').forEach(function(d){
