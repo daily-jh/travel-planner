@@ -38,6 +38,15 @@ class ShopsTest(unittest.TestCase):
         self.assertTrue(all(l.get("bid") for x in L for l in x["links"]))
         self.assertIn("sh-fold", shops.section(SLUG, self.t, self.S, L))
 
+    def test_illustrated_map_splits_regions(self):
+        L = shops.link(self.t, self.S)
+        html = shops.svg_map(self.t, self.S, L, 0, [x["n"] for x in L])
+        self.assertIn("후쿠오카 시내 여행 안내도", html)
+        self.assertIn("유후인 여행 안내도", html)
+        self.assertIn("크룸 하카타", html)
+        self.assertIn("하카타역", html)
+        self.assertEqual(html.count('data-open="shop-'), 24)
+
     def test_closed_weekday_is_not_linked(self):
         S = copy.deepcopy(self.S)
         loft = next(s for s in S["shops"] if s["name"] == "텐진 로프트")
