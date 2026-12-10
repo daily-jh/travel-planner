@@ -42,10 +42,12 @@ class ShopsTest(unittest.TestCase):
         L = shops.link(self.t, self.S)
         html = shops.svg_map(self.t, self.S, L, 0, [x["n"] for x in L])
         self.assertIn("후쿠오카 시내 여행 안내도", html)
-        self.assertIn("유후인 여행 안내도", html)
+        self.assertNotIn("유후인 여행 안내도", html)  # 전체 보기엔 유후인 지도를 띄우지 않는다
+        html2 = shops.svg_map(self.t, self.S, L, 2, [x["n"] for x in L if any(l["day"] == 2 for l in x["links"])])
+        self.assertIn("유후인 여행 안내도", html2)
         self.assertIn("크룸 하카타", html)
         self.assertIn("하카타역", html)
-        self.assertEqual(html.count('data-open="shop-'), 24)
+        self.assertEqual(html.count('data-open="shop-'), 23)
 
     def test_real_basemap_projection_and_pins(self):
         P, tiles, scale_m, scale_px = shops._basemap([[33.59,130.39],[33.60,130.42]])
@@ -60,10 +62,11 @@ class ShopsTest(unittest.TestCase):
         L = shops.link(self.t, self.S)
         order = [x["n"] for x in L]
         html = shops.svg_map(self.t, self.S, L, 0, order, slug=SLUG)
-        self.assertEqual(html.count('class="sm-pin-motion"'), 24)
-        self.assertIn("yufuin-basemap.webp", html)
-        # 전체 보기: 날짜별로 겹쳐 보고 켜고 끌 수 있다
-        self.assertIn('data-smday="1"', html)
+        self.assertEqual(html.count('class="sm-pin-motion"'), 23)
+        # 전체 보기: 소품샵 중심, 유후인은 2일차를 골랐을 때만, 지도 위 날짜 칩으로 그 날 지도로
+        self.assertNotIn("yufuin-basemap.webp", html)
+        self.assertIn('class="sm-day-chips"', html)
+        self.assertIn("yufuin-basemap.webp", shops.svg_map(self.t, self.S, L, 2, [x["n"] for x in L if any(l["day"] == 2 for l in x["links"])], slug=SLUG))
         self.assertIn('class="sm-layer sm-layer-routes sm-stops sm-day-layer"', html)
         order3 = [x["n"] for x in L if any(l["day"] == 3 for l in x["links"])]
         html3 = shops.svg_map(self.t, self.S, L, 3, order3, slug=SLUG)
@@ -145,7 +148,7 @@ class ShopsTest(unittest.TestCase):
         self.assertIn("하카타역", html)
         self.assertIn("텐진역", html)
         self.assertIn("야쿠인역", html)
-        self.assertEqual(html.count('data-open="shop-'), 24)
+        self.assertEqual(html.count('data-open="shop-'), 23)
         order4 = [x["n"] for x in L if any(l["day"] == 4 for l in x["links"])]
         html4 = shops.svg_map(self.t, self.S, L, 4, order4)
         self.assertNotIn("후쿠오카 타워", html4)
