@@ -31,6 +31,13 @@ class ShopsTest(unittest.TestCase):
         self.assertEqual([l["day"] for l in L["텐진 로프트"]["links"]], [3])
         self.assertTrue(all(l["walk"] <= shops.walk_min(self.S["near_km"]) for x in L.values() for l in x["links"]))
 
+    def test_required_and_block_links(self):
+        L = shops.link(self.t, self.S)
+        self.assertEqual(sum(bool(x["shop"].get("required")) for x in L), 16)
+        self.assertEqual(len(L), 24)
+        self.assertTrue(all(l.get("bid") for x in L for l in x["links"]))
+        self.assertIn("sh-fold", shops.section(SLUG, self.t, self.S, L))
+
     def test_closed_weekday_is_not_linked(self):
         S = copy.deepcopy(self.S)
         loft = next(s for s in S["shops"] if s["name"] == "텐진 로프트")
