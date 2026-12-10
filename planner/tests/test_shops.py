@@ -1,0 +1,50 @@
+import copy
+import json
+import sys
+import unittest
+from pathlib import Path
+
+PLANNER = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PLANNER))
+import build  # noqa: E402,F401  (shops 가 build 를 쓴다)
+import shops  # noqa: E402
+
+SLUG = "2027-03-fukuoka"
+
+
+class ShopsTest(unittest.TestCase):
+    def setUp(self):
+        self.t = json.load(open(PLANNER.parent / "trips" / SLUG / "trip.json", encoding="utf-8"))
+        self.S = shops.load(SLUG)
+
+    def links(self, S=None):
+        return {x["shop"]["name"]: x for x in shops.link(self.t, S or self.S)}
+
+    def test_trip_is_not_changed(self):
+        before = copy.deepcopy(self.t)
+        shops.link(self.t, self.S)
+        self.assertEqual(before, self.t)
+
+    def test_links_follow_route(self):
+        L = self.links()
+        self.assertEqual([l["day"] for l in L["LAKOLE 캐널시티 하카타점"]["links"]], [1])
+        self.assertEqual([l["day"] for l in L["텐진 로프트"]["links"]], [3])
+        self.assertTrue(all(l["walk"] <= shops.walk_min(self.S["near_km"]) for x in L.values() for l in x["links"]))
+
+    def test_closed_weekday_is_not_linked(self):
+        S = copy.deepcopy(self.S)
+        loft = next(s for s in S["shops"] if s["name"] == "텐진 로프트")
+        loft["closed_wd"] = [0]  # 3일차 3/1 은 월요일
+        x = self.links(S)["텐진 로프트"]
+        self.assertNotIn(3, [l["day"] for l in x["links"]])
+        self.assertIn(3, [c["day"] for c in x["closed"]])
+
+    def test_section_renders_without_times(self):
+        L = shops.link(self.t, self.S)
+        html = shops.section(SLUG, self.t, self.S, L)
+        self.assertIn('id="shops"', html)
+        self.assertEqual(html.count('class="sh-row"'), len(self.S["shops"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

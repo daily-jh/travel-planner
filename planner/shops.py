@@ -1,0 +1,309 @@
+"""소품샵: trips/<폴더>/shops.json 의 가게를 일정 동선 근처에 자동으로 붙인다.
+
+build.py가 부른다. 표준 라이브러리만 쓴다. 화면 동작은 planner/shops.js.
+- 시간은 배정하지 않는다. 날짜마다 '근처 소품샵' 후보로만 붙이고, 기존 일정(trip.json)은 건드리지 않는다.
+- 붙이는 기준: 그 날 일정 장소(이동 줄 제외) 중 가장 가까운 곳과의 직선거리가 near_km(기본 1.2km) 안,
+  그 요일에 정기휴일이 아니어야 한다. 근처 일정 시각이 모두 영업시간 밖이면 경고를 단다.
+- 일정 장소 좌표: shops.json anchors(장소 이름 일부가 맞으면) → 없으면 trip.json areas[줄의 area].
+"""
+import json
+import math
+import os
+import re
+
+import build as B
+
+WALK_KMH = 4.5      # 걷는 속도
+DETOUR = 1.3        # 직선거리 → 실제 걷는 길 보정
+WK = "월화수목금토일"
+STRONG_MIN = 8      # 가장 가까운 날이 아니어도 이만큼 가까우면 그 날에도 붙인다
+
+
+def load(slug):
+    p = os.path.join(B.ROOT, "trips", slug, "shops.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.isfile(p) else None
+
+
+def km(a, b):
+    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 6371 * 2 * math.asin(math.sqrt(h))
+
+
+def walk_min(d):
+    return max(1, round(d * DETOUR / WALK_KMH * 60))
+
+
+def hm(s):
+    m = re.match(r"\s*(\d{1,2}):(\d{2})", s or "")
+    return int(m.group(1)) * 60 + int(m.group(2)) if m else None
+
+
+def anchors(t, S):
+    """[(날짜 번호, [{label, xy, start, bid}])] 이동 줄은 빼고, 좌표를 모르는 줄도 뺀다."""
+    named = S.get("anchors", {})
+    areas = t.get("areas", {})
+    out = []
+    for i, d in enumerate(t["days"], 1):
+        pts = []
+        for j, b in enumerate(d["blocks"], 1):
+            if b["type"] == "이동":
+                continue
+            place = B.plain(b["place"])
+            key = next((k for k in named if k in place or place.startswith(k.split()[0])), None)
+            if key:
+                xy, label = named[key], key
+            elif b.get("area") in areas:
+                xy, label = areas[b["area"]], (f'숙소({b["area"]})' if b["type"] == "숙소" else b["area"])
+            else:
+                continue
+            pts.append({"label": label, "xy": xy, "start": hm(b["time"]), "bid": b.get("id") or f"blk-{i}-{j}"})
+        out.append((i, pts))
+    return out
+
+
+def link(t, S):
+    """가게마다 붙는 날짜 [{day, km, walk, at, warn}] 와 가장 가까운 날(멀어도), 쉬는 날을 계산한다."""
+    near = float(S.get("near_km", 1.2))
+    days = anchors(t, S)
+    res = []
+    for n, s in enumerate(S["shops"], 1):
+        o, c = hm(s.get("open")), hm(s.get("close"))
+        links, closed, best = [], [], None
+        for i, pts in days:
+            wd = B.d_of(t["days"][i - 1]["date"]).weekday()
+            if not pts:
+                continue
+            ds = sorted(((km(s["xy"], p["xy"]), p) for p in pts), key=lambda x: (round(x[0], 3), x[1]["label"].startswith("숙소")))
+            d0, p0 = ds[0]
+            cand = {"day": i, "km": round(d0, 2), "walk": walk_min(d0), "at": p0["label"], "wd": WK[wd]}
+            if best is None or d0 < best["km"]:
+                best = dict(cand)
+            if d0 > near:
+                continue
+            if wd in s.get("closed_wd", []):
+                closed.append(cand)
+                continue
+            # 근처(near 안) 일정 가운데 영업시간 안에 있는 줄이 있으면 그 줄을 기준으로
+            inside = [(d, p) for d, p in ds if d <= near]
+            fit = [(d, p) for d, p in inside if p["start"] is None or o is None or c is None or o - 30 <= p["start"] < c - 20]
+            if fit:
+                d1, p1 = fit[0]
+                cand.update(km=round(d1, 2), walk=walk_min(d1), at=p1["label"], warn="")
+            else:
+                st = min(p["start"] for _, p in inside if p["start"] is not None)
+                cand["warn"] = f'근처 일정 시간({st // 60:02d}:{st % 60:02d}~)엔 닫혀 있을 수 있어요 · 영업 {s.get("open")}~{s.get("close")}'
+            links.append(cand)
+        # 하카타역처럼 날마다 지나가는 곳 때문에 모든 날에 붙지 않게: 가장 가까운 날 + 걸어서 STRONG_MIN분 안이고 시간도 맞는 날만
+        ok = [l for l in links if not l["warn"]]
+        if ok:
+            top = min(l["km"] for l in ok)
+            links = [l for l in ok if l["km"] <= top + 0.05 or l["walk"] <= STRONG_MIN]
+        elif links:
+            links = [min(links, key=lambda l: l["km"])]
+        res.append({"n": n, "shop": s, "links": sorted(links, key=lambda x: x["km"]), "closed": closed, "best": best})
+    return res
+
+
+# ---------------------------------------------------------------- 지도(SVG): 그 날 동선 + 가게 핀
+def _proj(pts, w=600, h=250, pad=34):
+    lat0 = sum(p[0] for p in pts) / len(pts)
+    k = math.cos(math.radians(lat0))
+    xs = [p[1] * k for p in pts]
+    ys = [-p[0] for p in pts]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    span = max(x1 - x0, (y1 - y0) * (w - 2 * pad) / (h - 2 * pad), 0.004)
+    sc = (w - 2 * pad) / span
+    ox = pad + ((w - 2 * pad) - (x1 - x0) * sc) / 2
+    oy = pad + ((h - 2 * pad) - (y1 - y0) * sc) / 2
+    return lambda p: (round(ox + (p[1] * k - x0) * sc, 1), round(oy + (-p[0] - y0) * sc, 1)), sc
+
+
+def _smooth(xy):
+    """점을 부드러운 곡선으로 (Catmull-Rom → 베지어). 손으로 그은 동선 느낌."""
+    if len(xy) < 2:
+        return ""
+    d = f"M{xy[0][0]},{xy[0][1]}"
+    for k in range(len(xy) - 1):
+        p0, p1, p2 = xy[k - 1] if k else xy[k], xy[k], xy[k + 1]
+        p3 = xy[k + 2] if k + 2 < len(xy) else p2
+        c1 = (round(p1[0] + (p2[0] - p0[0]) / 6, 1), round(p1[1] + (p2[1] - p0[1]) / 6, 1))
+        c2 = (round(p2[0] - (p3[0] - p1[0]) / 6, 1), round(p2[1] - (p3[1] - p1[1]) / 6, 1))
+        d += f" C{c1[0]},{c1[1]} {c2[0]},{c2[1]} {p2[0]},{p2[1]}"
+    return d
+
+
+def svg_map(t, S, L, v, order):
+    """v=0 전체, v>=1 그 날. order: 핀 번호를 붙일 가게 번호 순서."""
+    e = B.e
+    geo = (t.get("geo") or {})
+    center = (geo.get("lat"), geo.get("lon"))
+    city = lambda xy: center[0] is None or km(center, xy) < 8
+    shops = [L[n - 1] for n in order]
+    route, labels = [], []
+    if v:
+        for i, pts in anchors(t, S):
+            if i != v:
+                continue
+            for p in pts:
+                if city(p["xy"]) and (not route or route[-1]["xy"] != p["xy"]):
+                    route.append(p)
+    else:
+        used = []
+        for d in t["days"]:
+            for b in d["blocks"]:
+                a = b.get("area")
+                if a in t.get("areas", {}) and a not in used and city(t["areas"][a]):
+                    used.append(a)
+        sx = [x["shop"]["xy"] for x in shops]
+        labels = [(a, t["areas"][a]) for a in used if any(km(t["areas"][a], q) < 1.5 for q in sx)]
+    sxy = [x["shop"]["xy"] for x in shops]
+    # 화면 범위: 가게와, 가게에서 1.5km 안의 일정 장소만. 먼 일정(예: 하카타역)으로 가는 선은 가장자리 밖으로 나간다
+    keep = [p["xy"] for p in route if not sxy or min(km(p["xy"], q) for q in sxy) < 1.5]
+    pts = keep + sxy + [xy for _, xy in labels]
+    if len(pts) < 2:
+        return ""
+    P, sc = _proj(pts)
+    g, placed = [], []
+
+    def label(q, text, dx=7, dy=-7):
+        # 겹치는 이름은 건너뛴다 (먼저 놓은 이름과 가로 60px·세로 14px 안이면)
+        if any(abs(q[0] - a) < 60 and abs(q[1] - b) < 14 for a, b in placed):
+            return ""
+        placed.append(q)
+        return f'<text class="sm-lab" x="{q[0] + dx}" y="{q[1] + dy}">{e(text)}</text>'
+    if route:
+        xy = [P(p["xy"]) for p in route]
+        g.append(f'<path class="sm-route" d="{_smooth(xy)}" pathLength="1"/>')
+        seen = set()
+        for p, q in zip(route, xy):
+            g.append(f'<circle class="sm-stop" cx="{q[0]}" cy="{q[1]}" r="4"/>')
+            if p["label"] not in seen:
+                seen.add(p["label"])
+                g.append(label(q, p["label"]))
+    for a, xy in labels:
+        q = P(xy)
+        g.append(f'<circle class="sm-stop" cx="{q[0]}" cy="{q[1]}" r="3.5"/>' + label(q, a, 6, -6))
+    pins = []
+    for k, x in enumerate(shops, 1):
+        q = P(x["shop"]["xy"])
+        while any(abs(q[0] - a) < 16 and abs(q[1] - b) < 18 for a, b in pins):  # 겹치는 핀은 옆으로 조금 비켜 꽂는다
+            q = (round(q[0] + 15, 1), q[1])
+        pins.append(q)
+        g.append(f'<g class="sm-pin" style="--i:{k}" data-open="shop-{x["n"]}" role="button" tabindex="-1" aria-label="{k}. {e(x["shop"]["name"])}">'
+                 f'<path class="sm-tag" d="M{q[0]},{q[1] + 2} l-9,-11 a11,11 0 1 1 18,0 z"/><text class="sm-no" x="{q[0]}" y="{q[1] - 12.5}">{k}</text></g>')
+    cap = f'{v}일차 동선과 근처 소품샵' if v else '전체 소품샵과 일정 권역'
+    return f'<svg class="sm-svg" viewBox="0 0 600 250" role="group" aria-label="{cap}">{"".join(g)}</svg>'
+
+
+# ---------------------------------------------------------------- 화면
+def _stars(n):
+    return f'<span class="sh-stars" aria-label="AI 별점 {n}점">' + "★" * n + f'<i>{"★" * (5 - n)}</i></span>'
+
+
+def _ai(s):
+    return f'AI 별점 {s["stars"]} · {s["pick"]}' if s.get("stars", 0) >= 4 else ""
+
+
+def section(slug, t, S, L):
+    """장소 탭 '소품샵' 섹션: 날짜 고르기 + 동선 지도 + 가게 목록 + 가게 팝업."""
+    if not S or not L:
+        return ""
+    e, rich = B.e, B.rich
+    nd = len(t["days"])
+    views = [(0, "전체")] + [(i, f"{i}일차") for i in range(1, nd + 1)]
+    counts = {i: sum(1 for x in L if any(l["day"] == i for l in x["links"])) for i in range(1, nd + 1)}
+    seg = "".join(f'<button type="button" role="tab" data-shv="{v}" aria-selected="{str(v == 0).lower()}">{lab}'
+                  + (f'<small>{counts[v]}</small>' if v else f'<small>{len(L)}</small>') + '</button>' for v, lab in views)
+    maps, orders = [], {}
+    for v, _ in views:
+        if v:
+            order = [x["n"] for x in sorted((x for x in L if any(l["day"] == v for l in x["links"])), key=lambda x: next(l["km"] for l in x["links"] if l["day"] == v))]
+        else:
+            order = [x["n"] for x in sorted(L, key=lambda x: (min([l["day"] for l in x["links"]] or [99]), x["best"]["km"] if x["best"] else 99))]
+        orders[v] = order
+        m = svg_map(t, S, L, v, order)
+        theme = e(t["days"][v - 1]["theme"]) if v else ""
+        empty = ('<p class="sm-empty">이 날은 동선 근처(걸어서 약 20분 안)에 소품샵이 없어요.'
+                 + (f' {theme} 날이에요.' if theme else "") + '</p>') if v and not order else ""
+        maps.append(f'<figure class="sm" data-shm="{v}"{"" if v == 0 else " hidden"}>{m}{empty}'
+                    f'<figcaption>{"번호 핀을 누르면 가게가 열려요. 선은 그 날 일정을 차례로 이은 거예요." if v else "번호는 일정 순서에 가까운 차례예요. 날짜를 고르면 그 날 동선 위에 놓아 봐요."}</figcaption></figure>')
+    rows, dlgs = [], []
+    for x in L:
+        s, n = x["shop"], x["n"]
+        ctx = []
+        for v, _ in views:
+            if v == 0:
+                if x["links"]:
+                    days = ", ".join(f'{l["day"]}일차' for l in sorted(x["links"], key=lambda l: l["day"]))
+                    tag, line = f'{min(l["day"] for l in x["links"])}일차', f'{days} 동선 근처'
+                else:
+                    b = x["best"]
+                    tag, line = "멀어요", f'가장 가까운 일정: {b["day"]}일차 {b["at"]} · 걸어서 약 {b["walk"]}분'
+                warn = ""
+            else:
+                l = next((l for l in x["links"] if l["day"] == v), None)
+                if not l:
+                    continue
+                tag, line, warn = f'{l["walk"]}분', f'{l["at"]} 근처 · 걸어서 약 {l["walk"]}분', l.get("warn", "")
+            pos = orders[v].index(n) + 1 if n in orders[v] else 0
+            ctx.append(f'<span class="sh-ctx" data-v="{v}" data-pos="{pos}"{"" if v == 0 else " hidden"}><b class="sh-tag"><i>{pos}</i>{e(tag)}</b>'
+                       f'<span class="sh-at">{e(line)}</span>' + (f'<span class="sh-warn">{e(warn)}</span>' if warn else "") + '</span>')
+        vs = " ".join(str(v) for v, _ in views if v == 0 or any(l["day"] == v for l in x["links"]))
+        off = "".join(f' <em class="sh-off">{c["day"]}일차({c["wd"]}) 휴무</em>' for c in x["closed"])
+        rows.append(f'<li class="sh-row" data-shop="{n}" data-vs="{vs}" style="order:{orders[0].index(n)}">'
+                    f'<button type="button" class="sh-open" data-open="shop-{n}">{"".join(ctx)}'
+                    f'<span class="sh-main"><b class="sh-nm">{e(s["name"])}</b><small>{e(s["kind"])} · {e(s["area"])}</small>'
+                    f'<span class="sh-hr">{rich(re.sub(r"\s*\([^)]*\)", "", s["hours"]))}{off}</span></span>{_stars(s.get("stars", 0))}</button>'
+                    f'{B.pick_bar(s["name"], _ai(s))}</li>')
+        # 가게 팝업
+        near_html = "".join(
+            f'<li><button type="button" class="linkbtn" data-goto="day{l["day"]}">{l["day"]}일차({l["wd"]})</button> {e(l["at"])} 근처 · 걸어서 약 {l["walk"]}분'
+            + (f'<small class="sh-warn">{e(l["warn"])}</small>' if l.get("warn") else "") + '</li>' for l in sorted(x["links"], key=lambda l: l["day"]))
+        near_html += "".join(f'<li class="off">{c["day"]}일차({c["wd"]}) {e(c["at"])} 근처지만 쉬는 날이에요</li>' for c in x["closed"])
+        if not near_html and x["best"]:
+            b = x["best"]
+            near_html = f'<li>일정 근처는 아니에요. 가장 가까운 곳은 {b["day"]}일차 {e(b["at"])} · 걸어서 약 {b["walk"]}분</li>'
+        src = " · ".join(f'<a href="{e(u)}" target="_blank" rel="noopener">{e(lab)}</a>' for lab, u in s.get("sources", []))
+        day0 = x["links"][0]["day"] if x["links"] else 0
+        inner = (f'<div class="sh-head">{_stars(s.get("stars", 0))}<span>{e(s.get("pick", ""))}</span></div>'
+                 f'<h4 class="sh-h4">어느 날 동선 근처인가요</h4><ul class="sh-near">{near_html}</ul>'
+                 f'<p class="sh-note">시간은 비워 뒀어요. 마음에 들면 아래 \'일정에 넣기\'로 직접 넣어요.</p>'
+                 f'<dl class="kv"><dt>주소</dt><dd>{rich(s["address"])}</dd><dt>영업시간</dt><dd>{rich(s["hours"])}</dd><dt>정기휴일</dt><dd>{rich(s["closed"])}</dd>'
+                 f'<dt>특징</dt><dd>{rich(s["feature"])}</dd>' + (f'<dt>팁</dt><dd>{rich(s["tip"])}</dd>' if s.get("tip") else "")
+                 + f'<dt>확인</dt><dd>{e(S.get("checked", ""))} · {src}</dd></dl>'
+                 f'<div class="row"><a class="btn primary" href="{B.gmap(s.get("query") or s["name"])}" target="_blank" rel="noopener">{B.MAP["name"]}에서 보기</a>'
+                 + B.ed_btn(s["name"], s.get("query"), "쇼핑 · " + s["kind"], B.plain(s["hours"]), day0, area=s["area"], group="소품샵")
+                 + (f'<button type="button" class="btn" data-route-day="day{day0}" data-route-query="{e(s.get("query") or s["name"])}" data-route-label="{e(s["name"])}" data-route-href="{e(B.gmap(s.get("query") or s["name"]))}">일정 지도에서 보기</button>' if day0 else "")
+                 + '</div>')
+        dlgs.append(B.sheet(f"shop-{n}", e(s["name"]), e(s.get("local", "")) + " · " + e(s["kind"]), inner))
+    excl = S.get("excluded", [])
+    ex_html = (f'<details class="sh-ex"><summary>가이드에 있었지만 뺀 곳 {len(excl)}</summary><ul>'
+               + "".join(f'<li><b>{e(a)}</b><span>{e(b)}</span></li>' for a, b in excl) + '</ul></details>') if excl else ""
+    near_m = walk_min(float(S.get("near_km", 1.2)))
+    return (f'<section id="shops" class="shops-sec"><h2>{e(S.get("title", "소품샵"))}</h2>'
+            f'<p class="lead">리빙·잡화·편집샵 {len(L)}곳을 일정 장소에서 걸어서 약 {near_m}분 안이면 그 날에 붙였어요. 쉬는 요일이면 붙이지 않고, 시간은 비워 뒀어요.</p>'
+            f'<div class="card sh-card"><div class="seg sh-seg" role="tablist" aria-label="날짜별 소품샵">{seg}</div>{"".join(maps)}</div>'
+            f'<ul class="sh-list" aria-live="polite">{"".join(rows)}</ul>{ex_html}'
+            f'<p class="sh-foot">{rich(S.get("note", ""))}</p></section>' + "".join(dlgs))
+
+
+def day_strip(t, L, i):
+    """일정 탭 날짜 칸: 그 날 근처 소품샵 칩 (시간 없음). 일정 보드 '대안·근처에서 고르기'에도 잡히게 단추를 숨겨 둔다."""
+    if not L:
+        return ""
+    e = B.e
+    xs = sorted(((x, l) for x in L for l in x["links"] if l["day"] == i), key=lambda p: p[1]["km"])
+    if not xs:
+        return ""
+    chips = "".join(
+        f'<button type="button" class="pchip shchip" data-open="shop-{x["n"]}"><span class="nm">{e(x["shop"]["name"])}</span>'
+        f'<span class="cost">{e(l["at"])} · 걸어서 {l["walk"]}분{" · 시간 확인" if l.get("warn") else ""}</span></button>' for x, l in xs)
+    hidden = "".join(B.ed_btn(x["shop"]["name"], x["shop"].get("query"), "쇼핑 · " + x["shop"]["kind"], B.plain(x["shop"]["hours"]), i, area=x["shop"]["area"], group="근처 소품샵") for x, _ in xs)
+    return (f'<div class="sh-strip"><div class="sub">근처 소품샵 {len(xs)}곳 · 시간은 비워 뒀어요</div><div class="pchips">{chips}</div>'
+            f'<div hidden>{hidden}</div><button type="button" class="linkbtn" data-goto="shops" data-shday="{i}">지도에서 보기 ›</button></div>')
+
+
+def home_btn(L, i):
+    n = sum(1 for x in L or [] if any(l["day"] == i for l in x["links"]))
+    return f'<button type="button" class="day-go sh-go" data-goto="shops" data-shday="{i}">근처 소품샵 {n}곳</button>' if n else ""
