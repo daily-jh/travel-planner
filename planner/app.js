@@ -138,6 +138,8 @@ function tpRouteStep(current,delta,count){
     links.forEach(function(a,i){a.addEventListener('click',function(ev){if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;ev.preventDefault();choose(i,true);});});
     step.addEventListener('click',function(ev){var b=ev.target.closest('[data-route-step]');if(!b)return;choose(tpRouteStep(current,Number(b.dataset.routeStep),links.length),false);});
     step.hidden=false;mark(0,links[0].dataset.label);
+    // 지도가 화면에 들어오면 첫 장소로 저절로 불러온다 (지도 불러오기 단추를 누르지 않아도 보이게)
+    if(box&&'IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting&&box.classList.contains('idle')){io.disconnect();choose(current<0?0:current,false);}});},{rootMargin:'200px 0px'});io.observe(box);}
     var pane=card.closest('.daypane');if(pane)controllers[pane.id]=load;
   });
   document.addEventListener('click',function(ev){

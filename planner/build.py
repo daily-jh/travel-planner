@@ -722,7 +722,6 @@ def render_trip(slug, t):
         r = d["route"]
         stops = r["stops"]
         w(f'<div id="day{i}" role="tabpanel" aria-labelledby="date-tab-{i}" class="daypane c-{e(d["color"])}" data-date="{d["date"]}" style="scroll-margin-top:60px"><div class="dayhead"><div class="t">{i}일차 · {md(d["date"])} {e(d["theme"])}</div><div class="s">{rich(d.get("summary", ""))}</div></div><div class="stack">')
-        w(f'<div class="pb-board" data-day="{i}" hidden></div>')
         if r.get("mode") == "driving":
             w(f'<details class="card adjust-day" data-date="{d["date"]}" data-drive="1"><summary><b>주차 위치</b></summary><div class="adjust-parking"></div></details>')
         if stops:
@@ -749,6 +748,8 @@ def render_trip(slug, t):
               f'<div class="mapcap">지도: <b>{e(stops[0]["label"])}</b></div></div>'
               f'<a class="btn mapopen" href="{gmap(stops[0]["query"])}" target="_blank" rel="noopener">{MAP["name"]}에서 선택 장소 열기 ↗</a>'
               '<p class="route-map-note">지도 미리보기는 구글 검색 지도예요. 경로 안내·교통 상황은 외부 지도에서 확인하세요.</p></div></div>')
+        # 하루 동선 지도(구글 임베드)는 일정 보드 위에 둔다. PR #66에서 보드가 지도 위로 올라가 지도가 화면 아래로 밀렸었다.
+        w(f'<div class="pb-board" data-day="{i}" hidden></div>')
         w('<div class="card" style="padding:6px 12px"><table class="blocks"><thead><tr><th>시간</th><th>구분</th><th>장소</th><th>내용</th><th>이동·소요</th><th>비고</th></tr></thead><tbody>')
         pl_ids = {p["name"]: f"pl-{i}-{n}" for n, p in enumerate(d.get("places", []), 1)}
         blk_dlgs = []

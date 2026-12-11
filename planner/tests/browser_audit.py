@@ -1,5 +1,6 @@
 """Build with planner/build.py, then run this file with Playwright Chromium installed."""
 import os
+import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -37,7 +38,9 @@ def exercise(page, base):
     expect(page.locator("dialog[open]")).to_have_count(0)
     page.locator(".tabbar [data-tab=plan]").click()
     route = page.locator(".route-workspace:visible").first
-    route.locator(".map-load").click()
+    route.scroll_into_view_if_needed()
+    # 지도는 화면에 들어오면 저절로 불러온다 (단추는 IntersectionObserver가 없을 때만 남음)
+    expect(route.locator(".mapbox")).not_to_have_class(re.compile(r"\bidle\b"))
     first = route.locator(".mapopen").get_attribute("href")
     route.locator("[data-route-step='1']").click()
     assert first != route.locator(".mapopen").get_attribute("href")
