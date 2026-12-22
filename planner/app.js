@@ -121,6 +121,9 @@ function tpRouteStep(current,delta,count){
     function mark(i,label){
       current=i;
       links.forEach(function(a,j){a.classList.toggle('on',j===i);if(j===i)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+      // 휴대폰에서는 방문 순서가 옆으로 넘기는 한 줄이라, 고른 장소가 보이게 옆으로 맞춘다
+      var ol=links[i]&&links[i].closest('ol');
+      if(ol&&ol.scrollWidth>ol.clientWidth+4){var dx=links[i].getBoundingClientRect().left-ol.getBoundingClientRect().left-12;ol.scrollTo({left:ol.scrollLeft+dx,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
       pos.textContent=(i<0?'별도 장소':(i+1)+' / '+links.length)+' · '+label;
       step.querySelector('[data-route-step="-1"]').disabled=i===0;
       step.querySelector('[data-route-step="1"]').disabled=i===links.length-1;

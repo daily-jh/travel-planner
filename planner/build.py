@@ -1117,7 +1117,7 @@ def render_home(trips):
     soon = sorted([x for x in trips if x[1].get("schedule_status") != "hold"], key=lambda x: x[1]["start"])
     words = [x[1].get("short", "").replace("*", "") for x in soon if " " not in x[1].get("short", "")][-2:][::-1] + ["라멘", "카페", "온천"]
     suggest = "".join(f'<button type="button" data-gs="{e(w_)}">{e(w_)}</button>' for w_ in dict.fromkeys(x for x in words if x))
-    body = f'''<header class="hero"><div class="wrap">
+    body = f'''<header class="hero home-hero"><div class="wrap">
 <div class="topbar">{brand("")}{THEME_BTN}</div>
 <div class="eyebrow">TRAVEL PLANNER</div>
 <h1>우리 여행을 <em>한곳에</em></h1>

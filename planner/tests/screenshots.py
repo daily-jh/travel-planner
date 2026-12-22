@@ -38,6 +38,11 @@ def close_welcome(page):
 def eager(page):
     """loading=lazy 그림도 전체 화면 사진에 나오게 미리 받아 둬요."""
     page.evaluate("document.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager')")
+    h = page.evaluate("document.documentElement.scrollHeight")
+    for y in range(0, h, 700):
+        page.evaluate(f"scrollTo(0,{y})")
+        page.wait_for_timeout(60)
+    page.evaluate("scrollTo(0,0)")
     page.wait_for_load_state("networkidle")
     page.wait_for_timeout(500)
 
