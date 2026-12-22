@@ -35,6 +35,17 @@ def close_welcome(page):
         page.wait_for_timeout(300)
 
 
+def eager(page):
+    """loading=lazy 그림도 전체 화면 사진에 나오게 미리 받아 둬요."""
+    page.evaluate("document.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager')")
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(500)
+
+
+def shot(page, name, full=True):
+    page.screenshot(path=str(OUT / f"{name}.{EXT}"), full_page=full, **({"quality": 60} if EXT == "jpg" else {}))
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     slugs = sorted(p.parent.name for p in (ROOT / "trips").glob("*/trip.json"))
@@ -60,11 +71,17 @@ def main():
                 page.set_default_timeout(8000)
                 q = f"?now={NOW}" if NOW else ""
                 page.goto(base + q)
-                page.wait_for_timeout(600)
-                page.screenshot(path=str(OUT / f"index-{tag}-{scheme}.{EXT}"), full_page=True, **({"quality": 60} if EXT == "jpg" else {}))
+                eager(page)
+                shot(page, f"index-{tag}-{scheme}")
+                # 첫 화면 검색: 여행 안 장소까지 찾는 모습
+                page.locator(".trip-q").fill("라멘")
+                page.wait_for_timeout(400)
+                page.evaluate("scrollTo(0,0)")
+                shot(page, f"index-search-{tag}-{scheme}", full=False)
+                page.locator(".trip-q").fill("")
                 for slug in slugs:
                     page.goto(base + f"trips/{slug}/" + q)
-                    page.wait_for_timeout(500)
+                    eager(page)
                     close_welcome(page)
                     for tab in TABS:
                         b = page.locator(f".tabbar [data-tab={tab}]")
@@ -73,7 +90,7 @@ def main():
                         b.click(force=True)
                         page.wait_for_timeout(400)
                         page.evaluate("scrollTo(0,0)")
-                        page.screenshot(path=str(OUT / f"{slug}-{tab}-{tag}-{scheme}.{EXT}"), full_page=True, **({"quality": 60} if EXT == "jpg" else {}))
+                        shot(page, f"{slug}-{tab}-{tag}-{scheme}")
                     print(width, scheme, slug, flush=True)
                 ctx.close()
         browser.close()
