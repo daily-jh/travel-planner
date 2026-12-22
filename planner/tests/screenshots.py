@@ -1,0 +1,80 @@
+"""PR 검토용 화면 미리보기. planner/build.py 다음에 Playwright Chromium으로 실행해요.
+
+_site/를 띄워 첫 화면과 여행마다 탭 5개를 휴대폰(390)·넓은 화면(1280), 밝은·어두운 화면으로 찍어
+shots/에 저장해요. 바깥 요청(지도·날씨·환율)은 막아서 화면이 매번 같아요.
+"""
+import os
+import sys
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from urllib.parse import urlparse
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+SITE = ROOT / "_site"
+OUT = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "shots")
+TABS = ["home", "plan", "places", "prep", "money"]
+# 미리 보는 날짜를 고정해 D-day·지금 카드가 매번 같게 보여요.
+NOW = os.getenv("SHOT_NOW", "")
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def close_welcome(page):
+    btn = page.locator("#welcome[open] [data-close]")
+    if btn.count():
+        btn.last.click()
+        page.wait_for_timeout(300)
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    slugs = sorted(p.parent.name for p in (ROOT / "trips").glob("*/trip.json"))
+    only = os.getenv("SHOT_TRIPS")
+    if only:
+        slugs = [s for s in slugs if s in only.split(",")]
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=SITE)) as server, sync_playwright() as pw:
+        Thread(target=server.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{server.server_port}/"
+        browser = pw.chromium.launch()
+        for width, height, tag in [(390, 844, "m"), (1280, 860, "w")]:
+            for scheme in ["light", "dark"]:
+                if tag == "w" and scheme == "dark":
+                    continue
+                ctx = browser.new_context(viewport={"width": width, "height": height}, color_scheme=scheme,
+                                          device_scale_factor=2 if tag == "m" else 1, has_touch=tag == "m",
+                                          reduced_motion="reduce", service_workers="block", locale="ko-KR",
+                                          timezone_id="Asia/Seoul")
+                ctx.route("**/*", lambda r: r.continue_() if urlparse(r.request.url).hostname == "127.0.0.1" else r.abort())
+                page = ctx.new_page()
+                page.set_default_timeout(8000)
+                q = f"?now={NOW}" if NOW else ""
+                page.goto(base + q)
+                page.wait_for_timeout(600)
+                page.screenshot(path=str(OUT / f"index-{tag}-{scheme}.png"), full_page=True)
+                for slug in slugs:
+                    page.goto(base + f"trips/{slug}/" + q)
+                    page.wait_for_timeout(500)
+                    close_welcome(page)
+                    for tab in TABS:
+                        b = page.locator(f".tabbar [data-tab={tab}]")
+                        if not b.count():
+                            continue
+                        b.click()
+                        page.wait_for_timeout(400)
+                        page.evaluate("scrollTo(0,0)")
+                        page.screenshot(path=str(OUT / f"{slug}-{tab}-{tag}-{scheme}.png"), full_page=True)
+                    print(width, scheme, slug, flush=True)
+                ctx.close()
+        browser.close()
+        server.shutdown()
+
+
+if __name__ == "__main__":
+    main()
