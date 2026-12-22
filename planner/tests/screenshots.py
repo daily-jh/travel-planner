@@ -3,6 +3,7 @@
 _site/를 띄워 첫 화면과 여행마다 탭 5개를 휴대폰(390)·넓은 화면(1280), 밝은·어두운 화면으로 찍어
 shots/에 저장해요. 바깥 요청(지도·날씨·환율)은 막아서 화면이 매번 같아요.
 """
+import json
 import os
 import sys
 from functools import partial
@@ -52,6 +53,8 @@ def main():
                                           reduced_motion="reduce", service_workers="block", locale="ko-KR",
                                           timezone_id="Asia/Seoul")
                 ctx.route("**/*", lambda r: r.continue_() if urlparse(r.request.url).hostname == "127.0.0.1" else r.abort())
+                # 첫 방문 안내 팝업은 미리 본 것으로 둬요 (화면을 가리지 않게)
+                ctx.add_init_script("""try{for(const s of %s)localStorage.setItem('tp-welcome-'+s,'1')}catch(e){}""" % json.dumps(slugs))
                 page = ctx.new_page()
                 page.set_default_timeout(8000)
                 q = f"?now={NOW}" if NOW else ""
@@ -66,7 +69,7 @@ def main():
                         b = page.locator(f".tabbar [data-tab={tab}]")
                         if not b.count():
                             continue
-                        b.click()
+                        b.click(force=True)
                         page.wait_for_timeout(400)
                         page.evaluate("scrollTo(0,0)")
                         page.screenshot(path=str(OUT / f"{slug}-{tab}-{tag}-{scheme}.png"), full_page=True)
