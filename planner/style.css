@@ -2548,7 +2548,7 @@ li.dl .dl-when{min-width:0}
 @media (min-width:960px){
  header.hero:not(.home-hero):has(.journey-cover) .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,400px);column-gap:40px;align-items:start}
  header.hero:not(.home-hero):has(.journey-cover) .wrap>*{grid-column:1}
- header.hero:not(.home-hero):has(.journey-cover) .wrap>.topbar{grid-column:1/-1}
+ header.hero:not(.home-hero):has(.journey-cover) .wrap>.topbar,header.hero:not(.home-hero):has(.journey-cover) .wrap>.cta{grid-column:1/-1}
  header.hero:not(.home-hero):has(.journey-cover) .wrap>.journey-cover{grid-column:2;grid-row:2/span 5;align-self:center;margin:8px 0 0;max-width:none}
  header.hero:not(.home-hero) .journey-cover img{max-height:300px}
 }
