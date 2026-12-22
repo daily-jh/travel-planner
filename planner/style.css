@@ -2521,15 +2521,14 @@ li.dl .dl-when{min-width:0}
 .trip-results[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.chips button{transition:none}}
 
-/* 일정 탭 하루 동선(휴대폰): 방문 순서 10줄이 지도보다 먼저 화면을 채우던 것 → 옆으로 넘기는 한 줄 + 바로 아래 지도 */
+/* 일정 탭 하루 동선(휴대폰): 방문 순서 10줄이 지도보다 먼저 화면을 채우던 것 → 알약 칩으로 촘촘히 + 바로 아래 지도 */
 @media (max-width:759px){
  .route-workspace .route-list{display:contents}
  .route-workspace .route-heading{order:0}
- .route-workspace .route-list ol{order:1;display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -4px;padding:2px 4px 6px}
- .route-workspace .route-list ol::-webkit-scrollbar{display:none}
- .route-workspace .route-list li{flex:none;padding-bottom:0;scroll-snap-align:start}
+ .route-workspace .route-list ol{order:1;display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0}
+ .route-workspace .route-list li{flex:none;max-width:100%;padding-bottom:0}
  .route-workspace .route-list li:not(:last-child)::after{display:none}
- .route-workspace .route-list li a{min-height:40px;padding:6px 14px 6px 6px;gap:8px;border-radius:var(--r-pill);white-space:nowrap;overflow-wrap:normal;align-items:center}
+ .route-workspace .route-list li a{min-height:40px;padding:6px 14px 6px 6px;gap:8px;border-radius:var(--r-pill);overflow-wrap:anywhere;align-items:center}
  .route-workspace .route-preview{order:2}
  .route-workspace .route-actions{order:3}
  .route-workspace .route-list .hint{order:4;margin:0;font-size:var(--fs-cap)}

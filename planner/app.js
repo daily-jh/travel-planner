@@ -121,9 +121,6 @@ function tpRouteStep(current,delta,count){
     function mark(i,label){
       current=i;
       links.forEach(function(a,j){a.classList.toggle('on',j===i);if(j===i)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
-      // 휴대폰에서는 방문 순서가 옆으로 넘기는 한 줄이라, 고른 장소가 보이게 옆으로 맞춘다
-      var ol=links[i]&&links[i].closest('ol');
-      if(ol&&ol.scrollWidth>ol.clientWidth+4){var dx=links[i].getBoundingClientRect().left-ol.getBoundingClientRect().left-12;ol.scrollTo({left:ol.scrollLeft+dx,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
       pos.textContent=(i<0?'별도 장소':(i+1)+' / '+links.length)+' · '+label;
       step.querySelector('[data-route-step="-1"]').disabled=i===0;
       step.querySelector('[data-route-step="1"]').disabled=i===links.length-1;
@@ -1912,9 +1909,13 @@ function tpEqualSettlement(summary,names,scale){
   setTimeout(function(){
     if(o&&/^[a-z]+-[\w-]+$/.test(o)){
       var d=document.getElementById(o);
-      if(d&&d.matches('dialog.sheet')){var b=document.querySelector('[data-open="'+o+'"]'); if(b)b.click(); else if(d.showModal){d.showModal();document.body.classList.add('sheet-open');} return;}
+      if(d&&d.matches('dialog.sheet')){var b=document.querySelector('main [data-open="'+o+'"]')||document.querySelector('[data-open="'+o+'"]');
+        // 그 팝업을 여는 줄이 있는 탭(시간표면 홈, 장소면 일정)으로 먼저 옮겨, 닫았을 때 제자리에 있게
+        var sec=b&&b.closest('[data-view]'), tb=sec&&document.querySelector('.tabbar [data-tab="'+sec.dataset.view+'"]'); if(tb&&document.body.dataset.view!==sec.dataset.view)tb.click();
+        if(b)b.click(); else if(d.showModal){d.showModal();document.body.classList.add('sheet-open');} return;}
     }
     var fb=document.querySelector('.find-btn[data-open="find"]'), dlg=document.getElementById('find'); if(!fb||!dlg)return;
+    var home=document.querySelector('.tabbar [data-tab="home"]'); if(home&&document.body.dataset.view!=='home')home.click();
     fb.click();
     setTimeout(function(){var i=dlg.querySelector('.find-q'); if(i){i.value=f||'';i.dispatchEvent(new Event('input'));}},90);
   },250);
