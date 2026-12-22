@@ -1845,6 +1845,11 @@ function tpEqualSettlement(summary,names,scale){
   var order={prep:['prep','local','share'],local:['local','share','prep'],share:['share','local','prep']}[ph];
   order.forEach(function(g){ var el=box.querySelector('[data-g="'+g+'"]'); if(el) box.appendChild(el); });
   var first=box.querySelector('[data-g="'+ph+'"] .tg-now'); if(first) first.hidden=false;
+  // 홈 맨 위 '지금 쓰는 도구': 지금 묶음의 앞 6개를 복사해 한 줄로. 누르면 원래 타일과 같은 팝업·링크(클릭은 문서에서 받음)
+  var tq=document.querySelector('.tquick'), lead=box.querySelector('[data-g="'+ph+'"]')||box.querySelector('.tgrp');
+  if(tq&&lead){ var row=tq.querySelector('.tq-row');
+    [].slice.call(lead.querySelectorAll('.tools > .tool')).slice(0,6).forEach(function(t,i){ var c=t.cloneNode(true); c.classList.remove('tool-filtered'); c.style.setProperty('--i',i); row.appendChild(c); });
+    tq.hidden=!row.children.length; }
 })();
 
 // 이 여행에서 찾기: 팝업(장소·시간표·후보·도구)과 화면 제목을 한 번에 찾아 바로 연다
@@ -1895,6 +1900,27 @@ function tpEqualSettlement(summary,names,scale){
   new MutationObserver(function(){ if(dlg.open){ idx=null;findLimit=40;run(); setTimeout(function(){if(dlg.open)inp.focus()},60); } }).observe(dlg,{attributes:true,attributeFilter:['open']});
 })();
 
+// 첫 화면 검색에서 넘어올 때: ?open=blk-2-3 은 그 팝업을, ?find=라멘 은 '이 여행에서 찾기'를 그 말로 연다
+(function(){
+  if(!document.querySelector('.tabbar'))return;
+  var p=new URLSearchParams(location.search), o=p.get('open'), f=p.get('find'); if(!o&&!f)return;
+  p.delete('open');p.delete('find');
+  var rest=p.toString(); try{history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);}catch(_){}
+  setTimeout(function(){
+    if(o&&/^[a-z]+-[\w-]+$/.test(o)){
+      var d=document.getElementById(o);
+      if(d&&d.matches('dialog.sheet')){var b=document.querySelector('main [data-open="'+o+'"]')||document.querySelector('[data-open="'+o+'"]');
+        // 그 팝업을 여는 줄이 있는 탭(시간표면 홈, 장소면 일정)으로 먼저 옮겨, 닫았을 때 제자리에 있게
+        var sec=b&&b.closest('[data-view]'), tb=sec&&document.querySelector('.tabbar [data-tab="'+sec.dataset.view+'"]'); if(tb&&document.body.dataset.view!==sec.dataset.view)tb.click();
+        if(b)b.click(); else if(d.showModal){d.showModal();document.body.classList.add('sheet-open');} return;}
+    }
+    var fb=document.querySelector('.find-btn[data-open="find"]'), dlg=document.getElementById('find'); if(!fb||!dlg)return;
+    var home=document.querySelector('.tabbar [data-tab="home"]'); if(home&&document.body.dataset.view!=='home')home.click();
+    fb.click();
+    setTimeout(function(){var i=dlg.querySelector('.find-q'); if(i){i.value=f||'';i.dispatchEvent(new Event('input'));}},90);
+  },250);
+})();
+
 // Lucian 019/027/039/049/092: travel library, inclusive dates and hold priority.
 function tpTripStatus(start,end,held,today){
   if(held)return 'hold';
@@ -1904,7 +1930,12 @@ function tpTripStatus(start,end,held,today){
 }
 (function(){
   var root=document.getElementById('trip-library');if(!root)return;
-  var controls=root.querySelector('.trip-controls'), q=root.querySelector('.trip-q'), region=root.querySelector('.trip-region'), count=root.querySelector('.trip-results'), empty=root.querySelector('.trip-empty');
+  var controls=root.querySelector('.trip-controls'), q=document.querySelector('.trip-q'), count=root.querySelector('.trip-results'), empty=root.querySelector('.trip-empty');
+  // 지역 고르기(국내·해외)는 단추 묶음. 예전 select와 같은 값을 쓴다
+  var region={value:'all'}, regionBtns=[].slice.call(root.querySelectorAll('[data-region-filter]'));
+  // 통합 검색 목록: 여행마다 일정·장소·후보 이름 (build.py search_index). 여행 카드는 이 글에도 맞으면 보인다
+  var SIDX={trips:[],items:[]}; try{SIDX=JSON.parse(document.getElementById('trip-index').textContent);}catch(_){}
+  var tripBlob={}; SIDX.items.forEach(function(it){var sl=(SIDX.trips[it[0]]||[])[0]; if(sl) tripBlob[sl]=(tripBlob[sl]||'')+' '+it[2]+' '+it[4];});
   var cards=[].slice.call(root.querySelectorAll('.trips > a.trip')), buttons=[].slice.call(root.querySelectorAll('[data-trip-filter]')), filter='all';
   // 여행 정리: 목록에서 숨기기(이 기기에만 저장, 언제든 되돌리기). 저장소의 여행 파일 자체는 지워지지 않는다.
   var HKEY='tp-hidden-trips', manage=false, manageBtn=root.querySelector('.trip-manage');
@@ -1924,7 +1955,8 @@ function tpTripStatus(start,end,held,today){
       card.classList.toggle('is-hidden-trip',isHid);d.tripStatus=status;
       if(isHid&&!manage){card.hidden=true;counts.all--;return;}
       counts[status]++;card.removeAttribute('data-trip-next');
-      var matches=(filter==='all'||status===filter)&&(region.value==='all'||region.value===d.tripRegion)&&terms.every(function(word){return normalize(card.textContent+' '+d.tripStart+' '+d.tripEnd).indexOf(word)>=0;});
+      var hay=card._hay||(card._hay=normalize(card.textContent+' '+d.tripStart+' '+d.tripEnd+' '+(tripBlob[slugOf(card)]||'')));
+      var matches=(filter==='all'||status===filter)&&(region.value==='all'||region.value===d.tripRegion)&&terms.every(function(word){return hay.indexOf(word)>=0;});
       card.hidden=!matches;if(matches){shown++;if((status==='active'||status==='upcoming')&&(!next||d.tripStart<next.dataset.tripStart))next=card;}
     });
     if(next)next.dataset.tripNext='1';
@@ -1933,8 +1965,38 @@ function tpTripStatus(start,end,held,today){
     var dl=document.querySelector('.dlhome');
     if(dl)[].slice.call(dl.querySelectorAll('li')).forEach(function(li){var a=li.querySelector('a[href*="trips/"]'),m=a&&a.getAttribute('href').match(/trips\/([^/]+)\//);li.hidden=!!(m&&hid.indexOf(m[1])>=0);});
     buttons.forEach(function(b){var k=b.dataset.tripFilter, label=b.dataset.label||b.textContent;b.dataset.label=label;b.textContent=label+' '+counts[k];b.setAttribute('aria-pressed',String(filter===k));});
-    count.textContent=shown+' / '+(cards.length-(manage?0:nHid))+'개';empty.hidden=shown!==0;finish();
+    regionBtns.forEach(function(b){b.setAttribute('aria-pressed',String(region.value===b.dataset.regionFilter));});
+    var narrowed=terms.length||filter!=='all'||region.value!=='all';
+    count.textContent=narrowed?shown+'개 여행이 맞아요':'';count.hidden=!narrowed;empty.hidden=shown!==0;finish();
+    hits(terms,hid);
   }
+  // 첫 화면 검색 결과: 여행 안의 일정·장소·후보. 누르면 그 여행 페이지에서 바로 그 팝업이 열린다
+  var box=document.querySelector('.gs-hits'), clear=document.querySelector('.gs-clear'), more=false, KIND=['일정','장소','후보'];
+  function esc(x){return String(x||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function hits(terms,hid){
+    if(clear)clear.hidden=!q.value;
+    if(!box)return;
+    if(!terms.length){box.hidden=true;box.innerHTML='';more=false;return;}
+    var list=[];
+    SIDX.items.forEach(function(it){
+      var tr=SIDX.trips[it[0]]||[]; if(hid.indexOf(tr[0])>=0)return;
+      var name=normalize(it[2]), hay=name+' '+normalize(it[3]+' '+it[4]+' '+tr[1]);
+      if(!terms.every(function(w){return hay.indexOf(w)>=0;}))return;
+      var sc=name.indexOf(terms[0])===0?0:name.indexOf(terms[0])>0?1:2; list.push([sc,it[1],it]);
+    });
+    list.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
+    if(!list.length){box.hidden=false;box.innerHTML='<p class="gs-none">여행 안 일정·장소에는 맞는 게 없어요.</p>';return;}
+    var lim=more?40:6, base=(document.querySelector('base')||{}).href||'';
+    box.innerHTML='<p class="gs-k">여행 안 일정·장소 '+list.length+'곳</p><ul>'+list.slice(0,lim).map(function(x){var it=x[2], tr=SIDX.trips[it[0]]||[];
+      var href='trips/'+encodeURIComponent(tr[0])+'/?'+(it[5]?'open='+encodeURIComponent(it[5]):'find='+encodeURIComponent(it[2]));
+      return '<li><a href="'+href+'"><em class="gs-kind k'+it[1]+'">'+KIND[it[1]]+'</em><span class="gs-t"><b>'+esc(it[2])+'</b><small>'+esc(tr[1])+(it[3]?' · '+esc(it[3]):'')+'</small></span><span class="gs-go" aria-hidden="true">›</span></a></li>';}).join('')+'</ul>'
+      +(list.length>lim?'<button type="button" class="gs-more">'+(list.length-lim)+'곳 더 보기</button>':'');
+    box.hidden=false;
+  }
+  if(box)box.addEventListener('click',function(ev){if(ev.target.closest('.gs-more')){more=true;paint();}});
+  if(clear)clear.addEventListener('click',function(){q.value='';more=false;paint();q.focus();});
+  [].slice.call(document.querySelectorAll('[data-gs]')).forEach(function(b){b.addEventListener('click',function(){q.value=b.dataset.gs;more=false;paint();q.focus();});});
+  q.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();var a=box&&box.querySelector('a');var lib=document.getElementById('trip-library');if(a&&!box.hidden){a.focus();}else if(lib){lib.scrollIntoView({behavior:'smooth'});}}else if(ev.key==='Escape'&&q.value){q.value='';paint();}});
   if(manageBtn)manageBtn.addEventListener('click',function(){manage=!manage;paint();if(manage&&window.TPNotify)window.TPNotify('정리할 여행을 눌러 보세요. 숨긴 여행은 다시 눌러 되살려요.',4000);});
   root.addEventListener('click',function(ev){
     var card=ev.target.closest('.trips > a.trip');if(!card||!manage)return;
@@ -1946,8 +2008,8 @@ function tpTripStatus(start,end,held,today){
       window.TPNotify('「'+name+'」을 숨겼어요.',6000,{label:'실행 취소',run:function(){setHidden(hiddenList().filter(function(x){return x!==slug;}));paint();}});
     });
   },true);
-  controls.hidden=false;q.addEventListener('input',paint);region.addEventListener('change',paint);
-  root.addEventListener('click',function(ev){var b=ev.target.closest('[data-trip-filter]');if(b){filter=b.dataset.tripFilter;paint();}else if(ev.target.closest('.trip-reset')){filter='all';q.value='';region.value='all';paint();q.focus();}});
+  controls.hidden=false;q.addEventListener('input',function(){more=false;paint();});
+  root.addEventListener('click',function(ev){var b=ev.target.closest('[data-trip-filter]'),r=ev.target.closest('[data-region-filter]');if(b){filter=b.dataset.tripFilter;paint();}else if(r){region.value=r.dataset.regionFilter;paint();}else if(ev.target.closest('.trip-reset')){filter='all';q.value='';region.value='all';paint();q.focus();}});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)paint();});paint();
 })();
 
@@ -2015,7 +2077,7 @@ function tpPrepDeadlineState(at,allDay,open,done,now){
 (function(){
   var before=document.getElementById('before'), grid=before&&before.querySelector('.grid2');
   if(!grid)return;
-  var bag=document.getElementById('tool-bag'), deadlines=document.querySelector('#tools .dlcard');
+  var bag=document.getElementById('tool-bag'), deadlines=document.querySelector('#brief .dlcard');
   var panel=document.createElement('div');panel.className='card prep-overview';
   panel.innerHTML='<h3>출발 준비 현황</h3><p class="prep-note">이 기기에 기록한 체크 상태입니다. 실제 예약 확정 여부와는 다릅니다. 각 항목은 중복될 수 있어 합산하지 않습니다.</p><div class="prep-metrics"></div><div class="prep-filter" role="group" aria-label="출발 전 확인 필터"><button type="button" class="btn" aria-pressed="true" data-prep-filter="all">전체</button><button type="button" class="btn" aria-pressed="false" data-prep-filter="left">미완료</button><span class="prep-count" role="status"></span></div>';
   grid.before(panel);
@@ -2027,7 +2089,7 @@ function tpPrepDeadlineState(at,allDay,open,done,now){
     var node=document.createElement('div');node.className='prep-metric';
     node.innerHTML='<div class="prep-metric-top"><b></b><span class="prep-value"></span></div><progress max="100" value="0"></progress><small></small>';
     node.querySelector('b').textContent=spec.label;node.querySelector('progress').setAttribute('aria-label',spec.label+' 체크 진행률');
-    if(spec.reservation){var btn=document.createElement('button');btn.type='button';btn.className='btn';btn.dataset.goto='tools';btn.textContent='예약 알림 보기';node.appendChild(btn);}
+    if(spec.reservation){var btn=document.createElement('button');btn.type='button';btn.className='btn';btn.dataset.goto='brief';btn.textContent='예약 알림 보기';node.appendChild(btn);}
     if(spec.open){var btn=document.createElement('button');btn.type='button';btn.className='btn';btn.dataset.open=spec.open;btn.textContent='짐 목록 열기';node.appendChild(btn);}
     metrics.appendChild(node);spec.node=node;
   });
