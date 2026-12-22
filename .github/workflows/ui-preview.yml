@@ -26,8 +26,3 @@ jobs:
           name: ui-preview
           path: shots/
           retention-days: 14
-      # 임시: 작업 환경에서 결과물을 받을 수 없어 로그로 꺼내요. 마무리 전에 지워요.
-      - name: dump (temporary)
-        run: |
-          SHOT_SCALE=1 SHOT_EXT=jpg python planner/tests/screenshots.py jshots >/dev/null
-          tar czf j.tgz -C jshots . && ls -la j.tgz && echo "BEGIN-B64" && base64 -w 0 j.tgz && echo && echo "END-B64"
