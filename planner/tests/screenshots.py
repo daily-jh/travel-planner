@@ -20,6 +20,7 @@ OUT = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "shots")
 TABS = ["home", "plan", "places", "prep", "money"]
 # 미리 보는 날짜를 고정해 D-day·지금 카드가 매번 같게 보여요.
 NOW = os.getenv("SHOT_NOW", "")
+EXT = os.getenv("SHOT_EXT", "png")  # jpg면 용량이 작아요
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -49,7 +50,7 @@ def main():
                 if tag == "w" and scheme == "dark":
                     continue
                 ctx = browser.new_context(viewport={"width": width, "height": height}, color_scheme=scheme,
-                                          device_scale_factor=2 if tag == "m" else 1, has_touch=tag == "m",
+                                          device_scale_factor=int(os.getenv("SHOT_SCALE", "2")) if tag == "m" else 1, has_touch=tag == "m",
                                           reduced_motion="reduce", service_workers="block", locale="ko-KR",
                                           timezone_id="Asia/Seoul")
                 ctx.route("**/*", lambda r: r.continue_() if urlparse(r.request.url).hostname == "127.0.0.1" else r.abort())
@@ -60,7 +61,7 @@ def main():
                 q = f"?now={NOW}" if NOW else ""
                 page.goto(base + q)
                 page.wait_for_timeout(600)
-                page.screenshot(path=str(OUT / f"index-{tag}-{scheme}.png"), full_page=True)
+                page.screenshot(path=str(OUT / f"index-{tag}-{scheme}.{EXT}"), full_page=True, **({"quality": 60} if EXT == "jpg" else {}))
                 for slug in slugs:
                     page.goto(base + f"trips/{slug}/" + q)
                     page.wait_for_timeout(500)
@@ -72,7 +73,7 @@ def main():
                         b.click(force=True)
                         page.wait_for_timeout(400)
                         page.evaluate("scrollTo(0,0)")
-                        page.screenshot(path=str(OUT / f"{slug}-{tab}-{tag}-{scheme}.png"), full_page=True)
+                        page.screenshot(path=str(OUT / f"{slug}-{tab}-{tag}-{scheme}.{EXT}"), full_page=True, **({"quality": 60} if EXT == "jpg" else {}))
                     print(width, scheme, slug, flush=True)
                 ctx.close()
         browser.close()
