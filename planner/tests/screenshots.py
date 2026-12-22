@@ -97,6 +97,14 @@ def main():
                         page.evaluate("scrollTo(0,0)")
                         shot(page, f"{slug}-{tab}-{tag}-{scheme}")
                     print(width, scheme, slug, flush=True)
+                if tag == "m" and scheme == "light" and slugs:
+                    # 첫 화면 검색 결과를 눌렀을 때: 그 팝업(?open=)이나 여행 안 찾기(?find=)가 바로 열려요
+                    page.goto(base + f"trips/{slugs[-1]}/?open=blk-1-2")
+                    page.wait_for_timeout(900)
+                    shot(page, "deeplink-open", full=False)
+                    page.goto(base + f"trips/{slugs[-1]}/?find=" + "카페")
+                    page.wait_for_timeout(900)
+                    shot(page, "deeplink-find", full=False)
                 ctx.close()
         browser.close()
         server.shutdown()
