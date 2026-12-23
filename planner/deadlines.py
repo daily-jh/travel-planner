@@ -9,14 +9,14 @@ trip.json 예:
      "note": "12/18, 12/19 두 밤 · 1박 상품 두 번", "url": "https://..."},
     {"at": "2027-01-13", "kind": "open", "what": "인천공항 P5 예약주차장"}   # 시각 없이 날짜만 → 하루 종일 일정
   ]
-kind: open(예약이 열리는 때) · due(마감). tz 를 안 쓰면 한국 시각(Asia/Seoul).
+kind: open(예약이 열리는 때) · due(마감) · do(우리가 정한 준비 추천일). tz 를 안 쓰면 한국 시각(Asia/Seoul).
 """
 import datetime as dt
 import re
 
 import build as B
 
-KIND = {"open": "예약 오픈", "due": "예약 마감"}
+KIND = {"open": "예약 오픈", "due": "예약 마감", "do": "챙길 일"}
 WD = "월화수목금토일"
 
 
@@ -82,9 +82,10 @@ def cards(slug, t, up=""):
     short = t.get("short") or t["title"].replace("*", "")
     for d in parse(t):
         k = KIND[d["kind"]]
-        link = f'<a class="dl-go" href="{B.e(d["url"])}" target="_blank" rel="noopener">예약 사이트</a>' if d["url"] else ""
+        link = f'<a class="dl-go" href="{B.e(d["url"])}" target="_blank" rel="noopener">{"바로 가기" if d["kind"] == "do" else "예약 사이트"}</a>' if d["url"] else ""
+        until = f' data-until="{t["start"]}"' if d["kind"] == "do" else ""  # 챙길 일은 여행이 시작되면 숨긴다
         rows.append(
-            f'<li class="dl k-{d["kind"]}" data-at="{_iso(d)}" data-allday="{0 if d["at"] else 1}" data-store="tp-dl-{B.e(slug)}" data-id="{B.e(d["id"])}">'
+            f'<li class="dl k-{d["kind"]}" data-at="{_iso(d)}" data-allday="{0 if d["at"] else 1}"{until} data-store="tp-dl-{B.e(slug)}" data-id="{B.e(d["id"])}">'
             f'<div class="dl-when"><b class="dl-left">{d["day"]:%m.%d}</b><small>{_when(d)}</small></div>'
             f'<div class="dl-body"><small class="dl-k">{k}{" · " + B.e(short) if up else ""}</small><b>{B.rich(d["what"])}</b>'
             + (f'<span>{B.rich(d["note"])}</span>' if d["note"] else "")
@@ -97,7 +98,7 @@ def trip_card(slug, t):
     rows = cards(slug, t)
     if not rows:
         return ""
-    return ('<div class="card dlcard" data-dl hidden><div class="nc-h"><span class="live dl-dot"></span>놓치면 안 되는 예약'
+    return ('<div class="card dlcard" data-dl hidden><div class="nc-h"><span class="live dl-dot"></span>놓치면 안 되는 예약·준비'
             '<em class="dl-sum"></em></div><ol class="dlist">' + "".join(rows) + "</ol></div>")
 
 
@@ -109,7 +110,7 @@ def home_section(trips):
     if not rows:
         return ""
     rows.sort(key=lambda x: (x[0], x[1]))
-    return ('<section class="dlhome" data-dl hidden><h2>다가오는 예약</h2><p class="lead">예약이 열리거나 마감되는 때예요. '
+    return ('<section class="dlhome" data-dl hidden><h2>다가오는 예약·준비</h2><p class="lead">예약이 열리고 마감되는 때와 미리 챙길 일이에요. '
             '끝낸 건 \'했어요\'를 누르면 이 휴대폰에서 접혀요.</p><ol class="dlist">' + "".join(r for *_, r in rows) + "</ol></section>")
 
 

@@ -122,6 +122,25 @@ def exercise(page, base):
     expect(page.locator(".tabbar [aria-current=page]")).to_have_attribute("data-tab", "home")
 
 
+def check_phases(page, base):
+    """출발 전·여행 중·다녀온 뒤 여행 홈: 때에 맞는 카드만 보인다."""
+    trip = base + "trips/2027-03-fukuoka/"
+    page.goto(trip + "?now=2027-02-20T10:00")
+    expect(page.locator("#brief .dlcard li.dl.k-do:visible").first).to_be_visible()
+    expect(page.locator(".wrapup")).to_be_hidden()
+    page.goto(trip + "?now=2027-02-27T13:30")
+    expect(page.locator("#brief > :first-child")).to_have_class(re.compile("nowcard"))
+    expect(page.locator(".qbanner")).to_be_hidden()  # 급한 일정이 없으면 빈 띠도 없다
+    expect(page.locator("#brief li.dl.k-do:visible")).to_have_count(0)
+    page.goto(trip + "?now=2027-02-27T12:10")
+    expect(page.locator(".qbanner")).to_contain_text("이치란")
+    page.goto(trip + "?now=2027-03-05T10:00")
+    expect(page.locator(".wrapup")).to_be_visible()
+    page.evaluate("localStorage.setItem('tp-lessons', JSON.stringify([{id:'q',trip:'2027-03-fukuoka',t:'QA'}]))")
+    page.reload()
+    expect(page.locator(".wrapup [data-wu=les]")).to_have_class(re.compile(r"\bon\b"))
+
+
 def check_password(browser):
     # Encrypt one disposable page with the same generator used by Pages.
     sys.path.insert(0, str(ROOT / "planner"))
@@ -176,6 +195,7 @@ def main():
                     url = page.locator('meta[property="og:image"]').get_attribute("content")
                     assert (SITE / url.split("/travel-planner/")[-1]).is_file(), url
                 exercise(page, base)
+                check_phases(page, base)
                 assert not errors, errors
                 ctx.close()
                 print(width, scheme, "passed", flush=True)

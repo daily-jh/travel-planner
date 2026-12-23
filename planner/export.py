@@ -74,7 +74,7 @@ def workbook(slug, t):
     # 1. 요약
     ws = wb.active
     ws.title = "요약"
-    title(ws, f"{short} 여행 · {start:%Y.%m.%d}~{end:%m.%d} ({nights}박 {nights + 1}일)", f"여행 페이지: {extras.site_url(slug)}", pri)
+    title(ws, f"{short} 여행 · {start:%Y.%m.%d}~{end:%m.%d} ({B.stay_label(nights)})", f"여행 페이지: {extras.site_url(slug)}", pri)
     rows = [[k, plain(v)] for k, v in t.get("facts", [])] + [["", ""]]
     rows += [["숙소 · " + k, plain(v)] for k, v in t.get("stay", [])]
     rows += [["이동 · " + k, plain(v)] for k, v in t.get("transport", [])]

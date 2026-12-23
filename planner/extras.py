@@ -193,7 +193,7 @@ def booklet(slug, t):
     names = " · ".join(x["name"] for x in t.get("travelers", []))
     title = re.sub(r"\*(.+?)\*", r"<em>\1</em>", e(t["title"]))
     P = [f'''<section class="cover"><div class="cv-top">{e(t.get("eyebrow", ""))}</div>
-<h1>{title}</h1><p class="cv-when">{start:%Y.%m.%d} — {end:%m.%d} · {nights}박 {nights + 1}일</p>
+<h1>{title}</h1><p class="cv-when">{start:%Y.%m.%d} — {end:%m.%d} · {B.stay_label(nights)}</p>
 <p class="cv-who">{e(names)}</p><p class="cv-intro">{rich(t.get("intro", ""))}</p>
 <div class="cv-days">''' + "".join(f'<div><b>{i}</b><span>{B.md(d["date"])}</span><em>{e(d["theme"])}</em></div>' for i, d in enumerate(t["days"], 1)) +
          f'''</div><div class="cv-qr">{qr_svg(site_url(slug))}<small>여행 페이지<br>{e(site_url(slug).split("://")[-1])}</small></div></section>''']

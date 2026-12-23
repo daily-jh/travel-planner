@@ -1055,6 +1055,7 @@ dialog.sheet .sheet-b{overscroll-behavior:contain}
 .qk span{font-size:17px;font-weight:700;line-height:1.2;color:var(--pri-ink)} .qk b{font-size:12px;font-weight:600;color:var(--label2)}
 .q-go span{color:#0a84ff} .q-taxi span{color:#c99a00} .q-ex span{color:var(--ok-ink)} .q-qr span{color:var(--acc-ink)}
 .qbanner{max-width:720px;margin:0 auto 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:9px 12px;border-radius:14px;cursor:pointer;background:color-mix(in srgb,#0a84ff 13%,var(--card));color:var(--ink);animation:rise .35s var(--ease) both}
+.qbanner[hidden],.btn[hidden],.vm-out[hidden]{display:none}
 .qbanner .qb-t{font-size:12px;font-weight:700;color:var(--blue-ink,#0a5bd6)} .qbanner b{font-size:15px;letter-spacing:-.02em} .qbanner em{margin-left:auto;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
 .qbanner.urgent{background:color-mix(in srgb,#ff3b30 14%,var(--card))} .qbanner.urgent .qb-t,.qbanner.urgent em{color:var(--warn-ink)}
 .qbanner.urgent em{animation:qpulse 1.6s ease-in-out infinite}
@@ -1275,6 +1276,7 @@ li.dl{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;bac
 .dl-body{display:grid;gap:2px;min-width:0}
 .dl-k{font-size:12px;font-weight:600;color:var(--label2)}
 .dl.k-open .dl-k{color:var(--blue-ink)}
+.dl.k-do .dl-k{color:var(--pri-ink)}
 .dl.k-due .dl-k{color:var(--acc-ink)}
 .dl-body b{font-size:15.5px;letter-spacing:-.02em;line-height:1.35}
 .dl-body>span{font-size:13.5px;color:var(--label2)}
@@ -2137,7 +2139,15 @@ a.trip[data-trip-status="past"]:hover,a.trip[data-trip-status="past"]:focus-visi
    여행 홈: 예약·지금 카드·지금 쓰는 도구(#brief) → 시간순 일정 → 원래 일정 → 여행 도구 전체 */
 body.views main.wrap>#brief:not([hidden]){padding-top:18px}
 #brief:not(:has(>:not([hidden]))){display:none!important}
-#brief>.dlcard,#brief>.nowcard{margin-bottom:14px}
+#brief>.dlcard,#brief>.nowcard,#brief>.wrapup{margin-bottom:14px}
+.wrapup[hidden]{display:none}
+.wu-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wu-list button{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 12px;border:0;border-radius:14px;background:var(--fill);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.wu-list i{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--label2)}
+.wu-list .on i{background:var(--pri);box-shadow:none;-webkit-mask:radial-gradient(circle,#000 98%,transparent);position:relative}
+.wu-list .on i::after{content:"";position:absolute;left:7px;top:4px;width:5px;height:9px;border:solid var(--card);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.wu-list span{display:grid;gap:2px;min-width:0}.wu-list b{font-size:14px}.wu-list small{font-size:12px;color:var(--label2)}
+.wu-list button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
 .tquick{margin:2px 0 6px}
 .tq-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 10px}
 .tq-h b{font-size:var(--fs-sub);font-weight:700;letter-spacing:-.01em}
@@ -2179,8 +2189,8 @@ body.views main.wrap>#brief:not([hidden]){padding-top:18px}
 .next-trip:hover .nt-go{transform:translateX(3px)}
 @keyframes ntsway{from{transform:scale(1.04) rotate(-.6deg)}to{transform:scale(1.1) rotate(.6deg)}}
 /* 첫 화면: 다가오는 예약 3건 넘으면 접기 */
-.dlhome li.dl.dl-extra{display:none}
-.dlhome .dl-more{margin-top:8px;width:100%;min-height:44px}
+.dlhome li.dl.dl-extra,.dlcard li.dl.dl-extra{display:none}
+.dlhome .dl-more,.dlcard .dl-more{justify-content:center;text-align:center;margin-top:8px;width:100%;min-height:44px}
 /* 여행 목록 머리: 개수는 제목 옆, 정리 버튼은 오른쪽 */
 .trip-list-head{align-items:flex-end}
 .trip-list-head h2 .trip-total{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:var(--r-pill);background:var(--fill);font-family:var(--f-sys);font-size:var(--fs-foot);font-weight:600;letter-spacing:0;vertical-align:4px;color:var(--label2)}
