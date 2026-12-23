@@ -499,12 +499,15 @@ function tpRouteStep(current,delta,count){
 (function(){
   var el=document.querySelector('.countdown'); if(!el) return;
   var st=new Date(el.dataset.start+'T00:00:00+09:00'), en=new Date(el.dataset.end+'T23:59:59+09:00');
+  // 남은 시간은 여행 첫날 0시가 아니라 집에서 나서는 시각까지 센다
+  var dep=new Date(el.dataset.start+'T'+(el.dataset.dep||'00:00')+':00+09:00');
   var pad=function(n){return (n<10?'0':'')+n};
   function tick(){
     var now=window.TPNow();
     if(now>en){ el.hidden=true; return; }
-    if(now>=st){ document.body.classList.add('in-trip'); el.querySelector('.cd-l').textContent='여행 중'; var d=Math.floor((now-st)/864e5)+1; el.querySelector('.cd-tiles').innerHTML='<span><b>'+d+'</b><small>일차</small></span>'; return; }
-    var ms=st-now, d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), m=Math.floor(ms%36e5/6e4);
+    if(now>=st) document.body.classList.add('in-trip');
+    if(now>=st&&now>=dep){ el.querySelector('.cd-l').textContent='여행 중'; var d=Math.floor((now-st)/864e5)+1; el.querySelector('.cd-tiles').innerHTML='<span><b>'+d+'</b><small>일차</small></span>'; return; }
+    var ms=dep-now, d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), m=Math.floor(ms%36e5/6e4);
     var set=function(u,v){ var b=el.querySelector('[data-u="'+u+'"]'); if(b&&b.textContent!==v){ b.textContent=v; b.classList.remove('flip'); void b.offsetWidth; b.classList.add('flip'); } };
     set('d',String(d)); set('h',pad(h)); set('m',pad(m));
   }
@@ -870,6 +873,7 @@ function tpEqualSettlement(summary,names,scale){
     if(di<0){ nc.hidden=true; document.dispatchEvent(new CustomEvent('tp-now',{detail:{di:-1}})); return; }
     // 현지에서 건너뛴 줄·대안으로 바꾼 줄 (이 휴대폰에 저장, planner/live.js)
     var DD=(window.TPPlanDays&&window.TPPlanDays())||C.days, PL=LS.get('tp-plan-'+slug,{s:{},w:{}}), bk=function(i){return (bl[i]&&bl[i].id)||'blk-'+(di+1)+'-'+(i+1)}, sk=function(i){return !!(PL.s||{})[bk(i)]}, sw=function(i){return (PL.w||{})[bk(i)]};
+    if(nc.previousElementSibling) nc.parentNode.prepend(nc); // 여행 중에는 예약 알림보다 '지금' 카드가 먼저
     var bl=DD[di].blocks, ci=-1;
     bl.forEach(function(b,i){ var t=tm(b.time); if(t!==null&&t<=mins) ci=i; });
     var nx=-1; for(var k=ci+1;k<bl.length;k++){ if(tm(bl[k].time)!==null&&!sk(k)){ nx=k; break; } }
@@ -1441,7 +1445,7 @@ function tpEqualSettlement(summary,names,scale){
     hatch(function(){ ctx.beginPath(); pts.forEach(function(p,i){ i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); }); ctx.closePath(); },col,lw); pen(pts,true,ink,lw,r); }
   function line(t,x,y,size,weight,col,align,maxW){ ctx.save(); ctx.fillStyle=col; ctx.font=weight+' '+Math.round(size)+'px '+FONT; ctx.textAlign=align||'left'; ctx.textBaseline='alphabetic';
     var s=String(t); if(maxW) while(s.length>1&&ctx.measureText(s).width>maxW) s=s.slice(0,-2)+'…'; ctx.fillText(s,x,y); var w=ctx.measureText(s).width; ctx.restore(); return w; }
-  function when(){ var n=Math.round((new Date(C.end)-new Date(C.start))/864e5); return C.start.replace(/-/g,'.')+' — '+C.end.slice(5).replace('-','.')+' · '+n+'박 '+(n+1)+'일'; }
+  function when(){ var n=Math.round((new Date(C.end)-new Date(C.start))/864e5); return C.start.replace(/-/g,'.')+' — '+C.end.slice(5).replace('-','.')+' · '+(n?n+'박 '+(n+1)+'일':'당일치기'); }
   // 프레임 --------------------------------------------------------------------------------------------
   // 기본: 여행지 그림(손그림)·흰색·검정·파스텔·테마. 모양: 필름·체크·다이어리·우표 (흔한 네컷 시안 스타일, 브랜드 그림 없음)
   // 여행지 모티프: trip.json frames.motifs 로 고른다 — 야타이·매화·탑승권·온천·도자기·눈·드라이브·바다·산
@@ -1841,7 +1845,7 @@ function tpEqualSettlement(summary,names,scale){
 (function(){
   var box=document.querySelector('.tgroups'), cf=document.getElementById('trip-cfg'); if(!box||!cf) return; var C=JSON.parse(cf.textContent);
   var q=new URLSearchParams(location.search).get('now'), n=q?new Date(q):new Date(), p=function(d){return String(d).padStart(2,'0')};
-  var ds=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate()), ph=!C.start||ds<C.start?'prep':(ds>C.end?'share':'local');
+  var ds=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate()), ph=!C.start||C.held||ds<C.start?'prep':(ds>C.end?'share':'local');
   var order={prep:['prep','local','share'],local:['local','share','prep'],share:['share','local','prep']}[ph];
   order.forEach(function(g){ var el=box.querySelector('[data-g="'+g+'"]'); if(el) box.appendChild(el); });
   var first=box.querySelector('[data-g="'+ph+'"] .tg-now'); if(first) first.hidden=false;
@@ -1995,7 +1999,8 @@ function tpTripStatus(start,end,held,today){
   }
   if(box)box.addEventListener('click',function(ev){if(ev.target.closest('.gs-more')){more=true;paint();}});
   if(clear)clear.addEventListener('click',function(){q.value='';more=false;paint();q.focus();});
-  [].slice.call(document.querySelectorAll('[data-gs]')).forEach(function(b){b.addEventListener('click',function(){q.value=b.dataset.gs;more=false;paint();q.focus();});});
+  var gsNow=window.TPNow(); gsNow.setHours(0,0,0,0);
+  [].slice.call(document.querySelectorAll('[data-gs]')).forEach(function(b){ if(b.dataset.gsEnd&&new Date(b.dataset.gsEnd+'T00:00:00')<gsNow) b.hidden=true;b.addEventListener('click',function(){q.value=b.dataset.gs;more=false;paint();q.focus();});});
   q.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();var a=box&&box.querySelector('a');var lib=document.getElementById('trip-library');if(a&&!box.hidden){a.focus();}else if(lib){lib.scrollIntoView({behavior:'smooth'});}}else if(ev.key==='Escape'&&q.value){q.value='';paint();}});
   if(manageBtn)manageBtn.addEventListener('click',function(){manage=!manage;paint();if(manage&&window.TPNotify)window.TPNotify('정리할 여행을 눌러 보세요. 숨긴 여행은 다시 눌러 되살려요.',4000);});
   root.addEventListener('click',function(ev){
@@ -2102,7 +2107,7 @@ function tpPrepDeadlineState(at,allDay,open,done,now){
       var items=spec.items(), p=tpPrepProgress(items.length,items.filter(spec.done).length), n=spec.node, bar=n.querySelector('progress');
       if(spec.reservation){
         var states={done:0,scheduled:0,action:0,elapsed:0,review:0,unknown:0}, now=window.TPNow().getTime();
-        items.forEach(function(li){states[tpPrepDeadlineState(new Date(li.dataset.at).getTime(),li.dataset.allday==='1',li.classList.contains('k-open'),spec.done(li),now)]++;});
+        items.forEach(function(li){states[tpPrepDeadlineState(new Date(li.dataset.at).getTime(),li.dataset.allday==='1',!li.classList.contains('k-due'),spec.done(li),now)]++;});
         n.querySelector('.prep-value').textContent=states.done+'건 확인';bar.hidden=true;
         n.querySelector('small').textContent='예정 '+states.scheduled+' · 확인할 시기 '+states.action+' · 마감일 경과 '+states.elapsed+' · 재확인 '+states.review+' · 시각 미상 '+states.unknown+'건. 실제 예약 여부는 별도 확인.';return;
       }
@@ -2167,4 +2172,25 @@ function tpFindNext(i,key,count){if(!count)return null;if(key==='ArrowUp')return
     var d=b.closest('dialog'), t=d&&d.getAttribute('aria-labelledby'), h=t&&document.getElementById(t);
     b.tabIndex=0; b.setAttribute('role','region'); b.setAttribute('aria-label',(h?h.textContent.trim():'안내')+' 내용');
   });
+})();
+
+// 다녀온 여행 홈의 '여행 마무리': 끝난 다음 날부터 30일 동안, 이 휴대폰 기록으로 남은 정리를 보여 준다
+(function(){
+  if(typeof document==='undefined') return;
+  var box=document.querySelector('.wrapup'), cf=document.getElementById('trip-cfg'); if(!box||!cf) return;
+  var slug=JSON.parse(cf.textContent).trip;
+  var get=function(k,d){ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } };
+  var size=function(o){ return Object.keys(o||{}).filter(function(k){ return o[k]; }).length; };
+  function paint(){
+    var end=new Date(box.dataset.end+'T00:00:00'), today=window.TPNow(); today.setHours(0,0,0,0);
+    var days=Math.round((today-end)/864e5); box.hidden=days<1||days>30; if(box.hidden) return;
+    var log=get('tp-log-'+slug,{}), ex=get('tp-exp-'+slug,[]), mem=get('tp-mem-'+slug,{}), les=get('tp-lessons',[]);
+    var n={log:Math.max(size(log.d),size(log.m)), ex:ex.length, mem:size(mem.a), les:les.filter(function(x){ return x.trip===slug; }).length};
+    var say={log:n.log+'곳 남겼어요', ex:n.ex+'건 적었어요', mem:n.mem+'일 답했어요', les:n.les+'개 적었어요'}, left=0;
+    box.querySelectorAll('[data-wu]').forEach(function(b){ var k=b.dataset.wu, s=b.querySelector('small'); if(!s.dataset.hint) s.dataset.hint=s.textContent;
+      b.classList.toggle('on',n[k]>0); s.textContent=n[k]?say[k]:s.dataset.hint; if(!n[k]) left++; });
+    box.querySelector('.wu-n').textContent=left?left+'가지 남음':'모두 시작했어요';
+  }
+  paint();
+  document.addEventListener('close',paint,true); // 팝업을 닫으면 방금 적은 것을 반영
 })();

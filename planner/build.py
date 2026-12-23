@@ -137,6 +137,25 @@ def d_of(s):
     return dt.date.fromisoformat(s)
 
 
+def stay_label(nights):
+    """여행 길이 표기. 하루짜리는 '0박 1일'이 아니라 '당일치기'."""
+    return "당일치기" if nights == 0 else f"{nights}박 {nights + 1}일"
+
+
+def day_label(t, i, d):
+    """'1일차 · 2/27(토)'. 보류한 여행은 날짜가 정해지지 않아 'n일차'만."""
+    return f"{i}일차" if t.get("schedule_status") == "hold" else f'{i}일차 · {md(d["date"])}'
+
+
+def depart_time(t):
+    """첫날 첫 일정 시각(집에서 나서는 때). 출발 카운트다운의 기준."""
+    for b in (t.get("days") or [{}])[0].get("blocks", []):
+        m = re.match(r"\s*(\d{1,2}):(\d{2})", b.get("time", ""))
+        if m:
+            return f"{int(m.group(1)):02d}:{m.group(2)}"
+    return "00:00"
+
+
 def md(s):
     d = d_of(s)
     return f"{d.month}/{d.day}({WEEK[d.weekday()]})"
@@ -462,7 +481,7 @@ def render_trip(slug, t):
     if not held:
         links.append('<a class="btn" href="calendar.ics">캘린더에 추가</a>')
     date_label = "날짜 미정 · 기존 일정 참고용" if held else f"{start:%Y.%m.%d} — {end:%m.%d}"
-    countdown = '<div class="facts"><span>일정 <b>보류 · 날짜 미정</b></span></div>' if held else f'<div class="countdown" data-start="{t["start"]}" data-end="{t["end"]}" aria-live="off"><span class="cd-l">출발까지</span><div class="cd-tiles"><span><b data-u="d">--</b><small>일</small></span><span><b data-u="h">--</b><small>시간</small></span><span><b data-u="m">--</b><small>분</small></span></div></div>'
+    countdown = '<div class="facts"><span>일정 <b>보류 · 날짜 미정</b></span></div>' if held else f'<div class="countdown" data-start="{t["start"]}" data-end="{t["end"]}" data-dep="{depart_time(t)}" aria-live="off"><span class="cd-l">출발까지</span><div class="cd-tiles"><span><b data-u="d">--</b><small>일</small></span><span><b data-u="h">--</b><small>시간</small></span><span><b data-u="m">--</b><small>분</small></span></div></div>'
     if len(t.get("travelers", [])) > 1:
         # 일정 링크 보내기와 내 기록 보내기(#sync)를 한 팝업으로 모았다
         links.append('<button class="btn" type="button" data-open="tool-sync">일행과 공유</button>')
@@ -471,7 +490,7 @@ def render_trip(slug, t):
     title_html = re.sub(r"\*(.+?)\*", r"<em>\1</em>", e(t["title"]))
     w(f'''<header class="hero"><div class="wrap">
 <div class="topbar">{brand("../../")}<a class="back" href="../../">여행 목록</a><button type="button" class="find-btn" data-open="find" aria-label="이 여행에서 찾기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="help" data-open="welcome" aria-label="사용법">?</button>{THEME_BTN}</div>
-<div class="eyebrow">{e(t.get("eyebrow", ""))} · {date_label} · {nights}박 {nights + 1}일</div>
+<div class="eyebrow">{e(t.get("eyebrow", ""))} · {(date_label if nights or held else f"{start:%Y.%m.%d}")} · {stay_label(nights)}</div>
 <h1 style="view-transition-name:trip-title-{slug.encode().hex()}">{title_html}</h1>
 <p>{rich(t.get("intro", ""))}</p>
 <div class="facts">{"".join(f'<span>{e(k)} <b>{rich(v)}</b></span>' for k, v in t.get("facts", []))}</div>
@@ -495,7 +514,7 @@ def render_trip(slug, t):
     for i, d in enumerate(t["days"], 1):
         stops_count = sum(b.get("type") != "이동" for b in d["blocks"])
         moves_count = len(d["blocks"]) - stops_count
-        w(f'<details class="day c-{e(d["color"])}" data-date="{d["date"]}"{" open" if i == 1 else ""}><summary class="dh"><b>{i}일차 · {md(d["date"])}</b><small>{e(d["theme"])}</small><span class="day-summary"><span>일정 {stops_count}건</span><span>이동 {moves_count}건</span></span></summary><table class="simple tl"><tbody>')
+        w(f'<details class="day c-{e(d["color"])}" data-date="{d["date"]}"{" open" if i == 1 else ""}><summary class="dh"><b>{day_label(t, i, d)}</b><small>{e(d["theme"])}</small><span class="day-summary"><span>일정 {stops_count}건</span><span>이동 {moves_count}건</span></span></summary><table class="simple tl"><tbody>')
         for j, b in enumerate(d["blocks"], 1):
             m = re.match(r"\s*(\d{1,2}:\d{2})\s*[–~-]\s*(\d{1,2}:\d{2})", b["time"])
             tm = f'{m.group(1)}<small>~{m.group(2)}</small>' if m else e(b["time"])
@@ -537,7 +556,7 @@ def render_trip(slug, t):
                         "variants": [{"name": pb_name(pb), "rows": [{"time": x.get("time", ""), "slot": x.get("slot", ""), "text": plain(x.get("text", ""))} for x in (pb.get("adjust_rows") or pb.get("simple") or [])]} for pb in plan_bs(d)]} for di, d in enumerate(t["days"], 1)],
                "budget": [[r["lo"], r["hi"]] for r in costs.breakdown(t)[:len(t["days"])]],
                "budget_unit": (t.get("budget") or {}).get("unit", ""),
-               "flights": t.get("flights", []), "stay_ja": t.get("stay_ja", ""), "stay_query": t.get("stay_query", ""),
+               "flights": t.get("flights", []), "held": t.get("schedule_status") == "hold", "stay_ja": t.get("stay_ja", ""), "stay_query": t.get("stay_query", ""),
                "timezone": t.get("timezone", "Asia/Seoul" if DOM else "Asia/Tokyo"), "lang": lang(t)["code"],
                "map": MAP["kind"], "domestic": DOM, "default_picks": t.get("default_picks")}
         cfg.update(live.cfg_extra(t))
@@ -616,7 +635,7 @@ def render_trip(slug, t):
         else:
             tl.append(f'<button type="button" class="tool {cls}" data-open="{did}"><span class="ti" aria-hidden="true">{ic}</span><b>{name}</b>{sub}</button>')
     # 홈 맨 위: 놓치면 안 되는 예약 + 지금 카드 + 지금 쓰는 도구 몇 개(app.js가 채움). 전체 도구 묶음은 시간순 일정·원래 일정 아래
-    w('<section id="brief" class="brief-sec">' + deadlines.trip_card(slug, t) + '<div class="nowcard card" hidden></div>'
+    w('<section id="brief" class="brief-sec">' + deadlines.trip_card(slug, t) + '<div class="nowcard card" hidden></div>' + wrap_card(t) +
       '<div class="tquick" hidden><div class="tq-h"><b>지금 쓰는 도구</b><button type="button" class="linkbtn" data-goto="tools">도구 전체 보기</button></div><div class="tq-row"></div></div></section>')
     w('<section id="tools" class="tools-sec"><h2>여행 도구</h2><div class="tgroups">' + "".join(
         f'<div class="tgrp" data-g="{g}"><h3>{lab}<em class="tg-now" hidden>지금</em></h3><div class="tools">' + "".join(groups[g]) + '</div></div>'
@@ -719,12 +738,12 @@ def render_trip(slug, t):
     # 3. 날짜별 상세
     w('<section id="detail"><h2>날짜별 일정</h2>')
     w('<div class="daytabs" role="tablist" aria-label="날짜 고르기">' + "".join(
-        f'<button type="button" role="tab" id="date-tab-{i}" aria-controls="day{i}" aria-selected="{"true" if i == 1 else "false"}" tabindex="{0 if i == 1 else -1}" class="c-{e(d["color"])}" data-pane="day{i}" data-date="{d["date"]}"><b>{i}일차</b><small>{md(d["date"])}</small></button>'
+        f'<button type="button" role="tab" id="date-tab-{i}" aria-controls="day{i}" aria-selected="{"true" if i == 1 else "false"}" tabindex="{0 if i == 1 else -1}" class="c-{e(d["color"])}" data-pane="day{i}" data-date="{d["date"]}"><b>{i}일차</b><small>{e(d["theme"].split(" → ")[0]) if t.get("schedule_status") == "hold" else md(d["date"])}</small></button>'
         for i, d in enumerate(t["days"], 1)) + '</div>')
     for i, d in enumerate(t["days"], 1):
         r = d["route"]
         stops = r["stops"]
-        w(f'<div id="day{i}" role="tabpanel" aria-labelledby="date-tab-{i}" class="daypane c-{e(d["color"])}" data-date="{d["date"]}" style="scroll-margin-top:60px"><div class="dayhead"><div class="t">{i}일차 · {md(d["date"])} {e(d["theme"])}</div><div class="s">{rich(d.get("summary", ""))}</div></div><div class="stack">')
+        w(f'<div id="day{i}" role="tabpanel" aria-labelledby="date-tab-{i}" class="daypane c-{e(d["color"])}" data-date="{d["date"]}" style="scroll-margin-top:60px"><div class="dayhead"><div class="t">{day_label(t, i, d)} {e(d["theme"])}</div><div class="s">{rich(d.get("summary", ""))}</div></div><div class="stack">')
         if r.get("mode") == "driving":
             w(f'<details class="card adjust-day" data-date="{d["date"]}" data-drive="1"><summary><b>주차 위치</b></summary><div class="adjust-parking"></div></details>')
         if stops:
@@ -787,7 +806,7 @@ def render_trip(slug, t):
             pbs = plan_bs(d)
             nm = " / ".join(pb_name(x) for x in pbs) if pbs else " · ".join(a["when"] for a in d["alternatives"])
             w(f'<button type="button" class="gchip ov wide planb" data-open="alt-{i}"><span class="k">{"대안 일정 " + str(len(pbs)) + "개" if len(pbs) > 1 else "플랜 B"}</span><span class="nm">{e(nm)}</span><small>{"하루 대안 일정 · 휴무 요일 확인" if pbs else "날씨나 컨디션이 안 좋을 때 바꿀 일정"}</small></button>')
-            w(sheet(f"alt-{i}", "대안 일정" if len(plan_bs(d)) > 1 else "플랜 B", f"{i}일차 · {md(d['date'])}", planb_html(d, i)))
+            w(sheet(f"alt-{i}", "대안 일정" if len(plan_bs(d)) > 1 else "플랜 B", day_label(t, i, d), planb_html(d, i)))
         if d.get("places"):
             w('<div><div class="sub">장소 ' + str(len(d["places"])) + '곳 · 누르면 상세</div><div class="pchips">')
             dlgs = []
@@ -872,13 +891,13 @@ def render_trip(slug, t):
              ("찾기", "맨 위 돋보기를 누르면 장소·일정·도구·준비물을 한 번에 찾아요."),
              ("일행과 공유", "맨 위 '일행과 공유'에서 '내 기록 보내기'를 누르면 서로의 픽과 지출이 합쳐져요.")]
     w(sheet("welcome", "이렇게 보면 돼요", e(t.get("short", "")) + " 여행 페이지 사용법",
-            '<div class="fan" aria-hidden="true">' + "".join(f'<div class="fc c-{e(d["color"])}" style="--i:{k - (min(len(t["days"]), 5) - 1) / 2}"><small>{k + 1}일차 · {md(d["date"])}</small><b>{e(d["theme"])}</b><span>{len(d["route"]["stops"])}곳</span></div>' for k, d in enumerate(t["days"][:5])) + '</div>'
+            '<div class="fan" aria-hidden="true">' + "".join(f'<div class="fc c-{e(d["color"])}" style="--i:{k - (min(len(t["days"]), 5) - 1) / 2}"><small>{day_label(t, k + 1, d)}</small><b>{e(d["theme"])}</b><span>{len(d["route"]["stops"])}곳</span></div>' for k, d in enumerate(t["days"][:5])) + '</div>'
             '<ol class="steps">' + "".join(f'<li><b>{e(a)}</b><span>{e(b)}</span></li>' for a, b in steps) + '</ol>'
             '<div class="row"><button type="button" class="btn primary" data-close>시작하기</button></div>').replace('<dialog class="sheet"', f'<dialog class="sheet welcome" data-auto="tp-welcome-{e(slug)}"', 1))
     days_txt = " / ".join(d["theme"] for d in t["days"])
     share_image = f"trips/{slug}/og.png" if os.path.isfile(os.path.join(ROOT, "trips", slug, "og.png")) else "assets/og-home.png"
     og = {"title": t.get("short", t["title"]) + " 여행 · " + t["start"].replace("-", ".") + "~",
-          "desc": f'{nights}박 {nights + 1}일 일정과 지도: {days_txt}', "image": share_image, "path": f"trips/{slug}/"}
+          "desc": f'{stay_label(nights)} 일정과 지도: {days_txt}', "image": share_image, "path": f"trips/{slug}/"}
     body = "\n".join(P)
     views = {"brief": "home", "simple": "home", "original": "home", "tools": "home", "detail": "plan", "picks": "places", "cands": "places", "shops": "places",
              "overview": "prep", "money": "money", "budget": "money", "before": "prep", "export": "prep", "feedback": "prep"}
@@ -1013,7 +1032,7 @@ def search_index(trips):
                 if not name or name in ("-", "미정") or b.get("type") == "이동":
                     continue
                 tm = (b.get("time") or "").split("–")[0].split("~")[0].strip()
-                out.append([ti, 0, name, f'{i}일차 · {md(d["date"])} {tm} · {b.get("type", "")}'.strip(), plain(b.get("what", ""))[:30], f"blk-{i}-{j}"])
+                out.append([ti, 0, name, f'{day_label(t, i, d)} {tm} · {b.get("type", "")}'.strip(), plain(b.get("what", ""))[:30], f"blk-{i}-{j}"])
                 seen.add((ti, name))
             for n, pl in enumerate(d.get("places", []), 1):
                 if (ti, pl["name"]) in seen:
@@ -1028,6 +1047,21 @@ def search_index(trips):
     return out
 
 
+def wrap_card(t):
+    """다녀온 여행의 홈 맨 위 '여행 마무리'. 상태는 이 휴대폰 기록으로 app.js가 채운다."""
+    if t.get("schedule_status") == "hold":
+        return ""
+    rows = [("tool-log", "log", "다녀온 곳·사진", "별점과 한 줄을 남겨요"),
+            ("tool-ex", "ex", "지출 정산", "빠진 지출을 적고 나눠요")]
+    if len(t.get("travelers", [])) > 1:
+        rows.append(("tool-mem", "mem", "돌아보기", "날마다 한 질문에 둘이 답해요"))
+    rows.append(("tool-les", "les", "다음 여행 메모", "이번에 배운 것을 적어 둬요"))
+    return (f'<div class="card wrapup" data-end="{e(t["end"])}" hidden><div class="nc-h"><span class="live off"></span>여행 마무리<em class="wu-n"></em></div>'
+            '<div class="wu-list">' + "".join(
+                f'<button type="button" data-open="{did}" data-wu="{k}"><i aria-hidden="true"></i><span><b>{name}</b><small>{hint}</small></span></button>'
+                for did, k, name, hint in rows) + "</div></div>")
+
+
 def render_home(trips):
     cards = []
     for slug, t in sorted(trips, key=lambda x: (x[1].get("schedule_status") == "hold", x[1]["start"])):  # 다녀온 여행은 deadlines.js 가 맨 아래로 옮긴다
@@ -1036,7 +1070,7 @@ def render_home(trips):
         color = t["days"][0]["color"] if t.get("days") else "hakata"
         held = t.get("schedule_status") == "hold"
         badge = '<span class="dday">보류</span>' if held else f'<span class="dday" data-start="{t["start"]}" data-end="{t["end"]}">{s:%Y.%m}</span>'
-        duration = "당일치기" if n == 0 else f"{n}박 {n + 1}일"
+        duration = stay_label(n)
         when = "날짜 미정 · 기존 계획 보존" if held else (f"{s:%Y.%m.%d}" if n == 0 else f"{s:%Y.%m.%d} — {z:%m.%d}")
         trip_meta = f'data-trip-start="{e(t["start"])}" data-trip-end="{e(t["end"])}" data-trip-held="{int(held)}" data-trip-region="{"domestic" if domestic(t) else "abroad"}"'
         trip_info = f'<span class="trip-meta"><span>{duration}</span><span>{e(t.get("country", ""))}</span><span>{len(t.get("days", []))}일 일정</span></span>'
@@ -1115,8 +1149,10 @@ def render_home(trips):
     sidx = {"trips": [[slug, t.get("short", t["title"]).replace("*", "")] for slug, t in trips], "items": search_index(trips)}
     sidx_json = json.dumps(sidx, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     soon = sorted([x for x in trips if x[1].get("schedule_status") != "hold"], key=lambda x: x[1]["start"])
-    words = [x[1].get("short", "").replace("*", "") for x in soon if " " not in x[1].get("short", "")][-2:][::-1] + ["라멘", "카페", "온천"]
-    suggest = "".join(f'<button type="button" data-gs="{e(w_)}">{e(w_)}</button>' for w_ in dict.fromkeys(x for x in words if x))
+    # 여행 이름 추천어는 끝난 날(data-gs-end)이 지나면 app.js가 숨긴다
+    names = {x[1]["short"].replace("*", ""): x[1]["end"] for x in soon if x[1].get("short") and " " not in x[1]["short"]}
+    words = [*list(names)[-2:][::-1], "라멘", "카페", "온천"]
+    suggest = "".join(f'<button type="button" data-gs="{e(w_)}"' + (f' data-gs-end="{e(names[w_])}"' if w_ in names else "") + f'>{e(w_)}</button>' for w_ in dict.fromkeys(words))
     body = f'''<header class="hero home-hero"><div class="wrap">
 <div class="topbar">{brand("")}{THEME_BTN}</div>
 <div class="eyebrow">TRAVEL PLANNER</div>

@@ -209,8 +209,8 @@ def check(folder):
     for i, x in enumerate(t.get("deadlines", [])):
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?", str(x.get("at", ""))):
             err.append(f"deadlines[{i}] at 은 'YYYY-MM-DD HH:MM' 또는 'YYYY-MM-DD' 형식이어야 해요 ('{x.get('at')}')")
-        if x.get("kind") not in ("open", "due"):
-            err.append(f"deadlines[{i}] kind 는 open(예약 오픈)·due(마감) 중 하나예요")
+        if x.get("kind") not in ("open", "due", "do"):
+            err.append(f"deadlines[{i}] kind 는 open(예약 오픈)·due(마감)·do(챙길 일) 중 하나예요")
         if not x.get("what"):
             err.append(f"deadlines[{i}] 에 what(무엇)이 없어요")
 

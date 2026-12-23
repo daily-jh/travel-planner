@@ -19,8 +19,9 @@
       var shown=0, soon=null, pend=0, did=0;
       box.querySelectorAll('li.dl').forEach(function(li){
         var at=new Date(li.dataset.at).getTime(), allday=li.dataset.allday==='1', ms=at-now, done=!!get(li.dataset.store)[li.dataset.id];
-        var end=allday?at+DAY:at, open=li.classList.contains('k-open');
+        var end=allday?at+DAY:at, open=!li.classList.contains('k-due'), todo=li.classList.contains('k-do');
         var past=now>=end, hide=done?(past||box.classList.contains('dlhome')):(past&&now-end>(open?HOLD_OPEN:HOLD_DUE));
+        if(li.dataset.until&&now>=new Date(li.dataset.until+'T00:00:00').getTime()) hide=true; // 챙길 일은 여행이 시작되면 뜻이 없다
         li.hidden=hide; if(hide) return; shown++;
         li.classList.toggle('done',done); li.querySelector('.dl-done').setAttribute('aria-pressed',done);
         li.querySelector('.dl-done').textContent=done?'했어요 ✓':'했어요';
@@ -28,7 +29,7 @@
         if(done){ lab.textContent='완료'; }
         else if(allday&&now>=at&&!past){ lab.textContent='오늘'; st='now'; }
         else if(!past&&now<at){ lab.textContent=left(ms,allday); st=ms<DAY?'soon':''; if(ms<3600e3) fast=true; }
-        else { lab.textContent=open?'열렸어요':'마감'; st=open?'now':'gone'; }
+        else { lab.textContent=todo?'지금 해요':open?'열렸어요':'마감'; st=open?'now':'gone'; }
         li.dataset.st=st;
         if(done) did++; if(!done&&st!=='gone'){ pend++; if(!soon||at<soon.at) soon={at:at,st:st,li:li}; }
       });
@@ -40,7 +41,7 @@
     // 출발 전 확인의 같은 항목 옆에 남은 시간
     document.querySelectorAll('ul.todo li[data-dlid]').forEach(function(t){
       var src=document.querySelector('li.dl[data-id="'+t.dataset.dlid+'"]'), tag=t.querySelector('.dl-tag'); if(!src||!tag) return;
-      var lab=src.querySelector('.dl-left').textContent; tag.hidden=src.classList.contains('done')||!lab; tag.textContent=(src.classList.contains('k-open')?'오픈 ':'마감 ')+lab; tag.dataset.st=src.dataset.st||'';
+      var lab=src.querySelector('.dl-left').textContent; tag.hidden=src.classList.contains('done')||!lab; tag.textContent=(src.classList.contains('k-open')?'오픈 ':src.classList.contains('k-do')?'추천 ':'마감 ')+lab; tag.dataset.st=src.dataset.st||'';
     });
     document.dispatchEvent(new Event('tp-dl-painted'));
     clearTimeout(paint.t); paint.t=setTimeout(paint,fast?1000:30000);
@@ -88,10 +89,9 @@
   box.hidden=false;
 })();
 
-// 첫 화면 '다가오는 예약'은 가까운 3건만 먼저 보여 주고 나머지는 '더 보기'로 (했어요·지난 건 deadlines 가 이미 숨김)
-(function(){
-  var sec=document.querySelector('.dlhome'); if(!sec) return;
-  var LIMIT=3, all=false, btn=document.createElement('button');
+// 첫 화면은 가까운 3건, 여행 홈은 2건만 먼저 보여 주고 나머지는 '더 보기'로 (했어요·지난 건 deadlines 가 이미 숨김)
+[].slice.call(document.querySelectorAll('.dlhome,.dlcard')).forEach(function(sec){
+  var LIMIT=sec.classList.contains('dlhome')?3:2, all=false, btn=document.createElement('button');
   btn.type='button'; btn.className='btn dl-more'; btn.hidden=true; sec.appendChild(btn);
   function fold(){
     var vis=[].slice.call(sec.querySelectorAll('li.dl')).filter(function(li){ return !li.hidden; });
@@ -101,7 +101,7 @@
   }
   btn.addEventListener('click',function(){ all=!all; fold(); });
   document.addEventListener('tp-dl-painted',fold); fold();
-})();
+});
 
 // 여행 카드 그림: 다 받으면 .ok (종이색 자리에서 부드럽게 나타남). 실패해도 자리 애니메이션은 멈춘다
 (function(){
