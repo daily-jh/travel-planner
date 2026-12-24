@@ -676,9 +676,9 @@ def render_trip(slug, t):
             f'<div class="exf-row"><label class="fx-row sm"><span>{e(sym or "₩")}</span><input name="amt" type="number" inputmode="decimal" min="0.01" step="any" placeholder="금액" required></label>'
             '<div class="exf-who" role="group" aria-label="낸 곳">' + '<button type="button" class="tone-pool" data-payer="공금카드" aria-pressed="true">공금 카드</button><button type="button" class="tone-pool" data-payer="공금현금" aria-pressed="false">공금 현금</button>' + "".join(f'<button type="button" class="tone-{e(x.get("tone", "pri"))}" data-payer="{e(x["name"])}" aria-pressed="false">{e(x["name"])}</button>' for n, x in enumerate(trav)) + '</div></div>'
             '<div class="exf-row">' + ("" if DOM else '<button type="button" class="exf-tf" aria-pressed="false">면세로 샀어요</button>') + '<button class="btn primary" type="submit">추가</button></div></form><div class="pool" data-pool></div><div class="exsum"></div><div class="excat"></div><div class="extf"></div><ul class="exlist"></ul>'))
-    w(sheet("tool-sync", "일행과 공유", "일정 링크, 또는 내 픽·지출·체크를 링크 하나로",
-            '<ol class="steps"><li><b>내 기록 보내기</b><span>아래 버튼을 누르면 내 픽, 함께 쓴 돈, 출발 전 체크가 담긴 링크가 만들어져요. 카카오톡이나 문자로 보내요.</span></li>'
-            '<li><b>받은 사람이 링크 열기</b><span>링크를 열면 무엇이 들어 있는지 보여 주고, 합치기를 누르면 그 휴대폰 기록과 합쳐져요.</span></li>'
+    w(sheet("tool-sync", "일행과 공유", "일정 링크, 또는 내 픽·지출·체크·고친 일정을 링크 하나로",
+            '<ol class="steps"><li><b>내 기록 보내기</b><span>아래 버튼을 누르면 내 픽, 함께 쓴 돈, 출발 전 체크, 고친 일정이 담긴 링크가 만들어져요. 카카오톡이나 문자로 보내요.</span></li>'
+            '<li><b>받은 사람이 링크 열기</b><span>링크를 열면 무엇이 들어 있는지 보여 줘요. 고친 일정은 바꿀 날짜를 고르고, 합치기를 누르면 그 휴대폰 기록과 합쳐져요.</span></li>'
             '<li><b>서로 한 번씩</b><span>둘이 한 번씩 보내면 양쪽이 같아져요. 기록은 링크 안에만 담기고 어디에도 올라가지 않아요.</span></li></ol>'
             '<div class="sync-me"></div><div class="row"><button type="button" class="btn primary" data-sync="send">내 기록 보내기</button>'
             '<button type="button" class="btn" data-sync="protect">비밀번호 걸어 보내기</button>'
@@ -889,7 +889,7 @@ def render_trip(slug, t):
              ("누르면 팝업", "시간표 한 줄, 장소, 숙소·예약 칩을 누르면 자세한 내용이 아래에서 올라와요. 바깥을 누르거나 ✕로 닫아요."),
              ("우리의 픽", "가고 싶은 곳에 하트를 눌러 저장하면 누가 고른 곳인지" + (f"({names})" if names else "") + " 장소마다 보여요. 나중에 '픽 수정'으로 바꿀 수 있어요."),
              ("찾기", "맨 위 돋보기를 누르면 장소·일정·도구·준비물을 한 번에 찾아요."),
-             ("일행과 공유", "맨 위 '일행과 공유'에서 '내 기록 보내기'를 누르면 서로의 픽과 지출이 합쳐져요.")]
+             ("일행과 공유", "맨 위 '일행과 공유'에서 '내 기록 보내기'를 누르면 서로의 픽·지출·고친 일정을 합칠 수 있어요.")]
     w(sheet("welcome", "이렇게 보면 돼요", e(t.get("short", "")) + " 여행 페이지 사용법",
             '<div class="fan" aria-hidden="true">' + "".join(f'<div class="fc c-{e(d["color"])}" style="--i:{k - (min(len(t["days"]), 5) - 1) / 2}"><small>{day_label(t, k + 1, d)}</small><b>{e(d["theme"])}</b><span>{len(d["route"]["stops"])}곳</span></div>' for k, d in enumerate(t["days"][:5])) + '</div>'
             '<ol class="steps">' + "".join(f'<li><b>{e(a)}</b><span>{e(b)}</span></li>' for a, b in steps) + '</ol>'

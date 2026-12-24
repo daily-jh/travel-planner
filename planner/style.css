@@ -947,7 +947,7 @@ dialog.sheet .alt p{margin:4px 0 0;font-size:15px}
 .shop-b{min-width:0}
 .shop-stars{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:4px 0 2px;font-size:var(--fs-cap);color:var(--label2)}
 .shop-stars .shop-st{color:#ff9f0a;font-size:14px;letter-spacing:1px;line-height:1}.shop-stars .shop-st i{font-style:normal;color:var(--label3);opacity:.45}
-.shop-stars small{font-size:11px;font-weight:600;color:var(--label3)}
+.shop-stars small{font-size:11px;font-weight:600;color:var(--label2)}
 .shop-stars .shop-pick{flex-basis:100%;color:var(--ink);font-size:var(--fs-foot)}
 .shop-sort{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:-4px 0 var(--sp-3)}
 .shop-sort label{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-foot);font-weight:600}
@@ -1284,7 +1284,7 @@ li.dl{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;bac
 .dl-act a,.dl-done{font:inherit;font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 11px;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:transform .15s ease,background-color .2s ease,color .2s ease}
 .dl-act a:active,.dl-done:active{transform:scale(.95)}
 .dl-done[aria-pressed="true"]{background:color-mix(in srgb,#34c759 16%,transparent);border-color:transparent;color:#248a3d}
-.dl[data-st="soon"] .dl-when{background:color-mix(in srgb,var(--acc) 12%,transparent);border-color:transparent}
+.dl[data-st="soon"] .dl-when{background:color-mix(in srgb,var(--acc) 8%,var(--surface));border-color:transparent}
 .dl[data-st="soon"] .dl-left{color:var(--acc-ink)}
 .dl[data-st="now"] .dl-when{background:var(--acc);border-color:transparent}
 .dl[data-st="now"] .dl-left,.dl[data-st="now"] .dl-when small{color:var(--on-accent,#fff)}
@@ -2213,7 +2213,33 @@ a.trip.lm .lm-ph.ok img{opacity:1}
 }
 /* 예약 카드의 날짜 상자 폭을 맞춰 제목 줄이 들쭉날쭉하지 않게 */
 li.dl{grid-template-columns:88px minmax(0,1fr)}
-li.dl .dl-when{min-width:0}
+li.dl .dl-when{min-width:0;align-content:start}
+/* 하루 안으로 남으면 '14시간 30분'처럼 길어져 제목과 겹치던 것: 칸 안에서 줄을 바꾼다 */
+li.dl .dl-left,li.dl .dl-when small{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.2}
+/* '현금 필요' 칩 글자가 바탕에 묻히던 것 */
+.nowcard .bc.cash{color:color-mix(in srgb,#ff9f0a 45%,var(--ink))}
+/* 여행 중 휴대폰 표지: 제목·n일차 옆에 손그림을 작게 두어 '지금·다음 일정'이 첫 화면에 들어오게 */
+@media (max-width:640px){
+ body.views.in-trip header.hero .wrap:has(.journey-cover){display:grid;grid-template-columns:minmax(0,1fr) 132px;grid-template-rows:auto auto auto 1fr;column-gap:14px;padding-bottom:16px}
+ body.views.in-trip header.hero .wrap:has(.journey-cover)>*{grid-column:1}
+ body.views.in-trip header.hero .wrap:has(.journey-cover)>.topbar{grid-column:1/-1}
+ body.views.in-trip header.hero .wrap:has(.journey-cover)>.journey-cover{grid-column:2;grid-row:2/span 3;align-self:center;margin:0;border-radius:14px}
+ body.views.in-trip header.hero .journey-cover img{max-height:none}
+ body.views.in-trip header.hero h1{font-size:26px}
+ body.views.in-trip .cd-tiles span{display:flex;align-items:baseline;gap:3px;min-width:0;padding:4px 10px}
+ body.views.in-trip .cd-tiles b{font-size:18px}
+}
+/* 받은 기록: 고친 일정을 날짜별로 고르기 */
+.sync-days{border:0;margin:18px 0 0;padding:0;min-width:0}
+.sync-days legend{padding:0;font-size:16px;font-weight:700}
+.sync-days>p{margin:4px 0 8px;font-size:14px;color:var(--label2)}
+.sync-days label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:12px;border-radius:14px;background:var(--fill);font-size:14px;line-height:1.45;cursor:pointer}
+.sync-days label+label{margin-top:6px}
+.sync-days input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--pri)}
+.sync-days label b{display:block;font-size:15px}
+.sync-days label small{display:block;margin-top:4px;font-size:13px;color:var(--label2)}
+.sync-days label:has(input:disabled){cursor:default}
+.pbd-send{font:inherit;font-weight:600;color:var(--pri-ink);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 /* 토스트가 화면 가운데에서 반 폭으로 접히지 않게 */
 .toast{width:max-content;max-width:min(440px,calc(100% - 32px));box-sizing:border-box}
 .toast.has-act{justify-content:space-between}

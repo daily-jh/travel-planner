@@ -3,7 +3,7 @@
 // - 예약·항공처럼 시간이 정해진 일정은 '고정'이라 움직이지 않고, 겹치면 알려 준다.
 // - 시간을 누르면 시작·길이를 바꾸고, '늦어졌어요 +10분'으로 뒤 일정을 한 번에 민다.
 // - 항목 고치기·추가·삭제·다른 날로 옮기기, 대안 장소(플랜 B·후보·주변 대안)를 일정에 추가·교체, 하루 코스(플랜 B) 통째로 바꾸기.
-// 원본 trip.json과 캘린더(.ics)는 건드리지 않는다. 바꾼 내용은 이 휴대폰(localStorage tp-ed-<여행>)에만 저장한다.
+// 원본 trip.json과 캘린더(.ics)는 건드리지 않는다. 바꾼 내용은 이 휴대폰(localStorage tp-ed-<여행>)에 저장하고, '일행과 공유' 링크로 날짜별로 주고받는다(TPPlanShare).
 // 번들 맨 앞에서 여행 정보(trip-cfg)를 바꾼 순서·시간으로 먼저 고쳐 써서, 지금 카드·다음 일정·일지가 같은 일정을 본다.
 (function(){
   'use strict';
@@ -40,11 +40,11 @@
     return (C.flights||[]).some(function(f){ return f.date===date&&pt(f.dep).s===t.s; }); }
 
   // ---------------------------------------------------------------- 저장된 바꾼 내용
-  // e: 원본 칸 고친 값 · a: 더한 일정(날짜별) · o: 날짜별 순서 · x: 지운 원본 · p: 고정 켜고 끄기 · v: 고른 코스 · auto: 시간 자동 맞춤
-  function load(){
-    var s; try{ s=JSON.parse(localStorage.getItem(KEY)); }catch(e){ s=null; }
+  // e: 원본 칸 고친 값 · a: 더한 일정(날짜별) · o: 날짜별 순서 · x: 지운 원본 · p: 고정 켜고 끄기 · v: 고른 코스 · t: 날짜별 마지막으로 고친 시각 · auto: 시간 자동 맞춤
+  function load(){ var s; try{ s=JSON.parse(localStorage.getItem(KEY)); }catch(e){ s=null; } return tidy(s); }
+  function tidy(s){
     if(!s||typeof s!=='object'||Array.isArray(s)) s={};
-    var out={e:{},a:{},o:{},x:{},p:{},v:{},n:0,auto:s.auto!==false};
+    var out={e:{},a:{},o:{},x:{},p:{},v:{},t:{},n:0,auto:s.auto!==false};
     Object.keys(s.e||{}).forEach(function(id){ var v=s.e[id]; if(!BASE[id]||!v||typeof v!=='object') return;
       var o={}; FIELDS.forEach(function(f){ if(typeof v[f]==='string') o[f]=clean(v[f],LIM[f]); }); if(Object.keys(o).length) out.e[id]=o; });
     Object.keys(s.a||{}).forEach(function(k){ var d=+k; if(!(d>=1&&d<=days.length)||!Array.isArray(s.a[k])) return;
@@ -55,11 +55,22 @@
     Object.keys(s.x||{}).forEach(function(id){ if(BASE[id]&&s.x[id]) out.x[id]=1; });
     Object.keys(s.p||{}).forEach(function(id){ if(/^(blk|ex)-\d+-\d+$/.test(id)&&typeof s.p[id]==='boolean') out.p[id]=s.p[id]; });
     Object.keys(s.v||{}).forEach(function(k){ var d=+k, n=+s.v[k]; if(d>=1&&d<=days.length&&n>=1&&(days[d-1].variants||[])[n-1]) out.v[d]=n; });
+    Object.keys(s.t||{}).forEach(function(k){ var d=+k, t=+s.t[k]; if(d>=1&&d<=days.length&&t>0) out.t[d]=t; });
     out.n=Math.max(+s.n||0,0); Object.keys(out.a).forEach(function(d){ out.a[d].forEach(function(x){ var n=+x.id.split('-')[2]; if(n>out.n) out.n=n; }); });
     return out;
   }
-  var S=load();
-  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); return true; }catch(e){ say('저장 공간이 부족하거나 저장이 막혀서 바꾼 내용을 저장하지 못했어요.'); return false; } }
+  // 하루치 바꾼 내용만 떼어 낸다. 키 순서를 맞춰 글자로 비교한다.
+  function slice(s,d){
+    var r={e:{},x:{},p:{},a:s.a[d]||null,o:s.o[d]||null,v:s.v[d]||null};
+    ['e','x','p'].forEach(function(f){ Object.keys(s[f]).sort().forEach(function(id){ if(dayOf(id)===d) r[f][id]=s[f][id]; }); });
+    return r;
+  }
+  function flat(v){ return JSON.stringify(v,function(k,x){ if(!x||typeof x!=='object'||Array.isArray(x)) return x; var o={}; Object.keys(x).sort().forEach(function(y){ o[y]=x[y]; }); return o; }); }
+  function sliceText(s,d){ return flat(slice(s,d)); }
+  function saved(){ return days.map(function(x,i){ return sliceText(S,i+1); }); }
+  var S=load(), LAST=saved();
+  function save(){ var now=saved(), at=Date.now(); now.forEach(function(x,i){ if(x!==LAST[i]) S.t[i+1]=at; });
+    try{ localStorage.setItem(KEY,JSON.stringify(S)); LAST=now; return true; }catch(e){ say('저장 공간이 부족하거나 저장이 막혀서 바꾼 내용을 저장하지 못했어요.'); return false; } }
   function say(m,ms,act){ if(window.TPNotify) window.TPNotify(m,ms,act); }
   function snap(){ return JSON.stringify(S); }
   function restore(raw){ try{ S=JSON.parse(raw); }catch(e){ return; } save(); paint(); }
@@ -129,6 +140,39 @@
   var cache=null;
   function planDays(){ if(cache) return cache; cache=days.map(function(d,i){ var o={}; Object.keys(d).forEach(function(k){ o[k]=d[k]; }); o.blocks=items(i+1).map(blockOut); return o; }); return cache; }
   window.TPPlanDays=planDays;
+
+  // ---------------------------------------------------------------- 일행과 주고받기 (app.js의 #sync)
+  // 원본 줄 번호(blk-일-번)로 고친 값을 찾으므로, 두 휴대폰의 원본 하루가 다르면(사이트 판이 다르면) 그 날은 합치지 않는다.
+  function daySig(d){ var h=5381, t=flat(IDS[d].map(function(id){ return [BASE[id].time,BASE[id].place]; })); for(var i=0;i<t.length;i++) h=((h*33)^t.charCodeAt(i))>>>0; return h.toString(36); }
+  function touched(s,d){ var r=slice(s,d); return !!(r.a||r.o||r.v||Object.keys(r.e).length||Object.keys(r.x).length||Object.keys(r.p).length); }
+  function using(s,fn){ var keep=S; S=s; try{ return fn(); }finally{ S=keep; } }
+  function copyDay(to,from,d){
+    ['e','x','p'].forEach(function(f){ Object.keys(to[f]).forEach(function(id){ if(dayOf(id)===d) delete to[f][id]; }); Object.keys(from[f]).forEach(function(id){ if(dayOf(id)===d) to[f][id]=from[f][id]; }); });
+    ['a','o','v','t'].forEach(function(f){ if(from[f][d]) to[f][d]=from[f][d]; else delete to[f][d]; });
+    to.n=Math.max(to.n,from.n);
+  }
+  function dayDiff(mine,theirs,d){ // 받는 사람 화면에서 무엇이 달라지는지
+    var rows=function(s){ return using(s,function(){ return items(d).map(function(it){ return {id:it.id,v:it.v}; }); }); };
+    var a=rows(mine), b=rows(theirs), ida={}, idb={}, out={add:[],gone:[],time:0,edit:0,order:false};
+    a.forEach(function(x){ ida[x.id]=x.v; }); b.forEach(function(x){ idb[x.id]=x.v; });
+    b.forEach(function(x){ var o=ida[x.id]; if(!o){ out.add.push(x.v.place); return; }
+      if(o.time!==x.v.time) out.time++; if(FIELDS.some(function(f){ return f!=='time'&&(o[f]||'')!==(x.v[f]||''); })) out.edit++; });
+    a.forEach(function(x){ if(!idb[x.id]) out.gone.push(x.v.place); });
+    out.order=a.filter(function(x){ return idb[x.id]; }).map(function(x){ return x.id; }).join()!==b.filter(function(x){ return ida[x.id]; }).map(function(x){ return x.id; }).join();
+    return out;
+  }
+  window.TPPlanShare={
+    out:function(){ var s=load(), o=tidy({}), g={}, any=false; delete o.auto;
+      days.forEach(function(x,i){ var d=i+1; if(!touched(s,d)&&!s.t[d]) return; copyDay(o,s,d); g[d]=daySig(d); any=true; });
+      o.g=g; return any?o:null; },
+    diff:function(raw){ if(!raw) return []; var theirs=tidy(raw), mine=load(), g=raw.g||{}, out=[];
+      days.forEach(function(x,i){ var d=i+1; if(!Object.hasOwn(g,d)||sliceText(mine,d)===sliceText(theirs,d)) return;
+        var a=mine.t[d]||0, b=theirs.t[d]||0, own=touched(mine,d);
+        out.push({day:d,ok:g[d]===daySig(d),own:own,take:b>a||(b===a&&!own),what:dayDiff(mine,theirs,d)}); });
+      return out; },
+    merge:function(raw,pick){ var theirs=tidy(raw), mine=load(), g=raw.g||{};
+      pick.forEach(function(d){ if(days[d-1]&&g[d]===daySig(d)) copyDay(mine,theirs,d); }); return mine; }
+  };
   (function(){ var any=Object.keys(S.e).length||Object.keys(S.a).length||Object.keys(S.o).length||Object.keys(S.x).length;
     var C2={}; Object.keys(C).forEach(function(k){ C2[k]=C[k]; }); C2.days=planDays();
     if(any){ try{ cfgEl.textContent=JSON.stringify(C2); }catch(e){} } })();
@@ -213,7 +257,7 @@
       +(ch?'<button type="button" class="pbd-reset" data-bd="reset-day">원래대로</button>':'')+'</div></div>';
     var hint='<p class="pbd-hint">⋮⋮를 끌어 순서를 바꾸면 '+(S.auto?'뒤 일정 시간이 자동으로 이어져요':'순서만 바뀌어요')+'. 시간을 누르면 길이를 바꾸거나 늦어진 만큼 밀 수 있어요. 예약·항공처럼 <span class="pbd-pin">고정</span>된 일정은 그대로예요.</p>';
     host.innerHTML=head+hint+'<ol class="pbd-list" aria-label="'+d+'일차 일정, 순서를 바꿀 수 있어요">'+list.map(function(it,k){ return itemHtml(it,info,k,list.length); }).join('')+'</ol>'
-      +'<p class="pbd-note">바꾼 일정은 이 휴대폰에만 저장돼요. 캘린더 파일과 일행 화면, 실제 예약은 바뀌지 않아요.</p><p class="pbd-sr" role="status" aria-live="polite"></p>';
+      +'<p class="pbd-note">바꾼 일정은 이 휴대폰에 저장돼요. '+((C.travelers||[]).length>1?'<button type="button" class="pbd-send" data-open="tool-sync">일행과 공유</button>로 보내면 일행 휴대폰에도 반영할 수 있어요. ':'')+'캘린더 파일과 실제 예약은 바뀌지 않아요.</p><p class="pbd-sr" role="status" aria-live="polite"></p>';
     host.hidden=false;
     var old=host.parentNode&&host.parentNode.querySelector('table.blocks'), card=old&&old.closest('.card'); if(card) card.hidden=true;
     var add=card&&card.nextElementSibling; if(add&&add.classList.contains('ed-addrow')) add.remove();
