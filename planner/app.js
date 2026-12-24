@@ -566,7 +566,7 @@ function tpEqualSettlement(summary,names,scale){
     document.addEventListener('click',function(ev){ var b=ev.target.closest('[data-fx]'); if(b){ fxIn.value=b.dataset.fx; fx(); } var d=ev.target.closest('[data-dir]'); if(d) fxDir(d.dataset.dir); });
     fxDir('f');
     if(cur.code) fetch('https://open.er-api.com/v6/latest/'+cur.code).then(function(r){return r.json()}).then(function(j){
-      if(j&&j.rates&&Number.isFinite(j.rates.KRW)&&j.rates.KRW>0){ rate=j.rates.KRW; fx(); if(POOL) renderEx();
+      if(j&&j.rates&&Number.isFinite(j.rates.KRW)&&j.rates.KRW>0){ rate=window.tpRate=j.rates.KRW; fx(); if(POOL) renderEx();
         var t=(j.time_last_update_utc||'').slice(5,16);
         fxRate.textContent=sym+'100 ≈ ₩'+fmt(rate*100)+' · '+t+' 기준 환율';
         if(fxMini) fxMini.textContent=sym+'100 ≈ ₩'+fmt(rate*100); }
@@ -849,6 +849,26 @@ function tpEqualSettlement(summary,names,scale){
   // 브리핑 카드: 출발 전(30일 안) · 여행 중(오늘·지금·다음·내일) — 여행자가 그날 꼭 알아야 할 것만
   var nc=document.querySelector('.nowcard');
   var tm=function(s){ var m=(s||'').match(/(\d{1,2}):(\d{2})/); return m?(+m[1])*60+(+m[2]):null; };
+  // '오전'·'점심 뒤'처럼 시각이 없는 줄은 앞뒤 시각 사이에서 어림한다 (버스투어 날 하루 종일 '집합'이 지금으로 뜨던 것)
+  var WORDS=[[/점심\s*(?:뒤|후|먹고)/,810],[/아침/,480],[/오전/,540],[/점심|정오/,720],[/오후/,840],[/저녁/,1080],[/밤/,1200]];
+  function starts(bl){
+    var out=bl.map(function(b){ return tm(b.time); }), i=0;
+    while(i<bl.length){
+      if(out[i]!==null){ i++; continue; }
+      var j=i; while(j<bl.length&&tm(bl[j].time)===null) j++;
+      var end=i?String(bl[i-1].time).match(/[–~-]\s*(\d{1,2}:\d{2})/):null, lo=i?(end?tm(end[1]):out[i-1]):0, hi=j<bl.length?out[j]:1440;
+      for(var k=i;k<j;k++){
+        var w=WORDS.filter(function(x){ return x[0].test(bl[k].time||''); })[0]; if(!w) continue;
+        var same=k; while(same+1<j&&bl[same+1].time===bl[k].time) same++; // '오후'가 두 줄이면 다음 시각까지 나눈다
+        var s=Math.min(Math.max(w[1],lo),hi), nextW=same+1<j?WORDS.filter(function(x){ return x[0].test(bl[same+1].time||''); })[0]:null;
+        var e=Math.max(s,Math.min(nextW?nextW[1]:hi,hi)), n=same-k+1;
+        for(var q=0;q<n;q++) out[k+q]=Math.round(s+(e-s)*q/n);
+        lo=out[same]; k=same;
+      }
+      i=j;
+    }
+    return out;
+  }
   var ymd=function(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
   var hm=function(m){ return (m>=60?Math.floor(m/60)+'시간 ':'')+(m%60)+'분'; };
   function spentOn(d){ var k=(d.getMonth()+1)+'/'+d.getDate(), t=0; ex.forEach(function(x){ if(x.date===k) t+=x.amt; }); return t; }
@@ -874,12 +894,12 @@ function tpEqualSettlement(summary,names,scale){
     // 현지에서 건너뛴 줄·대안으로 바꾼 줄 (이 휴대폰에 저장, planner/live.js)
     var DD=(window.TPPlanDays&&window.TPPlanDays())||C.days, PL=LS.get('tp-plan-'+slug,{s:{},w:{}}), bk=function(i){return (bl[i]&&bl[i].id)||'blk-'+(di+1)+'-'+(i+1)}, sk=function(i){return !!(PL.s||{})[bk(i)]}, sw=function(i){return (PL.w||{})[bk(i)]};
     if(nc.previousElementSibling) nc.parentNode.prepend(nc); // 여행 중에는 예약 알림보다 '지금' 카드가 먼저
-    var bl=DD[di].blocks, ci=-1;
-    bl.forEach(function(b,i){ var t=tm(b.time); if(t!==null&&t<=mins) ci=i; });
-    var nx=-1; for(var k=ci+1;k<bl.length;k++){ if(tm(bl[k].time)!==null&&!sk(k)){ nx=k; break; } }
+    var bl=DD[di].blocks, at=starts(bl), ci=-1;
+    at.forEach(function(t,i){ if(t!==null&&t<=mins) ci=i; });
+    var nx=-1; for(var k=ci+1;k<bl.length;k++){ if(at[k]!==null&&!sk(k)){ nx=k; break; } }
     var row=function(i,lab,d){ if(i<0) return ''; var b=DD[d].blocks[i], w=d===di&&sw(i), al=b.alert;
-      return '<button type="button" class="nc-row'+(lab==='지금'?' cur':'')+(d===di&&sk(i)?' skipped':'')+'" data-open="'+(b.id||'blk-'+(d+1)+'-'+(i+1))+'"><small>'+lab+' · '+esc(b.time)+(d===di&&sk(i)?' · 건너뜀':'')+'</small><b>'+esc(w||b.place)+(w?' <i class="swp">바꿈</i>':'')+'</b><span>'+(w?esc(b.place)+' 대신':esc(b.what))+'</span>'+(al&&!w&&lab==='다음'?'<em class="nc-al">'+esc(al.by)+' 전 도착 · '+esc(al.text.replace(/\{확인 필요\}/g,''))+'</em>':'')+'</button>'; };
-    var left=nx>=0?tm(bl[nx].time)-mins:null;
+      return '<button type="button" class="nc-row'+(lab==='지금'?' cur':'')+(d===di&&sk(i)?' skipped':'')+'" data-open="'+(b.id||'blk-'+(d+1)+'-'+(i+1))+'"><small>'+lab+(tm(b.time)===null?'쯤':'')+' · '+esc(b.time)+(d===di&&sk(i)?' · 건너뜀':'')+'</small><b>'+esc(w||b.place)+(w?' <i class="swp">바꿈</i>':'')+'</b><span>'+(w?esc(b.place)+' 대신':esc(b.what))+'</span>'+(al&&!w&&lab==='다음'?'<em class="nc-al">'+esc(al.by)+' 전 도착 · '+esc(al.text.replace(/\{확인 필요\}/g,''))+'</em>':'')+'</button>'; };
+    var left=nx>=0&&tm(bl[nx].time)!==null?tm(bl[nx].time)-mins:null;
     h='<div class="nc-h"><span class="live"></span>여행 '+(di+1)+'일차 · 지금'+(left!==null&&left>0?'<em>다음까지 '+hm(left)+'</em>':'')+'</div>';
     var rs=bl.filter(function(b){return b.fl.indexOf('rsv')>=0&&tm(b.time)>=mins-30}), cs=bl.filter(function(b){return b.fl.indexOf('cash')>=0&&tm(b.time)>=mins-30});
     var bg=(C.budget||[])[di], sp=spentOn(n);
@@ -1867,7 +1887,9 @@ function tpEqualSettlement(summary,names,scale){
   // 홈 맨 위 '지금 쓰는 도구': 지금 묶음의 앞 6개를 복사해 한 줄로. 누르면 원래 타일과 같은 팝업·링크(클릭은 문서에서 받음)
   var tq=document.querySelector('.tquick'), lead=box.querySelector('[data-g="'+ph+'"]')||box.querySelector('.tgrp');
   if(tq&&lead){ var row=tq.querySelector('.tq-row');
-    [].slice.call(lead.querySelectorAll('.tools > .tool')).slice(0,6).forEach(function(t,i){ var c=t.cloneNode(true); c.classList.remove('tool-filtered'); c.style.setProperty('--i',i); row.appendChild(c); });
+    [].slice.call(lead.querySelectorAll('.tools > .tool')).slice(0,6).forEach(function(t,i){ var c=t.cloneNode(true); c.classList.remove('tool-filtered'); c.style.setProperty('--i',i); row.appendChild(c);
+      // 환율·짐 개수·길찾기 주소처럼 나중에 바뀌는 것도 원래 도구와 같게
+      if(window.MutationObserver) new MutationObserver(function(){ c.innerHTML=t.innerHTML; if(t.href) c.href=t.href; }).observe(t,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['href']}); });
     tq.hidden=!row.children.length; }
 })();
 

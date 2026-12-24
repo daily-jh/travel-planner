@@ -531,7 +531,7 @@ function tpNearOrder(a,b,mode){
   // ------------------------------------------------ 동전 털기: 남은 동전으로 살 수 있는 것
   var ci=document.querySelector('.coin-in'), co=document.querySelector('.coin-out');
   if(ci&&co) ci.addEventListener('input',function(){ var y=Math.max(0,Math.floor(+ci.value||0)); if(!y){ co.textContent=''; return; }
-    var r=(C.currency||{}).fallback_krw_per_100||0;
+    var r=window.tpRate?window.tpRate*100:(C.currency||{}).fallback_krw_per_100||0; // 환율 계산과 같은 환율
     co.innerHTML='¥'+y.toLocaleString('ko-KR')+(r?' ≈ ₩'+Math.round(y*r/100).toLocaleString('ko-KR'):'')+' · 자판기 음료(¥160 안팎) <b>'+Math.floor(y/160)+'병</b> 또는 편의점 과자·음료로 털 수 있어요'+(y%10?'. ¥1·5 동전 '+(y%10)+'엔어치는 모금함에 넣어요':'')+'.'; });
 
   // ------------------------------------------------ 오프라인 알림: 지하상가처럼 인터넷이 끊기면 알려 준다
