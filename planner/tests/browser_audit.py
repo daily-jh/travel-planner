@@ -132,6 +132,17 @@ def check_phases(page, base):
     expect(page.locator("#brief > :first-child")).to_have_class(re.compile("nowcard"))
     expect(page.locator(".qbanner")).to_be_hidden()  # 급한 일정이 없으면 빈 띠도 없다
     expect(page.locator("#brief li.dl.k-do:visible")).to_have_count(0)
+    if page.viewport_size["width"] < 640:
+        # 지금·다음 일정이 아래 탭에 가리지 않고 첫 화면에 들어온다
+        page.evaluate("scrollTo(0, 0)")
+        rows = page.locator(".nowcard .nc-row[data-open]")
+        box, bar = rows.nth(1).bounding_box(), page.locator(".tabbar").bounding_box()
+        assert box["y"] + box["height"] <= bar["y"], (box, bar)
+    # 마감이 하루 안으로 남아도 남은 시간이 날짜 상자를 넘지 않는다
+    page.goto(trip + "?now=2027-03-01T21:30")
+    when = page.locator("#brief li.dl[data-st=soon] .dl-when").first
+    expect(when).to_contain_text("분")
+    assert when.evaluate("e => e.scrollWidth <= e.clientWidth && [...e.children].every(c => c.scrollWidth <= c.clientWidth)")
     page.goto(trip + "?now=2027-02-27T12:10")
     expect(page.locator(".qbanner")).to_contain_text("이치란")
     page.goto(trip + "?now=2027-03-05T10:00")
@@ -139,6 +150,74 @@ def check_phases(page, base):
     page.evaluate("localStorage.setItem('tp-lessons', JSON.stringify([{id:'q',trip:'2027-03-fukuoka',t:'QA'}]))")
     page.reload()
     expect(page.locator(".wrapup [data-wu=les]")).to_have_class(re.compile(r"\bon\b"))
+
+
+def check_plan_share(browser, base):
+    """고친 일정이 '일행과 공유' 링크로 다른 휴대폰에 날짜별로 옮겨 간다."""
+    trip = base + "trips/2027-03-fukuoka/"
+
+    def phone():
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce", service_workers="block")
+        ctx.route("**/*", lambda r: r.continue_() if urlparse(r.request.url).hostname == "127.0.0.1" else r.abort())
+        ctx.add_init_script("navigator.share = d => { window.sharedUrl = d.url; return Promise.resolve(); }")
+        page = ctx.new_page()
+        page.set_default_timeout(6000)
+        page.goto(trip)
+        page.locator("#welcome[open] [data-close]").last.click()
+        return page
+
+    def remove(page, blk):
+        page.goto(trip + "?open=" + blk)
+        page.locator(f"#{blk} .ed-ctl [data-ed=del]").click()
+        page.wait_for_function("id => !TPPlanDays().some(d => d.blocks.some(b => b.id === id))", arg=blk)
+
+    def send(page, name):
+        page.goto(trip + "?open=tool-sync")
+        page.locator(f"[data-syncme={name}]").click()
+        page.evaluate("window.sharedUrl = ''")
+        page.locator("[data-sync=send]").click()
+        page.wait_for_function("window.sharedUrl")
+        return page.evaluate("window.sharedUrl")
+
+    def ids(page, day):
+        return page.evaluate("d => TPPlanDays()[d - 1].blocks.map(b => b.id)", day)
+
+    def receive(page, url):
+        page.goto("about:blank")
+        page.goto(url)
+        expect(page.locator("#sync-in")).to_be_visible()
+
+    a, b = phone(), phone()
+    remove(a, "blk-3-2")
+    first = send(a, "지훈")
+    receive(b, first)
+    expect(b.locator(".sync-days label")).to_have_count(1)
+    expect(b.locator(".sync-days input")).to_be_checked()
+    b.locator("[data-sync=merge]").click()
+    b.wait_for_function("!location.hash && window.TPPlanDays && !TPPlanDays()[2].blocks.some(b => b.id === 'blk-3-2')")
+    assert ids(a, 3) == ids(b, 3)
+    # 받은 사람이 나중에 고친 날은 체크가 꺼져 있어 덮어쓰지 않는다. 다른 날은 그대로 온다.
+    remove(b, "blk-3-4")
+    remove(a, "blk-4-2")
+    receive(b, send(a, "지훈"))
+    expect(b.locator(".sync-days input[value='3']")).not_to_be_checked()
+    expect(b.locator(".sync-days input[value='4']")).to_be_checked()
+    b.locator("[data-sync=merge]").click()
+    b.wait_for_function("!location.hash && window.TPPlanDays && !TPPlanDays()[3].blocks.some(b => b.id === 'blk-4-2')")
+    assert "blk-3-4" not in ids(b, 3)
+    # 원래 일정으로 되돌린 것도 전해진다
+    b.goto(trip)
+    b.evaluate("""() => { const k = 'tp-ed-2027-03-fukuoka', s = JSON.parse(localStorage[k]);
+        s.x = {}; s.o = {}; s.e = {}; s.t = {3: Date.now(), 4: Date.now()}; localStorage[k] = JSON.stringify(s); }""")
+    receive(a, send(b, "지윤"))
+    expect(a.locator(".sync-days input:checked")).to_have_count(2)
+    a.locator("[data-sync=merge]").click()
+    a.wait_for_function("!location.hash && window.TPPlanDays && TPPlanDays()[2].blocks.some(b => b.id === 'blk-3-2')")
+    # 원래 일정이 다른 판에서 온 날은 고를 수 없다
+    assert a.evaluate("""() => { const o = {e:{},x:{'blk-3-2':1},g:{3:'other'},t:{3:Date.now()}};
+        const d = TPPlanShare.diff(o); return d.length === 1 && !d[0].ok && !TPPlanShare.merge(o, [3]).x['blk-3-2']; }""")
+    a.context.close()
+    b.context.close()
 
 
 def check_password(browser):
@@ -199,6 +278,8 @@ def main():
                 assert not errors, errors
                 ctx.close()
                 print(width, scheme, "passed", flush=True)
+        check_plan_share(browser, base)
+        print("plan share passed", flush=True)
         check_password(browser)
         browser.close()
         server.shutdown()

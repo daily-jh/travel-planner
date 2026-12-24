@@ -1128,6 +1128,9 @@ function tpEqualSettlement(summary,names,scale){
         &&optional(v.r,function(x){return fields(x,stamp)})&&optional(v.n,function(x){return fields(x,index)})})
       &&optional(p.mem,function(v){return map(v)&&optional(v.a,function(x){return fields(x,function(y){return fields(y,function(z){return str(z,300)})})})})
       &&optional(p.ed,function(v){return map(v)&&optional(v.n,index)
+        &&optional(v.o,function(x){return fields(x,function(y){return list(y,ids)})})&&optional(v.x,function(x){return fields(x,index)})
+        &&optional(v.p,bools)&&optional(v.v,function(x){return fields(x,index)})&&optional(v.t,function(x){return fields(x,stamp)})
+        &&optional(v.g,function(x){return fields(x,function(y){return str(y,12)})})
         &&optional(v.e,function(x){return fields(x,function(y){return map(y)&&Object.values(y).every(function(z){return str(z,400)})})})
         &&optional(v.a,function(x){return fields(x,function(y){return list(y,function(r){return map(r)&&ids(r.id)&&str(r.place,80)&&optional(r.time,function(z){return str(z,40)})&&optional(r.type,function(z){return str(z,8)})&&optional(r.what,function(z){return str(z,200)})&&optional(r.move,function(z){return str(z,120)})&&optional(r.note,function(z){return str(z,400)})&&optional(r.q,function(z){return str(z,100)})})})})})
       &&optional(p.seat,function(v){return map(v)&&optional(v.f,function(x){return fields(x,function(y){return map(y)&&optional(y.ac,function(z){return str(z,20)})
@@ -1194,7 +1197,7 @@ function tpEqualSettlement(summary,names,scale){
         if(password===null) return;
         if(password.trim().length<12||password.length>200){ say('기록 비밀번호는 12자 이상, 200자 이하로 정해 주세요.'); return; }
       }
-      pack({v:1,trip:slug,from:me,picks:LS.get(PK,{}),ex:ex,exdel:LS.get(XK,[]),ck:ck,checkTime:checkTime,dl:LS.get('tp-dl-'+slug,{}),ch:LS.get('tp-ch-'+slug,{}),mem:LS.get('tp-mem-'+slug,{}),pool:LS.get('tp-pool-'+slug,null),seat:LS.get('tp-seat-'+slug,null)}).then(function(code){return password?sealShare(code,password):code;}).then(function(code){
+      pack({v:1,trip:slug,from:me,picks:LS.get(PK,{}),ex:ex,exdel:LS.get(XK,[]),ck:ck,checkTime:checkTime,dl:LS.get('tp-dl-'+slug,{}),ch:LS.get('tp-ch-'+slug,{}),mem:LS.get('tp-mem-'+slug,{}),pool:LS.get('tp-pool-'+slug,null),seat:LS.get('tp-seat-'+slug,null),ed:window.TPPlanShare?window.TPPlanShare.out():null}).then(function(code){return password?sealShare(code,password):code;}).then(function(code){
         if(code.length>SYNC_LIMIT) throw new Error('link length');
         var url=location.origin+location.pathname+'#sync='+code, title=me+'의 여행 기록';
         if(navigator.share){ navigator.share({title:title,text:title+' (열면 내 휴대폰 기록과 합쳐져요)',url:url}).catch(function(){}); return; }
@@ -1247,17 +1250,29 @@ function tpEqualSettlement(summary,names,scale){
         Object.keys(o.s||{}).forEach(function(n){ var v=String(o.s[n]||'').slice(0,3); if(v&&(n===p.from||!r.s[n])) r.s[n]=v; }); });
       (si.x||[]).forEach(function(f){ if(f&&f.no&&!sm.x.some(function(y){return y.no===f.no&&y.date===f.date})) sm.x.push({no:String(f.no).slice(0,8),date:String(f.date||'').slice(0,10),route:String(f.route||'').slice(0,30)}); });
       if(p.seat) stage('tp-seat-'+slug,sm);
+      // 고친 일정: 체크한 날짜만 보낸 사람 것으로 하루씩 바꾼다
+      var takeDays=[].slice.call(syncIn.querySelectorAll('.sync-days input:checked')).map(function(x){return +x.value});
+      if(p.ed&&takeDays.length&&window.TPPlanShare) stage('tp-ed-'+slug,window.TPPlanShare.merge(p.ed,takeDays));
       if(!commitRecords(writes)) return;
       try{sessionStorage.setItem('tp-toast',(p.from||'일행')+'의 기록과 합쳤어요.')}catch(e){}
       history.replaceState(null,'',location.pathname+location.search); location.reload(); }
   });
   var syncIn=document.getElementById('sync-in');
   if(syncIn) syncIn.addEventListener('close',function(){ if(/^#sync=/.test(location.hash)) history.replaceState(null,'',location.pathname+location.search); });
+  function planDiffHtml(p){
+    var list=window.TPPlanShare?window.TPPlanShare.diff(p.ed):[]; if(!list.length) return '';
+    var from=esc(p.from||'일행'), nm=function(a){ return a.slice(0,2).map(esc).join(', ')+(a.length>2?' 외 '+(a.length-2)+'곳':''); };
+    return '<fieldset class="sync-days"><legend>고친 일정</legend><p>체크한 날은 '+from+' 님 일정으로 바뀌어요.</p>'+list.map(function(x){
+      var w=x.what, t=[]; if(w.add.length) t.push('추가: '+nm(w.add)); if(w.gone.length) t.push('빠짐: '+nm(w.gone));
+      if(w.time) t.push('시간 '+w.time+'곳'); if(w.edit) t.push('내용 '+w.edit+'곳'); if(w.order) t.push('순서 바뀜'); if(!t.length) t.push('고정 표시나 코스만 달라요');
+      var note=!x.ok?'원래 일정이 서로 달라 합칠 수 없어요. 두 휴대폰 모두 페이지를 새로 열고 다시 보내 주세요.':x.own?(x.take?'내가 고친 것보다 나중이에요. 내가 고친 내용은 사라져요.':'내가 더 나중에 고친 날이에요. 체크하면 내가 고친 내용은 사라져요.'):'';
+      return '<label><input type="checkbox" value="'+x.day+'"'+(x.ok&&x.take?' checked':'')+(x.ok?'':' disabled')+'><span><b>'+x.day+'일차</b>'+t.join(' · ')+(note?'<small>'+note+'</small>':'')+'</span></label>'; }).join('')+'</fieldset>';
+  }
   function readSync(){ incoming=null; var hash=location.hash; var m=location.hash.match(/^#sync=([jze][\w-]+)$/), d=syncIn; if(!m||!d) return;
     openShare(m[1]).then(function(p){ if(location.hash!==hash||p===null) return; if(!validateSync(p)) throw new Error('invalid record'); incoming=p;
       var np=Object.keys(p.picks||{}).filter(function(k){return !p.from||(p.picks[k]||[]).indexOf(p.from)>=0}).length, nc2=Object.keys(p.ck||{}).filter(function(k){return p.ck[k]}).length;
       var sm=d.querySelector('.sheet-h small'); if(sm) sm.textContent=(p.from||'일행')+' 님이 보냈어요';
-      d.querySelector('.sync-body').innerHTML='<ul class="sync-sum"><li><b>'+np+'</b><span>픽</span></li><li><b>'+(p.ex||[]).length+'</b><span>지출</span></li><li><b>'+nc2+'</b><span>출발 전 체크</span></li></ul><p class="lead" style="margin:12px 0 0;font-size:14px">합치면 '+esc(p.from||'일행')+' 님의 픽이 최신으로 바뀌고, 지출은 양쪽 기록을 모으고, 체크와 예약은 최근 변경을 반영해요. 내 픽은 그대로예요.</p>';
+      d.querySelector('.sync-body').innerHTML='<ul class="sync-sum"><li><b>'+np+'</b><span>픽</span></li><li><b>'+(p.ex||[]).length+'</b><span>지출</span></li><li><b>'+nc2+'</b><span>출발 전 체크</span></li></ul><p class="lead" style="margin:12px 0 0;font-size:14px">합치면 '+esc(p.from||'일행')+' 님의 픽이 최신으로 바뀌고, 지출은 양쪽 기록을 모으고, 체크와 예약은 최근 변경을 반영해요. 내 픽은 그대로예요.</p>'+planDiffHtml(p);
       if(d.showModal){ d.showModal(); document.body.classList.add('sheet-open'); }
     }).catch(function(){ if(location.hash!==hash) return; say('기록을 열 수 없어요. 링크, 여행 또는 기록 비밀번호를 확인해 주세요.'); history.replaceState(null,'',location.pathname+location.search); });
    }
