@@ -163,6 +163,45 @@ def check_phases(page, base):
     expect(page.locator(".wrapup [data-wu=les]")).to_have_class(re.compile(r"\bon\b"))
 
 
+def check_compact(page, base):
+    """겹치거나 긴 화면: 원래 일정·날짜별 기록·상품 설명은 접혀 있고, 공금 넣는 칸이 먼저 온다."""
+    trip = base + "trips/2027-03-fukuoka/"
+    page.goto(trip)
+    expect(page.locator("#original .oprep")).to_be_hidden()
+    page.locator("#original > details > summary").click()
+    expect(page.locator("#original .oprep")).to_be_visible()
+    page.goto("about:blank")
+    page.goto(trip + "#money")
+    field = page.locator("#money [data-pool-in=card]")
+    expect(field).to_be_visible()
+    assert field.bounding_box()["y"] < page.locator("#money .spend-dashboard").bounding_box()["y"]
+    fold = page.locator("#money .spend-fold")
+    expect(fold.locator(".spend-days")).to_be_hidden()
+    fold.locator("summary").click()
+    field.fill("500000")
+    page.locator("#money [data-pool-save=card]").click()
+    page.locator("#money [data-open=tool-ex]").click()
+    page.locator(".exf [name=what]").fill("라멘")
+    page.locator(".exf [name=amt]").fill("1000")
+    page.locator(".exf [data-payer=지훈]").click()
+    page.locator(".exf [type=submit]").click()
+    page.keyboard.press("Escape")
+    expect(page.locator("#money .spend-settlement")).to_contain_text("지윤 → 지훈")
+    expect(fold).to_have_attribute("open", "")  # 다시 그려도 펼친 상태가 남는다
+    page.goto(trip + "shopping/")
+    card = page.locator("article.shop").first
+    expect(card.locator(".shop-add")).to_be_visible()
+    expect(card.locator(".shop-buy")).to_be_hidden()
+    card.locator(".shop-more summary").click()
+    expect(card.locator(".shop-buy")).to_be_visible()
+    card.locator(".shop-add").click()
+    expect(page.locator(".ss-n")).to_have_text("1개")
+    # '살 곳'은 담은 물건에만 보이고 카드 밖으로 나가지 않는다
+    expect(page.locator(".shop-at:visible")).to_have_count(1)
+    box, edge = card.locator(".shop-at select").bounding_box(), card.bounding_box()
+    assert box["x"] + box["width"] <= edge["x"] + edge["width"], (box, edge)
+
+
 def check_plan_share(browser, base):
     """고친 일정이 '일행과 공유' 링크로 다른 휴대폰에 날짜별로 옮겨 간다."""
     trip = base + "trips/2027-03-fukuoka/"
@@ -286,6 +325,7 @@ def main():
                     assert (SITE / url.split("/travel-planner/")[-1]).is_file(), url
                 exercise(page, base)
                 check_phases(page, base)
+                check_compact(page, base)
                 assert not errors, errors
                 ctx.close()
                 print(width, scheme, "passed", flush=True)

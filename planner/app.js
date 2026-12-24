@@ -676,7 +676,8 @@ function tpEqualSettlement(summary,names,scale){
     var comparable=C.need&&C.need.length===2&&(!C.budget_unit||C.budget_unit===unit), hi=comparable?C.need[1]:null, lo=comparable?C.need[0]:null;
     var pct=hi>0?s.total/hi*100:null, over=hi!==null&&s.total>hi;
     var h='<div class="spend-head"><div><h3>지출 현황</h3><small>기록 '+s.count+'건 · '+esc(unit)+' 기준</small></div><b>'+money(s.total)+'</b></div>';
-    h+='<div class="spend-tiles"><div><small>공금 결제</small><b>'+money(s.pool)+'</b></div><div><small>개인 대납</small><b>'+money(s.advanced)+'</b></div><div><small>1인 평균 (전체)</small><b>'+(names.length?money(s.total/names.length):'인원 미상')+'</b></div></div>';
+    if(!s.count) h+='<p class="spend-note">아직 적은 지출이 없어요. 적기 시작하면 정산과 날짜별·분류별 합계가 여기에 보여요.</p>';
+    else h+='<div class="spend-tiles"><div><small>공금 결제</small><b>'+money(s.pool)+'</b></div><div><small>개인 대납</small><b>'+money(s.advanced)+'</b></div><div><small>1인 평균 (전체)</small><b>'+(names.length?money(s.total/names.length):'인원 미상')+'</b></div></div>';
     if(s.unknown)h+='<p class="spend-note">결제자 미상 '+money(s.unknown)+' · 정산 전 확인 필요</p>';
     if(comparable){
       h+='<div class="spend-progress"><div class="spend-line"><span>계획 비용 범위 (전체 인원)</span><b>'+range(lo,hi)+'</b></div>';
@@ -686,13 +687,17 @@ function tpEqualSettlement(summary,names,scale){
     var rows=(C.days||[]).map(function(d,i){var dt=d.date.split('-'),key=Number(dt[1])+'/'+Number(dt[2]),v=s.byDay[key]||0,b=(C.budget||[])[i];return {key:key,v:v,b:comparable&&b?b.map(function(n){return n*names.length;}):null};});
     var known=new Set(rows.map(function(r){return r.key;}));
     Object.keys(s.byDay).filter(function(k){return !known.has(k);}).sort().forEach(function(k){rows.push({key:k,v:s.byDay[k],b:null});});
-    h+='<h4>날짜별 기록</h4><div class="spend-days">'+rows.map(function(r){return '<div><div class="spend-line"><span>'+esc(r.key)+'</span><b>'+money(r.v)+'</b></div><small>'+(r.b?'계획 '+range(r.b[0],r.b[1])+(r.v>r.b[1]?' · 상한 초과':''):'계획 범위 없음')+'</small><div class="spend-track"><i style="width:'+(s.total?Math.min(100,r.v/s.total*100):0).toFixed(1)+'%"></i></div></div>';}).join('')+'</div>';
+    // 날짜별 기록은 접어 두고, 다시 그려도 펼친 상태를 지킨다
+    var fold=document.querySelector('[data-spend-dashboard] .spend-fold'), foldOpen=!!(fold&&fold.open);
+    h+='<details class="spend-fold"'+(foldOpen?' open':'')+'><summary>'+(s.count?'날짜별 기록':'날짜별 계획')+'</summary><div class="spend-days">'+rows.map(function(r){return '<div><div class="spend-line"><span>'+esc(r.key)+'</span><b>'+money(r.v)+'</b></div><small>'+(r.b?'계획 '+range(r.b[0],r.b[1])+(r.v>r.b[1]?' · 상한 초과':''):'계획 범위 없음')+'</small><div class="spend-track"><i style="width:'+(s.total?Math.min(100,r.v/s.total*100):0).toFixed(1)+'%"></i></div></div>';}).join('')+'</div></details>';
+    if(s.count){
     var cats=Object.keys(s.byCat).sort(function(a,b){return s.byCat[b]-s.byCat[a];});
     h+='<h4>지출 분류</h4>'+(cats.length?'<div class="spend-days">'+cats.map(function(c){var v=s.byCat[c];return '<div><div class="spend-line"><span>'+esc(c)+'</span><b>'+money(v)+' · '+Math.round(v/s.total*100)+'%</b></div><div class="spend-track"><i style="width:'+(v/s.total*100).toFixed(1)+'%"></i></div></div>';}).join('')+'</div>':'<p class="spend-note">아직 기록이 없어요.</p>');
     h+='<h4>공동 비용 정산</h4><div class="spend-days">'+names.map(function(n){return '<div class="spend-line"><span>'+esc(n)+' 대납</span><b>'+money(s.paid[n])+'</b></div>';}).join('')+'</div>';
     var transfers=tpEqualSettlement(s,names,scale);
     h+='<div class="spend-settlement">'+(transfers===null?'결제자 및 인원을 확인하세요.':transfers.length?transfers.map(function(t){return '<div class="spend-line"><span>'+esc(t.from)+' → '+esc(t.to)+'</span><b>'+money(t.amount)+'</b></div>';}).join(''):'추가로 나눌 개인 대납금이 없어요.')+'</div><p class="spend-note">개인 대납분만 인원수로 균등 분담합니다. 공금 출자금·개인 소비·환불·이미 송금한 금액은 포함하지 않아요. 해외 원화 환산은 현재 조회 또는 기본 환율의 참고치예요.</p>';
-    if(unit!=='₩'&&rate>0)h+='<p class="spend-note">전체 지출 원화 참고액 약 ₩'+fmt(s.total*rate)+'</p>';
+    }
+    if(s.count&&unit!=='₩'&&rate>0)h+='<p class="spend-note">전체 지출 원화 참고액 약 ₩'+fmt(s.total*rate)+'</p>';
     document.querySelectorAll('[data-spend-dashboard]').forEach(function(box){box.innerHTML=h;box.hidden=false;});
   }
   function renderEx(){
@@ -2171,25 +2176,8 @@ function tpPrepDeadlineState(at,allDay,open,done,now){
   paint();
 })();
 
-/* 10.2 motion helpers: schematic, never live travel progress. */
+/* 10.2 album paging helper */
 function tpAlbumPage(page,step,count){return Math.max(0,Math.min(Math.max(0,count-1),page+step));}
-function tpJourneyFraction(top,height,viewport){return Math.max(0,Math.min(1,(viewport*.68-top)/Math.max(1,height)));}
-(function(){
-  var lines=Array.from(document.querySelectorAll('.journey-motion'));if(!lines.length)return;
-  var reduced=matchMedia('(prefers-reduced-motion: reduce)'), pending=false;
-  function paint(){pending=false;lines.forEach(function(line){
-    var rect=line.getBoundingClientRect();if(!rect.height)return;
-    var path=line.querySelector('.journey-draw'), marker=line.querySelector('.journey-traveler'), fraction=reduced.matches?1:tpJourneyFraction(rect.top,rect.height,window.innerHeight);
-    path.style.strokeDashoffset=String(1-fraction);
-    var point=path.getPointAtLength(path.getTotalLength()*fraction);
-    marker.style.left=(point.x/32*100)+'%';marker.style.top=(point.y/100*100)+'%';
-    marker.hidden=reduced.matches||fraction<=0||fraction>=1;
-  });}
-  function schedule(){if(!pending){pending=true;requestAnimationFrame(paint);}}
-  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);
-  if(reduced.addEventListener)reduced.addEventListener('change',schedule);
-  document.addEventListener('click',schedule);schedule();
-})();
 
 /* 11.1: actual indexed results, no generated suggestions or query storage. */
 function tpFindNormalize(x){return String(x||'').normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();}
