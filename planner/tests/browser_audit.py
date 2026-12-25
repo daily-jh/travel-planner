@@ -134,7 +134,7 @@ def check_phases(page, base):
     expect(page.locator("#brief li.dl.k-do:visible")).to_have_count(0)
     # 버스투어 날: 시각 없는 줄('오전'·'점심'·'오후')도 '지금쯤'으로 넘어간다
     for clock, now, nxt in [("07:50", "집합", "유후인"), ("10:30", "유후인", "점심"), ("12:30", "점심", "간식"),
-                            ("14:30", "히타", "다자이후"), ("17:30", "다자이후", "하카타역"), ("18:35", "하카타역", "텟판가야")]:
+                            ("14:30", "히타", "다자이후"), ("17:30", "다자이후", "하카타역"), ("18:35", "하카타역", "오코노미야키")]:
         page.goto(trip + "?now=2027-02-28T" + clock)
         rows = page.locator(".nowcard .nc-row[data-open] b")
         expect(rows.nth(0)).to_contain_text(now)
