@@ -912,9 +912,10 @@ function tpEqualSettlement(summary,names,scale){
       +(RAIN[ds]>=50&&C.days[di].alt?chip('rain','비 올 확률 '+RAIN[ds]+'% · 플랜 B','alt-'+(di+1)):'')
       +(cs.length?chip('cash','현금 필요 '+cs.length+'곳'):'')
       +(bg?chip(sp>bg[1]?'warn':'','오늘 '+sym+fmt(sp)+' / 예산 '+sym+fmt(bg[0])+'~'+fmt(bg[1]),'tool-ex'):'')+'</div>';
-    var f=flightFor(ds); if(f&&f.dep_tz===(C.timezone||'Asia/Tokyo')){ var fd=tm(f.dep), dl=fd-120-mins; h+='<div class="nc-row static fl"><small>'+f.airline+' '+f.no+' · '+f.dep+' 출발</small><b>'+(dl>0?'공항 도착까지 '+hm(dl):'지금 공항에 있어야 해요')+'</b><span>출발 2시간 전 도착 기준'+fst(f)+(document.getElementById('tool-seat')?' · <button type="button" class="linkbtn" data-open="tool-seat">내 좌석</button>':'')+'</span></div>'; }
+    var f=flightFor(ds); if(f&&f.dep_tz===(C.timezone||'Asia/Tokyo')&&mins<tm(f.dep)){ var fd=tm(f.dep), dl=fd-120-mins; h+='<div class="nc-row static fl"><small>'+f.airline+' '+f.no+' · '+f.dep+' 출발</small><b>'+(dl>0?'공항 도착까지 '+hm(dl):'지금 공항에 있어야 해요')+'</b><span>출발 2시간 전 도착 기준'+fst(f)+(document.getElementById('tool-seat')?' · <button type="button" class="linkbtn" data-open="tool-seat">내 좌석</button>':'')+'</span></div>'; }
     h+=row(ci,'지금',di)+row(nx,'다음',di)+(ci<0&&nx<0?'<p class="lead">오늘 남은 일정이 없어요.</p>':'');
-    var nb=nx>=0?bl[nx]:(ci>=0?bl[ci]:null);
+    // 이동 중이거나 숙소로 들어가는 줄에는 대안이 필요 없다. 다음 줄, 없으면 지금 줄에서 들를 곳을 찾는다.
+    var nb=[nx,ci].filter(function(i){ return i>=0&&!/^(이동|숙소)$/.test(bl[i].type||''); }).map(function(i){ return bl[i]; })[0]||null;
     if(nb&&C.near&&C.near.length) h+='<button type="button" class="nc-near" data-open="tool-near" data-area="'+esc(nb.area||'')+'"><b>줄이 길거나 문을 닫았나요?</b><span>'+(nb.area?esc(nb.area)+' 근처 ':'')+'지금 열었을 만한 대안 보기 ›</span></button>';
     if(mins>=18*60&&DD[di+1]){ var tb=DD[di+1].blocks, fi=tb.findIndex(function(b){return tm(b.time)!==null}), tr=tb.filter(function(b){return b.fl.indexOf('rsv')>=0});
       h+='<div class="nc-tmr"><small>내일 브리핑</small>'+(fi>=0?'<b>'+esc(tb[fi].time.split(/[–-]/)[0])+' '+esc(tb[fi].place)+'</b>':'')+(tr.length?'<span>예약: '+tr.map(function(b){return esc(b.time.split(/[–-]/)[0])+' '+esc(b.place)}).join(', ')+'</span>':'')+'</div>'; }

@@ -1095,6 +1095,7 @@ def render_home(trips):
 <label class="ai-f">기타 요청<textarea name="other" rows="2" maxlength="600"></textarea></label>
 </details>
 <p class="ai-req-msg" role="status" aria-live="polite"></p>
+<div class="ai-row ai-keep"><small>적은 조건과 붙여 넣은 답은 이 기기에 남아서, 다른 앱에 다녀와도 이어서 할 수 있어요.</small><button type="button" class="btn" data-ai="reset">처음부터 다시</button></div>
 <p class="ai-privacy">전화번호·예약번호·여권·주소·API 키는 적지 마세요. 적으면 복사를 막아요. 조건은 이 기기 안에서만 글로 만들고 어디에도 보내지 않아요.</p>
 </section>
 <section class="ai-step ai-step2" aria-labelledby="ai-s2"><h3 id="ai-s2"><span>2</span>AI에게 조사 요청</h3>
@@ -1188,6 +1189,7 @@ def main():
         lmi = (t.get("landmark") or {}).get("art")
         if lmi and os.path.isfile(os.path.join(tdir, slug, lmi)):
             shutil.copy(os.path.join(tdir, slug, lmi), os.path.join(od, os.path.basename(lmi)))
+            extra_pre.append(f"trips/{slug}/{os.path.basename(lmi)}")
         sh_data = shops.load(slug)
         if sh_data:
             for ctx in sh_data.get("map_context", []):

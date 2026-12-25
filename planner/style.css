@@ -1722,6 +1722,16 @@ a.trip[data-trip-next]{box-shadow:0 0 0 2px var(--pri),var(--elev-1)}
 @media(prefers-reduced-motion:reduce){.route-preview iframe,.route-step button{transition:none!important}}
 
 /* Phase 4: candidate comparison and explicit time conflict review */
+.near-more{margin:0 0 12px;border-radius:var(--r-card);background:var(--fill)}
+.near-more>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;cursor:pointer;font-size:var(--fs-sub);font-weight:600;list-style:none}
+.near-more>summary::-webkit-details-marker{display:none}
+.near-more>summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border-right:2px solid var(--label2);border-bottom:2px solid var(--label2);transform:rotate(45deg);transition:transform var(--dur-2,.2s)}
+.near-more[open]>summary::after{transform:rotate(-135deg)}
+.near-more .near-count{margin-left:auto;font-weight:400}
+.near-more>.near-tools{margin:0;background:none}
+.near-more>.near-coord-panel{margin:0 12px 12px}
+.ai-keep{align-items:center;justify-content:space-between}
+.ai-keep small{flex:1 1 200px;color:var(--label2);font-size:var(--fs-foot)}
 .near-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0 12px;padding:12px;border-radius:var(--r-card);background:var(--fill)}
 .near-tools label{display:grid;gap:4px;min-width:0;color:var(--label2);font-size:var(--fs-foot)}
 .near-tools input[type=search],.near-tools select{min-width:0;width:100%;min-height:44px;box-sizing:border-box;border:1px solid var(--sep);border-radius:var(--r-ctl);padding:8px;color:var(--ink);background:var(--card);font:inherit}
