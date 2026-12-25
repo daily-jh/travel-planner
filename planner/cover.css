@@ -1,0 +1,137 @@
+/* ===== 표지·여행 목록: 그림이 먼저, 글은 그 아래 조용하게 (2026-12-25) =====
+   그라데이션 표지 대신 여행 그림을 화면 가득 두고, 이름 → 날짜·D-day → 단추 → 접는 줄 순서로 읽게 한다. */
+:is(.home-hero,header.hero[data-view]){--cv-solid:#1c1c1e;--cv-on:#fff;background:var(--card);color:var(--ink);border-radius:0;overflow:visible}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.home-hero,header.hero[data-view]){--cv-solid:#f2f2f7;--cv-on:#1c1c1e;background:var(--card)}
+ :root:not([data-theme="light"]) .home-hero .gs-box{background:var(--fill);color:var(--ink);box-shadow:none}:root:not([data-theme="light"]) .home-hero .gs-box:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}}
+:is(.home-hero,header.hero[data-view]) .wrap{padding-block:max(12px,env(safe-area-inset-top,0px)) 28px}
+:is(.home-hero,header.hero[data-view]) .topbar{margin-bottom:12px}
+:is(.home-hero,header.hero[data-view]) .brand{color:var(--ink)}
+:is(.home-hero,header.hero[data-view]) .brand svg{box-shadow:none}
+:is(.home-hero,header.hero[data-view]) :is(.back,.help,.find-btn){background:transparent;color:var(--ink);border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+:is(.home-hero,header.hero[data-view]) :is(.back,.help,.find-btn):hover{background:var(--fill);color:var(--ink)}
+:is(.home-hero,header.hero[data-view]) h1{color:var(--ink);font-size:var(--fs-t1);line-height:1.25;letter-spacing:-.03em;margin:0;text-align:left}
+:is(.home-hero,header.hero[data-view]) h1 em{color:inherit}
+:is(.home-hero,header.hero[data-view]) .btn{min-height:50px;justify-content:center;border-radius:4px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--sep);-webkit-backdrop-filter:none;backdrop-filter:none}
+:is(.home-hero,header.hero[data-view]) .btn.primary{background:var(--cv-solid);color:var(--cv-on);box-shadow:none}
+
+/* 첫 화면: 다음 여행 그림이 곧 표지 */
+.home-hero .next-trip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 12px;max-width:none;margin:0 0 20px;padding:0;border-radius:0;background:none;color:var(--ink);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.home-hero .next-trip[hidden]{display:none}
+.home-hero .next-trip:active{transform:none}
+.home-hero .next-trip:focus-visible{outline-color:var(--pri-ink)}
+.home-hero .nt-art{grid-column:1/-1;width:auto;height:auto;aspect-ratio:8/5;margin-inline:-16px;border-radius:0;box-shadow:none}
+.home-hero .nt-art img{animation:none;transition:transform .6s var(--ease)}
+.home-hero .next-trip:hover .nt-art img{transform:scale(1.02)}
+.home-hero .nt-k{color:var(--acc-ink);font-size:var(--fs-sub)}
+.home-hero .nt-t{font-size:var(--fs-t1);font-weight:800;letter-spacing:-.03em;white-space:normal}
+.home-hero .nt-w{color:var(--label2);font-size:var(--fs-sub)}
+.home-hero .nt-go{align-self:end;color:var(--ink)}
+/* 다음 여행이 표지면 문구 제목은 읽기용으로만 남긴다 */
+.home-hero .next-trip:not([hidden])~h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.home-hero .gsearch{max-width:none;margin-top:16px}
+.home-hero .gs-box{min-height:54px;border-radius:4px;background:var(--fill);color:var(--ink);box-shadow:none}
+.home-hero .gs-box:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
+.home-hero .gs-box svg{color:var(--ink)}
+.home-hero .gs-box input::placeholder{color:var(--label2)}
+.home-hero .gs-suggest button{padding:0 10px 0 0;background:none;color:var(--label2);-webkit-backdrop-filter:none;backdrop-filter:none}
+.home-hero .gs-suggest button:hover{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.home-hero :is(.gs-suggest button,.gs-clear):focus-visible{outline-color:var(--ink)}
+.home-hero .cta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* 여행 표지: 그림 → 이름 → D-day → 단추 → 접는 줄 */
+header.hero[data-view] .journey-cover{width:auto;max-width:none;margin:0 -16px 20px;border-radius:0;background:#fffdf9}
+header.hero[data-view] .journey-cover img{width:100%;max-height:none;aspect-ratio:8/5;object-fit:cover}
+header.hero[data-view] .eyebrow{margin-bottom:4px;color:var(--label2);font-weight:500;letter-spacing:0}
+header.hero[data-view] p{margin-top:8px;color:var(--label2);font-size:var(--fs-sub)}
+header.hero[data-view] .chk{background:var(--acc-soft);color:var(--acc-ink)}
+header.hero[data-view] .countdown{gap:10px;margin-top:16px;align-items:baseline}
+header.hero[data-view] .cd-l{color:var(--label2)}
+header.hero[data-view] .cd-tiles{gap:10px;align-items:baseline}
+header.hero[data-view] .cd-tiles span{display:flex;align-items:baseline;gap:2px;min-width:0;padding:0;background:none;box-shadow:none;border:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+header.hero[data-view] .cd-tiles b{color:var(--ink);font-size:var(--fs-t2);font-weight:800}
+header.hero[data-view] .cd-tiles small{color:var(--ink);font-size:var(--fs-sub);font-weight:500}
+header.hero[data-view] .facts{display:block;margin-top:14px;color:var(--label2)}
+header.hero[data-view] .facts span{background:none;padding:0;color:inherit;-webkit-backdrop-filter:none;backdrop-filter:none}
+header.hero[data-view] .facts b{color:var(--ink)}
+header.hero[data-view] .cta{display:flex;flex-wrap:nowrap;gap:8px;margin:18px 0 0;padding:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
+header.hero[data-view] .cta>.btn{flex:1 1 0;min-width:0;white-space:normal;text-align:center}
+header.hero[data-view] .cta>.btn.primary{flex-grow:2}
+.cv-rows{margin-top:18px;border-bottom:1px solid var(--sep)}
+.cv-row{border-top:1px solid var(--sep)}
+.cv-row>summary{position:relative;display:flex;align-items:center;gap:6px;min-height:52px;padding-right:32px;font-size:var(--fs-sub);font-weight:600;color:var(--ink);cursor:pointer;list-style:none}
+.cv-row>summary::-webkit-details-marker{display:none}
+.cv-row>summary small{font-size:var(--fs-foot);font-weight:500;color:var(--label2)}
+.cv-row>summary::before,.cv-row>summary::after{content:"";position:absolute;right:4px;top:50%;width:13px;height:1.5px;background:currentColor;transition:transform var(--dur-1) ease}
+.cv-row>summary::after{transform:rotate(90deg)}
+.cv-row[open]>summary::after{transform:none}
+.cv-row>summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cv-facts{margin:0 0 16px;display:grid;gap:10px;font-size:var(--fs-sub)}
+.cv-facts div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px}
+.cv-facts dt{color:var(--label2)}
+.cv-facts dd{margin:0;color:var(--ink)}
+.cv-links{display:grid;margin-bottom:10px}
+header.hero[data-view] .cv-links .btn{justify-content:flex-start;min-height:44px;padding:8px 0;border-radius:0;box-shadow:none;font-size:var(--fs-sub);font-weight:500;text-align:left}
+header.hero[data-view] .cv-links .btn:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* 다가오는 예약: 상자 대신 얇은 줄 */
+.dlhome .dlist{gap:0;border-bottom:1px solid var(--sep)}
+.dlhome li.dl{grid-template-columns:76px minmax(0,1fr);padding:16px 0;border:none;border-top:1px solid var(--sep);border-radius:0;background:none;box-shadow:none}
+.dlhome li.dl .dl-when{padding:0;border:none;background:none;text-align:left}
+.dlhome li.dl[data-st="now"] :is(.dl-left,.dl-when small){color:var(--acc-ink)}
+.dlhome .dl-more{margin-top:0;background:none;box-shadow:none}
+
+/* 여행 목록: 여행마다 테마 색 바탕, 다녀온 여행은 두 칸으로 작게 */
+.trips{gap:28px 12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.trips>a.trip{grid-column:1/-1;border-radius:0;background:none;box-shadow:none;padding:0;overflow:visible}
+.trips>a.trip:hover{transform:none;box-shadow:none}
+.trips>a.trip[data-trip-next]{box-shadow:none}
+a.trip.lm .lm-ph{border-radius:4px}
+.trips>a.trip.lm>:not(.lm-ph){margin-inline:0}
+.trips>a.trip:not([data-trip-status="past"]){margin-inline:-16px;padding:16px 16px 20px;background:var(--pri-soft)}
+.trips>a.trip:not([data-trip-status="past"]) .lm-ph{width:auto;margin:-16px -16px 0;border-radius:0}
+.trips>a.trip:not([data-trip-status="past"]) :is(.when,.intro,.trip-meta){color:color-mix(in srgb,var(--ink) 78%,transparent)}
+/* 바로 위 표지에 크게 나온 다음 여행은 목록에서 그림을 되풀이하지 않는다 */
+.trips>a.trip.lm[data-trip-next]:not([data-trip-status="past"]) .lm-ph{display:none}
+a.trip.lm .lm-name{display:none}
+a.trip.lm .lm-top .dday{border-radius:2px;box-shadow:none;background:#1c1c1e;color:#fff}
+@media (max-width:759px){.trips>a.trip[data-trip-status="past"]{grid-column:auto}}
+.trips>a.trip[data-trip-status="past"] :is(.intro,.trip-action,.trip-meta){display:none}
+.trips>a.trip[data-trip-status="past"]>.ttl{margin-top:10px;font-size:var(--fs-body);font-weight:700}
+.trips>a.trip[data-trip-status="past"] .lm-top{top:auto;bottom:8px;left:8px}
+
+@media (max-width:640px){
+ /* 여행 중에는 지금 일정이 먼저 보이게 표지를 짧게 (기존 배치 유지) */
+ body.views.in-trip header.hero[data-view] .cv-rows{display:none}
+ body.views.in-trip header.hero[data-view] .wrap:has(.journey-cover)>.journey-cover{margin:0;border-radius:4px}
+}
+@media (min-width:760px){
+ .home-hero .next-trip{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto;align-items:end;gap:32px}
+ .home-hero .nt-art{grid-column:1;margin:0}
+ .home-hero .nt-t{font-size:var(--fs-large)}
+ .home-hero .nt-txt{gap:6px;padding-bottom:4px}
+ .home-hero .gs-suggest{justify-content:flex-start}
+ .home-hero .cta{grid-template-columns:repeat(2,max-content);justify-content:start}
+ .trips{gap:36px 24px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .trips>a.trip:not([data-trip-status="past"]){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:1fr repeat(4,auto) 1fr;column-gap:32px;margin-inline:0;padding:0 32px 0 0}
+ .trips>a.trip:not([data-trip-status="past"])>.trip-action{padding-bottom:20px}
+ .trips>a.trip:not([data-trip-status="past"]) .lm-ph{grid-row:1/-1;margin:0;aspect-ratio:auto;min-height:290px;height:100%}
+ .trips>a.trip:not([data-trip-status="past"])>:not(.lm-ph){grid-column:2}
+ .trips>a.trip:not([data-trip-status="past"])>.ttl{grid-row:2;margin-top:0}
+ .trips>a.trip:not([data-trip-status="past"])>.when{grid-row:3}
+ .trips>a.trip:not([data-trip-status="past"])>.trip-meta{grid-row:4}
+ .trips>a.trip:not([data-trip-status="past"])>.intro{grid-row:5}
+ .trips>a.trip:not([data-trip-status="past"])>.trip-action{grid-row:6;align-self:start}
+ .trips>a.trip.lm[data-trip-next]:not([data-trip-status="past"]){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:24px 32px}
+ .trips>a.trip.lm[data-trip-next]:not([data-trip-status="past"])>:not(.lm-ph){grid-column:1;grid-row:auto}
+ .trips>a.trip[data-trip-status="past"]{grid-column:auto}
+}
+@media (min-width:960px){
+ header.hero[data-view]:has(.journey-cover) .wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:48px;grid-template-rows:auto auto auto auto auto auto 1fr}
+ header.hero[data-view]:has(.journey-cover) .wrap>*{grid-column:2}
+ header.hero[data-view]:has(.journey-cover) .wrap>.topbar{grid-column:1/-1}
+ header.hero[data-view]:has(.journey-cover) .wrap>.cta{grid-column:2}
+ header.hero[data-view]:has(.journey-cover) .wrap>.journey-cover{grid-column:1;grid-row:2/-1;align-self:start;justify-self:stretch;margin:0}
+ header.hero[data-view] .journey-cover img{max-height:none}
+ header.hero[data-view] h1{font-size:var(--fs-large)}
+}
+@media (prefers-reduced-motion:reduce){.home-hero .nt-art img,.cv-row>summary::before,.cv-row>summary::after{transition:none}}
