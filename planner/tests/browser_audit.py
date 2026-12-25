@@ -1,4 +1,5 @@
 """Build with planner/build.py, then run this file with Playwright Chromium installed."""
+import json
 import os
 import re
 from functools import partial
@@ -8,7 +9,7 @@ from threading import Thread
 from tempfile import TemporaryDirectory
 import secrets
 import sys
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -310,6 +311,75 @@ def check_plan_share(browser, base):
     b.context.close()
 
 
+def check_ask(browser, base):
+    """AI에게 묻기: 버튼 하나로 묻기 → 복사한 답 넣기 → 반영. AI 앱은 열지 않고 링크와 답만 본다."""
+    trip = base + "trips/2027-03-fukuoka/"
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce", service_workers="block",
+                              permissions=["clipboard-read", "clipboard-write"])
+    ctx.route("**/*", lambda r: r.continue_() if urlparse(r.request.url).hostname == "127.0.0.1" else r.abort())
+    page = ctx.new_page()
+    page.set_default_timeout(6000)
+    page.goto(trip)
+    page.locator("#welcome[open] [data-close]").last.click()
+    sheet = page.locator("#tool-ask")
+    link, button = sheet.locator(".ask-open"), sheet.locator(".ask-next")
+    page.locator(".askbar [name=q]").fill("3일차에 비 오면 어떻게 해?")
+    page.keyboard.press("Enter")
+    expect(link).to_have_text("ChatGPT로 묻기")
+    url = urlparse(link.get_attribute("href"))
+    prompt = parse_qs(url.query)["q"][0]
+    assert url.netloc == "chatgpt.com" and prompt.startswith("3일차에 비 오면") and len(prompt) <= 2000, len(prompt)
+    blocks = page.evaluate("TPPlanDays()[2].blocks.map(b => [b.id, b.place])")
+    assert all(i.replace("blk-", "") + " " in prompt and name in prompt for i, name in blocks)
+    with ctx.expect_page() as opened:
+        link.click()
+    opened.value.close()
+    expect(button).to_have_text("복사한 답 넣기")
+    assert "저장해 둔 후보 장소" in page.evaluate("navigator.clipboard.readText()")
+    # 질문이 그대로 복사돼 있으면 답으로 읽지 않는다
+    button.click()
+    expect(sheet.locator(".ask-res")).to_contain_text("아직 AI의 답이 아니라")
+    # 앱에 다녀오는 사이 페이지가 새로 열려도 이어진다
+    page.goto(trip)
+    page.locator(".ask-ret").click()
+    (a, a_name), (b, b_name) = blocks[1], blocks[2]
+    pinned = page.evaluate("""() => { const el = document.querySelector('.pbd-item.pinned'); return [el.dataset.id, el.querySelector('.pbd-body b').textContent]; }""")
+    changes = [{"do": "del", "id": a[4:], "was": a_name}, {"do": "edit", "id": b[4:], "was": b_name, "time": "15:10-15:50", "what": "<img src=x onerror=alert(1)>"},
+               {"do": "add", "day": 3, "time": "00:20", "type": "밤", "place": "QA 야식"}, {"do": "edit", "id": "3-1", "was": "전혀 다른 곳", "time": "10:00"},
+               {"do": "del", "id": pinned[0], "was": pinned[1]}, {"do": "add", "day": 9, "place": "없는 날"}]
+    answer = "비가 오면 이렇게 바꿔요.\n\n```json\n" + json.dumps({"trip": "2027-03-fukuoka", "changes": changes}, ensure_ascii=False) + "\n```"
+    page.evaluate("t => navigator.clipboard.writeText(t)", answer)
+    button.click()
+    rows = sheet.locator(".ask-ch input")
+    expect(rows).to_have_count(6)
+    assert rows.evaluate_all("els => els.map(e => [e.checked, e.disabled])") == [[True, False]] * 3 + [[False, True], [False, False], [False, True]]
+    expect(sheet.locator(".ask-ch img")).to_have_count(0)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    before = page.evaluate("JSON.stringify(TPPlanDays())")
+    expect(button).to_have_text("일정 3건 반영하기")
+    button.click()
+    expect(sheet).to_be_hidden()
+    expect(page.locator("#day3 .pb-board")).to_contain_text("QA 야식")
+    day = page.evaluate("TPPlanDays()[2].blocks")
+    assert a not in [x["id"] for x in day] and day[-1]["place"] == "QA 야식"
+    assert next(x for x in day if x["id"] == b)["time"] == "15:10–15:50"
+    page.locator(".toast-act").click()
+    page.wait_for_function("was => JSON.stringify(TPPlanDays()) === was", arg=before)
+    # 첫 화면 검색창에 쓴 말이 질문으로 넘어가고, 고른 AI를 기억한다
+    page.goto(trip + "?open=tool-ask")
+    sheet.locator("[data-ai=claude]").click()
+    page.keyboard.press("Escape")
+    expect(page.locator("dialog[open]")).to_have_count(0)
+    page.wait_for_function("!history.state || !history.state.tpSheet")
+    page.goto(base)
+    page.locator(".trip-q").fill("우산 사기 좋은 곳")
+    page.locator(".gs-ask").click()
+    expect(sheet.locator("[name=q]")).to_have_value("우산 사기 좋은 곳")
+    expect(link).to_have_text("Claude로 묻기")
+    assert link.get_attribute("href").startswith("https://claude.ai/new?q=")
+    ctx.close()
+
+
 def check_password(browser):
     # Encrypt one disposable page with the same generator used by Pages.
     sys.path.insert(0, str(ROOT / "planner"))
@@ -372,6 +442,8 @@ def main():
                 print(width, scheme, "passed", flush=True)
         check_plan_share(browser, base)
         print("plan share passed", flush=True)
+        check_ask(browser, base)
+        print("ask passed", flush=True)
         check_password(browser)
         browser.close()
         server.shutdown()

@@ -277,3 +277,27 @@ test('AI prompt carries conditions and branch rules (A01, A02, A03)', () => {
   assert.equal(ai.tpAiCheckRequest({place:'강릉',date_pending:true}).errors.length,0);
   assert.ok(ai.tpAiCheckRequest({place:'강릉',date_pending:true,other:'연락처 010-2222-3333'}).errors.some(e=>/휴대폰/.test(e)));
 });
+
+test('AI 질문 글은 모든 여행에서 링크 한도 안에 들고, 답에서 바꿀 것만 꺼낸다', () => {
+  const pure = f => read(f).split('\n(function(){')[0];
+  const ctx = {TextEncoder};
+  const {tpAskPrompt: prompt, tpAskRead: take, tpAskDays: pick, TP_ASK_MAX: max} = vm.runInNewContext(pure('aitrip.js') + '\n' + pure('ask.js') + '\n({tpAskPrompt,tpAskRead,tpAskDays,TP_ASK_MAX})', ctx);
+  const trips = path.join(__dirname, '../../trips');
+  for (const slug of fs.readdirSync(trips)) {
+    const t = JSON.parse(fs.readFileSync(path.join(trips, slug, 'trip.json'), 'utf8'));
+    const days = t.days.map((d, i) => ({...d, blocks: d.blocks.map((b, j) => ({...b, id: `blk-${i + 1}-${j + 1}`}))}));
+    const o = {slug, title: t.title, start: t.start, end: t.end, now: '', today: '', days, themes: t.days.map(d => d.theme), extra: 'X'.repeat(9999)};
+    for (const q of ['비 오면?', '1일차 점심 바꿔 줘', '가'.repeat(500)]) {
+      const text = prompt(q, {...o, max});
+      assert.ok(text.length <= max, `${slug} ${text.length}`);
+      assert.ok(text.startsWith(q) && text.includes(`"trip":"${slug}"`));
+    }
+    assert.ok(prompt('비 오면?', o).includes(o.extra));
+  }
+  const days = [{date: '2027-02-27'}, {date: '2027-02-28'}, {date: '2027-03-01'}];
+  assert.deepEqual([...pick('3/1이랑 1일차', days, '')], [1, 3]);
+  assert.deepEqual([...pick('비 오면?', days, '2027-02-28')], [2]);
+  assert.equal(take('글 {“trip”:“a”,“changes”:[{“do”:“del”}]}', 'a').changes.length, 1);
+  assert.match(take('{"trip":"b","changes":[{}]}', 'a').error, /다른 여행/);
+  assert.match(take('그냥 답이에요', 'a').error, /바꿀 일정이 없어요/);
+});

@@ -33,8 +33,8 @@ def asset_ver(*paths):
 
 
 _P = os.path.dirname(os.path.abspath(__file__))
-ASSET_V = {"css": asset_ver(*(os.path.join(_P, f) for f in ("style.css", "themes.json", "extras.py", "guide.py", "together.py", "seat.py", "shops.py"))),
-           "js": asset_ver(*(os.path.join(_P, f) for f in ("edit.js", "app.js", "live.js", "deadlines.js", "guide.js", "together.js", "seat.js", "day-adjust.js", "aitrip.js", "shops.js")))}
+ASSET_V = {"css": asset_ver(*(os.path.join(_P, f) for f in ("style.css", "themes.json", "extras.py", "guide.py", "together.py", "seat.py", "shops.py", "ask.css"))),
+           "js": asset_ver(*(os.path.join(_P, f) for f in ("edit.js", "app.js", "live.js", "deadlines.js", "guide.js", "together.js", "seat.js", "day-adjust.js", "aitrip.js", "shops.js", "ask.js")))}
 
 
 def fb(subject, label="의견 보내기"):
@@ -196,7 +196,7 @@ def flags(b):
 # 여행 도구를 쓰는 때에 따라 셋으로 묶는다. app.js가 출발 전·여행 중·다녀온 뒤에 맞춰 순서를 바꾼다
 TOOL_GROUPS = [("prep", "떠나기 전"), ("local", "현지에서"), ("share", "함께·기록")]
 TOOL_OF = {c: g for g, cs in {
-    "prep": ["t-seat", "t-wx", "t-bag", "t-shop", "t-shz", "t-pass", "t-fx", "t-etq", "t-his"],
+    "prep": ["t-ask", "t-seat", "t-wx", "t-bag", "t-shop", "t-shz", "t-pass", "t-fx", "t-etq", "t-his"],
     "local": ["t-go", "t-taxi", "t-eat", "t-ph", "t-qr", "t-near", "t-tf", "t-coin", "t-tz", "t-sos"],
     "share": ["t-ex", "t-sync", "t-ch", "t-log", "t-mem", "t-rep", "t-cut"],
 }.items() for c in cs}
@@ -590,6 +590,7 @@ def render_trip(slug, t):
     tiles += extras.tiles(t)
     tiles += together.tiles(t)
     tiles += seat.tiles(t)
+    tiles += ask.tiles(t)
     if SL:
         tiles.append(("t-shz", "href:#shops", "⌂", "소품샵", f'<small>{len(SL)}곳 · 동선 근처</small>'))
     groups = {g: [] for g, _ in TOOL_GROUPS}
@@ -611,6 +612,7 @@ def render_trip(slug, t):
     # 홈 맨 위: 놓치면 안 되는 예약 + 지금 카드 + 지금 쓰는 도구 몇 개(app.js가 채움). 전체 도구 묶음은 시간순 일정·원래 일정 아래
     w('<section id="brief" class="brief-sec">' + deadlines.trip_card(slug, t) + '<div class="nowcard card" hidden></div>' + wrap_card(t) +
       '<div class="tquick" hidden><div class="tq-h"><b>지금 쓰는 도구</b><button type="button" class="linkbtn" data-goto="tools">도구 전체 보기</button></div><div class="tq-row"></div></div></section>')
+    w(ask.home(t))
     w('<section id="tools" class="tools-sec"><h2>여행 도구</h2><div class="tgroups">' + "".join(
         f'<div class="tgrp" data-g="{g}"><h3>{lab}<em class="tg-now" hidden>지금</em></h3><div class="tools">' + "".join(groups[g]) + '</div></div>'
         for g, lab in TOOL_GROUPS if groups[g]) + '</div></section>')
@@ -675,6 +677,7 @@ def render_trip(slug, t):
     w(guide.sheets(slug, t, G))
     w(together.sheets(t))
     w(seat.sheets(t))
+    w(ask.sheets(t))
     w(sheet("tool-tz", "현지 시각", e(t.get("local_tz_note", "")), '<div class="tz"><div><small>현지</small><b class="tz-local">--:--</b></div><div><small>한국</small><b class="tz-home">--:--</b></div></div>'))
     w('<section id="overview"><h2>숙소·이동·예약</h2><p class="lead">누르면 자세한 내용이 열려요.</p><div class="stack">')
     kv = lambda rows: "".join(f"<dt>{e(k)}</dt><dd>{rich(v)}</dd>" for k, v in rows)
@@ -873,7 +876,7 @@ def render_trip(slug, t):
     og = {"title": t.get("short", t["title"]) + " 여행 · " + t["start"].replace("-", ".") + "~",
           "desc": f'{stay_label(nights)} 일정과 지도: {days_txt}', "image": share_image, "path": f"trips/{slug}/"}
     body = "\n".join(P)
-    views = {"brief": "home", "simple": "home", "original": "home", "tools": "home", "detail": "plan", "picks": "places", "cands": "places", "shops": "places",
+    views = {"brief": "home", "ask": "home", "simple": "home", "original": "home", "tools": "home", "detail": "plan", "picks": "places", "cands": "places", "shops": "places",
              "overview": "prep", "money": "money", "budget": "money", "before": "prep", "export": "prep", "feedback": "prep"}
     for sid, v in views.items():
         body = body.replace(f'<section id="{sid}"', f'<section data-view="{v}" id="{sid}"', 1)
@@ -1161,8 +1164,8 @@ def main():
     os.makedirs(os.path.join(OUT, "assets"))
     here = os.path.dirname(os.path.abspath(__file__))
     open(os.path.join(OUT, "assets", "app.js"), "w", encoding="utf-8").write(
-        "\n".join(open(os.path.join(here, f), encoding="utf-8").read() for f in ("edit.js", "app.js", "live.js", "deadlines.js", "guide.js", "together.js", "seat.js", "day-adjust.js", "aitrip.js", "shops.js")))
-    open(os.path.join(OUT, "assets", "style.css"), "w", encoding="utf-8").write(extras.mirror_dark(extras.theme_css() + open(os.path.join(here, "style.css"), encoding="utf-8").read()))
+        "\n".join(open(os.path.join(here, f), encoding="utf-8").read() for f in ("edit.js", "app.js", "live.js", "deadlines.js", "guide.js", "together.js", "seat.js", "day-adjust.js", "aitrip.js", "shops.js", "ask.js")))
+    open(os.path.join(OUT, "assets", "style.css"), "w", encoding="utf-8").write(extras.mirror_dark(extras.theme_css() + "\n".join(open(os.path.join(here, f), encoding="utf-8").read() for f in ("style.css", "ask.css"))))
     for f in ("favicon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og-home.png"):
         shutil.copy(os.path.join(here, "brand", f), os.path.join(OUT, "assets", f))
     with open(os.path.join(OUT, "assets", "app.js"), "a", encoding="utf-8") as fp:  # 여행자 편의 스크립트는 맨 뒤에
@@ -1230,6 +1233,7 @@ import guide  # noqa: E402
 import together  # noqa: E402
 import seat  # noqa: E402  (내 좌석: planner/seat.py)
 import shops  # noqa: E402  (소품샵: planner/shops.py)
+import ask  # noqa: E402  (AI에게 묻기: planner/ask.py)
 
 if __name__ == "__main__":
     sys.exit(main())
