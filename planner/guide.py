@@ -79,7 +79,7 @@ def tiles(t, G):
         x.append(("t-tf", "tool-tf", "%", "면세 환급", f'<small class="tf-mini">{G["country"]["taxfree"]["symbol"]}5,000 넘는지·돌려받을 돈</small>'))
     if _etq(G):
         n = sum(len(i) for _, _, i in _etq(G))
-        x.append(("t-etq", "tool-etq", "✓", "에티켓·주의", f'<small>{n}가지 · 일정에 맞춰</small>'))
+        x.append(("t-etq", "tool-etq", "※", "에티켓·주의", f'<small>{n}가지 · 일정에 맞춰</small>'))
     if G["city"].get("history") or G["city"].get("culture"):
         x.append(("t-his", "tool-his", "❦", "역사·문화", f'<small>{B.e(G["city"].get("city", ""))} 이야기</small>'))
     return x

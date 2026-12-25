@@ -102,7 +102,7 @@ def tiles(t):
     x = [("t-rep", "tool-rep", "▥", "여행 리포트", '<small>지출·픽·기록 차트</small>'),
          ("t-cut", "tool-cut", "▤", "네컷 사진", '<small>스티커 사진 프레임</small>')]
     if t.get("_shopping"):
-        x.append(("t-shop", "href:shopping/", "¥", "쇼핑 리스트", f'<small>{len(t["_shopping"]["items"])}개 · 별점·가격·살 곳</small>'))
+        x.append(("t-shop", "href:shopping/", "◈", "쇼핑 리스트", f'<small>{len(t["_shopping"]["items"])}개 · 별점·가격·살 곳</small>'))
     return x
 
 
