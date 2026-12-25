@@ -179,23 +179,25 @@ def sheets(t):
         visit_filter = '<button type="button" data-nf="visit" aria-pressed="false">관광·핫플</button>' if any(c.get("near_kind") == "visit" for c in t.get("candidates", [])) else ""
         out.append(B.sheet("tool-near", "주변 대안", "줄이 너무 길거나 문을 닫았을 때", f'''<div class="near-sheet-sizes" role="group" aria-label="주변 대안 창 높이"><button type="button" class="btn" data-nsize="compact" aria-pressed="false">작게</button><button type="button" class="btn" data-nsize="medium" aria-pressed="true">기본</button><button type="button" class="btn" data-nsize="full" aria-pressed="false">크게</button></div><div class="near-top"><div class="seg near-f" role="group" aria-label="종류"><button type="button" data-nf="all" aria-pressed="true">전체</button><button type="button" data-nf="eat" aria-pressed="false">식사</button><button type="button" data-nf="cafe" aria-pressed="false">카페</button><button type="button" data-nf="shop" aria-pressed="false">쇼핑</button>{visit_filter}</div>
 <button type="button" class="btn near-gps">◎ 내 위치로 찾기</button></div>
+<details class="near-more"><summary><span>검색·필터·위치 지도</span><span class="near-count" role="status"></span></summary>
 <div class="near-tools">
 <label>후보 검색<input type="search" class="near-q" placeholder="장소·권역·종류" autocomplete="off"></label>
-<label>권역별 후보<select class="near-area-filter"><option value="">전체 권역</option></select></label><label>정렬<select class="near-sort"><option value="recommended">기존 추천순</option><option value="distance">권역 거리순</option><option value="rating">등록 평점순</option></select></label>
+<label>권역별 후보<select class="near-area-filter"><option value="">전체 권역</option></select></label><label>정렬<select class="near-sort"><option value="recommended">기존 추천순</option><option value="distance">거리순</option><option value="rating">등록 평점순</option></select></label>
 <label class="near-open-filter"><input type="checkbox" class="near-open-only"> 영업 중 추정 후보만</label>
-<button type="button" class="btn near-reset">필터 초기화</button><span class="near-count" role="status"></span></div>
-<div class="near-swap-context" hidden></div>
+<button type="button" class="btn near-reset">필터 초기화</button></div>
 <section class="near-coord-panel card" aria-label="좌표 기반 후보 지도"><div class="near-coord-head"><b>후보 위치 지도</b><span class="near-coord-count" role="status"></span></div>
 <p class="near-coord-note">등록된 개별 장소 좌표만 표시합니다. 권역 중심은 핀으로 사용하지 않습니다. 기존 구글 지도 검색·길찾기는 그대로 이용할 수 있어요.</p>
 <div class="row"><button type="button" class="btn" data-ncluster-open aria-expanded="false">좌표 지도 열기</button><button type="button" class="btn" data-ncluster-fit hidden>전체 핀 보기</button><button type="button" class="btn" data-ncluster-close hidden>닫기</button></div>
 <div class="near-cluster-view" hidden data-noswipe><p class="near-coord-note">보조 지도: OpenStreetMap · 지도 영역이 외부 서비스에 전달됩니다. 현재 GPS 위치는 이 지도에 사용하지 않습니다.</p><div class="near-cluster-canvas" aria-label="후보 좌표 지도"><div class="near-cluster-loading" hidden aria-hidden="true"><div class="tp-skeleton tp-skeleton-photo"><span></span><span></span><span></span></div></div></div><p class="near-cluster-status" role="status"></p><div class="near-cluster-members"></div></div><label class="near-coord-check"><input type="checkbox" class="near-coord-only"> 좌표가 등록된 후보만 보기</label>
 <form class="near-coord-edit" hidden><b class="near-coord-name"></b><p class="near-coord-source near-coord-note" hidden></p><p class="near-coord-note">실제 장소 핀에서 확인한 WGS84 위도·경도를 입력하세요. 지도 화면 중심이나 주소 추정값은 넣지 마세요. 이 기기에만 저장됩니다.</p><div class="near-coord-inputs"><label>위도<input name="lat" inputmode="decimal" type="number" min="-85.051129" max="85.051129" step="any" required></label><label>경도<input name="lng" inputmode="decimal" type="number" min="-180" max="180" step="any" required></label></div><label class="near-coord-check"><input name="verified" type="checkbox" required> 실제 장소 핀 좌표임을 확인했습니다.</label><div class="row"><button type="submit" class="btn primary">좌표 저장</button><button type="button" class="btn" data-ncoord-clear>내 등록 좌표 삭제</button><button type="button" class="btn" data-ncoord-cancel>취소</button></div></form></section>
+</details>
+<div class="near-swap-context" hidden></div>
 <section class="near-compare card" hidden aria-label="후보 비교"><div class="near-compare-head"><b>후보 비교 (최대 3곳)</b><button type="button" class="btn near-clear">비교 비우기</button></div><div class="near-compare-list"></div></section>
 <div class="near-map" hidden><div class="nm-frame"><iframe title="선택 장소 또는 내 위치 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
 <div class="nm-bar"><span class="nm-cap" role="status"></span><button type="button" class="nm-me">내 위치만</button><a class="nm-open" href="#" target="_blank" rel="noopener">{B.MAP["name"]} 앱 ↗</a></div><div class="nm-controls"><button type="button" class="btn" data-nstep="-1">‹ 이전 후보</button><button type="button" class="btn" data-nstep="1">다음 후보 ›</button><button type="button" class="btn" data-nlocate>목록에서 보기</button><button type="button" class="btn" data-nclose>지도 닫기</button></div>
 {f'<p class="nm-kh">내 위치 근처에서 바로 찾기 · 실제 영업 여부는 지도 앱이 보여 줘요</p><div class="nm-kw">{chips}</div>' if chips else ''}</div>
 <p class="near-where lead"></p><ul class="near" aria-live="polite"></ul>
-<p class="lead" style="font-size:12.5px;margin:12px 0 0">아직 일정에 넣지 않은 후보예요. 영업 상태는 등록 또는 추정 시간으로 계산한 값이며 휴무·임시변경은 반영하지 못할 수 있어요. <span class="chk">확인 필요</span> 지도에서 오늘 영업을 확인하세요. 거리는 실제 이동거리가 아닌 권역 중심까지의 직선거리예요. 구글 지도는 도보 길찾기, 네이버 지도는 장소 검색을 열어요. 위치는 이 휴대폰 안에서만 쓰고, 페이지 안 지도를 그릴 때만 구글 지도에 넘겨요.</p>'''))
+<p class="lead" style="font-size:12.5px;margin:12px 0 0">아직 일정에 넣지 않은 후보예요. 영업 상태는 등록 또는 추정 시간으로 계산한 값이며 휴무·임시변경은 반영하지 못할 수 있어요. <span class="chk">확인 필요</span> 지도에서 오늘 영업을 확인하세요. 거리는 실제 이동거리가 아닌 직선거리예요. 장소 좌표가 있으면 그 장소까지, 없으면 동네 중심까지 재요. 구글 지도는 도보 길찾기, 네이버 지도는 장소 검색을 열어요. 위치는 이 휴대폰 안에서만 쓰고, 페이지 안 지도를 그릴 때만 구글 지도에 넘겨요.</p>'''))
     tp = t.get("transit_pass")
     if tp:
         price = tp["price"]

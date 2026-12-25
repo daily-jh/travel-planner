@@ -65,6 +65,7 @@ function tpAiCheckRequest(req){
     if(!tpAiRealDate(req.start)||!tpAiRealDate(req.end)) err.push('시작일과 끝나는 날을 골라 주세요. 아직 모르면 "날짜 미정"을 켜요.');
     else if(tpAiDays(req.start,req.end)<0) err.push('끝나는 날이 시작일보다 빨라요.');
     else if(tpAiDays(req.start,req.end)>30) err.push('여행 기간은 31일까지예요.');
+    else { var now=new Date(), today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'); if(req.start<today) warn.push('시작일이 이미 지난 날짜예요. 연도를 확인해 주세요.'); }
   }
   if(req.people!==''&&req.people!=null&&!(+req.people>=1&&+req.people<=50&&Math.floor(+req.people)===+req.people)) err.push('인원은 1~50 사이 정수로 적어 주세요.');
   tpAiStrings(req,'').forEach(function(p){ TP_AI_PRIVATE.forEach(function(r){ if(r[0].test(p[1])) err.push('“'+p[0]+'”에 '+r[1]+'처럼 보이는 글이 있어요. 지우고 다시 복사해 주세요.'); }); });
@@ -326,5 +327,26 @@ function tpAiValidate(o,C,ctx){
     else if(a==='download'){ if(fresh()) download((draft.obj.slug||'trip-draft')+'.draft.json',JSON.stringify(draft.obj,null,2),'application/json'); }
     else if(a==='register'){ if(fresh()){ copyText(registerPrompt(),'등록 요청을 복사했어요. Claude 대화에 붙여 넣으면 PR까지 이어서 해요.').then(function(ok){ if(ok) openAI('https://claude.ai/new'); }); } }
   });
+  // ---------------------------------------------------------------- 이어서 하기: AI 앱에 다녀오는 사이 페이지가 새로 열려도 남게 한다
+  // 이 기기(localStorage)에만 둔다. 전화번호·예약번호처럼 보이는 칸은 저장하지 않는다.
+  var KEEP='tp-ai-form', keepTimer=null, PASTE_MAX=600000;
+  function priv(v){ return TP_AI_PRIVATE.some(function(r){ return r[0].test(v); }); }
+  function fields(){ return [].slice.call(root.querySelectorAll('.ai-step1 [name], [name=ai_mode]')); }
+  function isBox(x){ return x.type==='checkbox'||x.type==='radio'; }
+  function save(){ clearTimeout(keepTimer); keepTimer=null; var f={}, c=[];
+    fields().forEach(function(x){ if(isBox(x)){ if(x.checked) c.push(x.name+'='+x.value); } else if(x.value&&!priv(x.value)) f[x.name]=x.value; });
+    var p=paste.value; if(p.length>PASTE_MAX||priv(p)) p='';
+    try{ localStorage.setItem(KEEP,JSON.stringify({f:f,c:c,p:p})); }catch(e){} }
+  function put(o){ fields().forEach(function(x){ if(isBox(x)) x.checked=o.c.indexOf(x.name+'='+x.value)>=0; else if(typeof o.f[x.name]==='string') x.value=o.f[x.name]; else if(x.tagName==='SELECT') x.selectedIndex=0; else x.value=''; });
+    paste.value=typeof o.p==='string'?o.p:''; $$('[name=ai_mode]').forEach(function(x){ if(x.checked) mode=x.value; }); invalidate(); makePrompt(); steps(); }
+  function saved(){ try{ var o=JSON.parse(localStorage.getItem(KEEP)||'null'); return o&&o.f&&typeof o.f==='object'&&Array.isArray(o.c)?o:null; }catch(e){ return null; } }
+  function later(){ clearTimeout(keepTimer); keepTimer=setTimeout(save,300); }
+  root.addEventListener('input',later); root.addEventListener('change',later);
+  window.addEventListener('pagehide',function(){ if(keepTimer) save(); });
+  document.addEventListener('visibilitychange',function(){ if(document.hidden&&keepTimer) save(); });
+  root.querySelector('[data-ai=reset]').addEventListener('click',function(ev){ ev.stopPropagation(); save(); var old=saved();
+    put({f:{},c:['ai_mode=claude'],p:''}); setStatus(''); try{ localStorage.removeItem(KEEP); }catch(e){}
+    if(window.TPNotify) window.TPNotify('적은 내용을 지웠어요.',6000,{label:'실행 취소',run:function(){ if(old){ put(old); save(); } }}); });
+  var before=saved(); if(before) put(before);
   makePrompt(); steps();
 })();

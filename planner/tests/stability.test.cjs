@@ -167,11 +167,10 @@ test('local photo album sorting and day filter preserve existing photo ids', () 
 });
 
 
-test('motion helpers clamp album pages and schematic scroll progress',()=>{
- const src=read('app.js');const code=src.slice(src.indexOf('function tpAlbumPage('),src.indexOf('(function(){\n  var lines=Array.from(document.querySelectorAll'));
- const f=vm.runInNewContext(code+'\n({page:tpAlbumPage,progress:tpJourneyFraction})');
+test('album paging clamps to available pages',()=>{
+ const src=read('app.js');const code=src.slice(src.indexOf('function tpAlbumPage('),src.indexOf('/* 11.1: actual indexed'));
+ const f=vm.runInNewContext(code+'\n({page:tpAlbumPage})');
  assert.equal(f.page(0,-1,3),0);assert.equal(f.page(2,1,3),2);assert.equal(f.page(1,1,3),2);assert.equal(f.page(0,1,0),0);
- assert.equal(f.progress(800,100,800),0);assert.equal(f.progress(0,100,800),1);assert.ok(Math.abs(f.progress(494,100,800)-.5)<1e-9);
 });
 test('near sheet snaps to closest of three detents',()=>{
  const src=read('live.js');const f=vm.runInNewContext(src.slice(src.indexOf('function tpNearSnap('))+'\ntpNearSnap');

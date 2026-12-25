@@ -459,15 +459,16 @@ def shopping_page(slug, t, data):
         food = "1" if it["cat"] in FOOD_CATS else "0"
         cards.append(f'''<article class="shop" data-cat="{e(it["cat"])}" data-id="{e(it.get("id") or f"s{n}")}" data-yen="{it.get("price_yen") or 0}" data-where="{e(it.get("where", ""))}" data-food="{food}" data-stars="{it.get("stars") or 0}" data-n="{n}">
 {shop_art(slug, it)}
-<div class="shop-b"><small class="shop-cat">{e(it["cat"])}{(" · " + e(it["brand"])) if it.get("brand") else ""}</small><h3>{e(it["ko"])}</h3>
+<div class="shop-b"><h3>{e(it["ko"])}</h3>
 <p class="shop-ja" lang="ja">{e(it.get("ja", ""))}</p>{shop_stars(it)}{f'<p class="shop-local"><span>현지인 픽</span> {e(it["local"])}</p>' if it.get("local") else ""}
 <div class="shop-price"><b>{price}</b><span>{won}</span><em>{e(it.get("size", ""))}</em></div>
+<label class="shop-at" hidden><span>살 곳</span><select aria-label="살 곳">{store_opts}</select></label>
+<div class="shop-act"><button type="button" class="shop-add" aria-pressed="false">담기</button><details class="shop-more"><summary aria-label="{e(it["ko"])} 자세히">자세히</summary><div><small class="shop-cat">{e(it["cat"])}{(" · " + e(it["brand"])) if it.get("brand") else ""}</small>
 <p class="shop-src">{e(it.get("price_note") or "")}</p>
 <p class="shop-why">{e(it.get("why", ""))}</p>
 <p class="shop-look"><span>생김새</span> {e(it.get("look", ""))}</p>
 <p class="shop-where"><span>어디서</span> {e(it.get("where", ""))}</p>{shop_credit(slug, it)}
-<label class="shop-at" hidden><span>살 곳</span><select aria-label="살 곳">{store_opts}</select></label>
-<div class="shop-act"><button type="button" class="shop-add" aria-pressed="false">담기</button><a class="shop-buy" href="{e(shop_buy_url(it))}" target="_blank" rel="noopener">아마존재팬에서 보기 ↗</a>{f'<a href="{e(it["url"])}" target="_blank" rel="noopener">상품 정보 ↗</a>' if it.get("url") else ""}<button type="button" class="shop-show" data-big="{e(it.get("ja", ""))}" data-bigko="{e(it["ko"])}">점원에게 보여 주기</button></div>
+<div class="shop-links"><a class="shop-buy" href="{e(shop_buy_url(it))}" target="_blank" rel="noopener">아마존재팬에서 보기 ↗</a>{f'<a href="{e(it["url"])}" target="_blank" rel="noopener">상품 정보 ↗</a>' if it.get("url") else ""}<button type="button" class="shop-show" data-big="{e(it.get("ja", ""))}" data-bigko="{e(it["ko"])}">점원에게 보여 주기</button></div></div></details></div>
 </div></article>''')
     notes = "".join(f'<li>{B.rich(x)}</li>' for x in data.get("notes", []))
     srcs = data.get("checked", "")
@@ -479,7 +480,7 @@ def shopping_page(slug, t, data):
 </div><div class="kenjo" aria-hidden="true"></div></header>
 <main class="wrap">
 <section class="shop-sum card" aria-live="polite"><div><small>담은 것</small><b class="ss-n">0개</b></div><div><small>합계</small><b class="ss-y">¥0</b><span class="ss-w"></span></div><div class="ss-tf"><small>면세 (2026-11 바뀜)</small><span>세금 포함으로 내고 출국할 때 돌려받아요 · 같은 가게 하루 ¥5,000 이상(세금 제외, 일반 상품은 세금 포함 ¥5,500·식품은 ¥5,400쯤)</span></div></section>
-<section class="card tfx-card"><h3>가게별 면세 계산</h3><p class="lead" style="margin:0 0 10px;font-size:13px">담은 물건을 살 곳별로 모았어요. 물건 카드의 ‘살 곳’을 바꾸면 다시 계산해요. 같은 가게에서 <b>같은 날</b> 산 것만 합쳐져요. 여권을 꼭 챙겨요.</p><div class="tfx" aria-live="polite"></div></section>
+<section class="card tfx-card"><h3>가게별 면세 계산</h3><p class="lead" style="margin:0 0 10px;font-size:13px">담은 물건을 살 곳별로 모았어요. 담은 물건 카드의 ‘살 곳’을 바꾸면 다시 계산해요. 같은 가게에서 <b>같은 날</b> 산 것만 합쳐져요. 여권을 꼭 챙겨요.</p><div class="tfx" aria-live="polite"></div></section>
 <div class="shop-f seg" role="group" aria-label="분류">{chips}</div>
 <div class="shop-sort"><label><span>정렬</span><select aria-label="정렬"><option value="n">기본 순서</option><option value="stars">별점 높은 순</option><option value="cheap">싼 순</option><option value="pricey">비싼 순</option></select></label><small>{e(data.get("stars_note", ""))}</small></div>
 <section class="shops">{"".join(cards)}</section>

@@ -423,33 +423,6 @@ def journey_cover(slug, t):
     return ""
 
 
-def journey_overview(t):
-    """Ordered plan summary, never a geographic route or a completion metric."""
-    days = t.get("days") or []
-    if not days:
-        return ""
-    held = t.get("schedule_status") == "hold"
-    out = ['<div class="card journey-overview"><h3>여행 여정 한눈에 보기</h3>'
-           '<p class="journey-caption">' + ("보류된 기존 계획입니다. " if held else "")
-           + '등록된 일정 순서이며 실제 방문·이동 현황은 아닙니다.</p><ol class="journey-days">']
-    for i, day in enumerate(days, 1):
-        stops = day.get("route", {}).get("stops") or []
-        labels = [plain(s.get("label", "")) for s in stops if s.get("label")]
-        route = " → ".join([labels[0], labels[-1]]) if len(labels) > 1 else (labels[0] if labels else "")
-        count = len(day.get("blocks") or [])
-        date = "" if held else " · " + md(day["date"])
-        line = ('<span class="journey-motion" aria-hidden="true"><svg viewBox="0 0 32 100" preserveAspectRatio="none">'
-                '<path class="journey-track" d="M16 0 C0 24 32 76 16 100" pathLength="1"/>'
-                '<path class="journey-draw" d="M16 0 C0 24 32 76 16 100" pathLength="1"/>'
-                '</svg><span class="journey-traveler">↓</span></span>') if i < len(days) else ""
-        out.append(f'<li>{line}<span class="journey-node" aria-hidden="true">{i}</span>'
-                   f'<button type="button" class="journey-day c-{e(day["color"])}" data-goto="day{i}">'
-                   f'<small>{i}일차{e(date)} · 일정 {count}건</small><b>{e(day.get("theme", ""))}</b>'
-                   + (f'<span>{e(route)} · 경유지 {len(labels)}곳</span>' if labels else "")
-                   + '<span class="journey-action">날짜별 일정·지도 보기 ›</span></button></li>')
-    return "".join(out) + '</ol></div>'
-
-
 def render_trip(slug, t):
     P = []
     w = P.append
@@ -510,7 +483,7 @@ def render_trip(slug, t):
     orig = t.get("original")
     w('<section id="simple"><h2>시간순 일정</h2>'
       '<p class="lead">' + (f'{e(orig.get("by", ""))}이 짠 일정을 영업시간·휴무·동선에 맞춰 시간 순서로 놓았어요. ' if orig else '')
-      + '날짜를 누르면 펼쳐지고, 한 줄을 누르면 자세히 보여요.</p>' + journey_overview(t) + '<div class="days">')
+      + '날짜를 누르면 펼쳐지고, 한 줄을 누르면 자세히 보여요.</p><div class="days">')
     for i, d in enumerate(t["days"], 1):
         stops_count = sum(b.get("type") != "이동" for b in d["blocks"])
         moves_count = len(d["blocks"]) - stops_count
@@ -528,8 +501,9 @@ def render_trip(slug, t):
 
     # 1-1. 일정을 짠 사람이 보낸 원래 목록 (trip.json original). 시간순 일정 바로 아래
     if orig:
-        w(f'<section id="original"><h2>{e(orig.get("title", "원래 일정"))}</h2><p class="lead">{e(orig.get("version", ""))}'
-          + (f' · {rich(orig["note"])}' if orig.get("note") else "") + '</p>')
+        # 위 시간순 일정과 겹치므로 접어 둔다
+        w(f'<section id="original"><details class="orig-fold"><summary><h2>{e(orig.get("title", "원래 일정"))}</h2><small>{e(orig.get("version", ""))} · 보낸 그대로 보기</small></summary>'
+          + (f'<p class="lead">{rich(orig["note"])}</p>' if orig.get("note") else ""))
         if orig.get("prep"):
             w('<div class="card oprep"><h3>📌 준비할 것</h3><ul class="ochips">' + "".join(f'<li>{e(x)}</li>' for x in orig["prep"])
               + '</ul><button type="button" class="linkbtn" data-goto="before">출발 전 확인에서 체크하기 ›</button></div>')
@@ -545,7 +519,7 @@ def render_trip(slug, t):
                     f'<li{" class=w" if len(it) > 2 else ""}><span>{e(it[0])}</span>' + (f'<em>{e(it[1])}</em>' if len(it) > 1 and it[1] else "") + '</li>'
                     for it in g["items"]) + '</ul>')
             w('</div></details>')
-        w('</div></section>')
+        w('</div></details></section>')
 
     # 2. 한눈에 보기
     trav = t.get("travelers", [])
@@ -863,7 +837,7 @@ def render_trip(slug, t):
 
     # 5. 예산 탭: 맨 위 공금(넣은 돈 → 지출 차감), 아래 예상 비용
     w('<section id="money"><h2>공금</h2><p class="lead">커플통장·트래블카드와 현금에 넣은 돈을 적어 두면, 함께 쓴 돈에서 공금으로 낸 만큼 빠져요. 이 휴대폰에 기억돼요.</p>'
-      '<div class="card spend-dashboard" data-spend-dashboard hidden></div><div class="pool-go"><button type="button" class="btn primary" data-open="tool-ex">지출 적기·수정</button><button type="button" class="btn" data-open="tool-rep">여행 기록 보고서</button></div><div class="card pool pool-card" data-pool></div></section>')
+      '<div class="card pool pool-card" data-pool></div><div class="pool-go"><button type="button" class="btn primary" data-open="tool-ex">지출 적기·수정</button><button type="button" class="btn" data-open="tool-rep">여행 기록 보고서</button></div><div class="card spend-dashboard" data-spend-dashboard hidden></div></section>')
     b = t.get("budget")
     if b:
         w(f'<section id="budget"><h2>{e(b["title"])}</h2><p class="lead">{rich(b.get("note", ""))}</p>')
@@ -1124,6 +1098,7 @@ def render_home(trips):
 <label class="ai-f">기타 요청<textarea name="other" rows="2" maxlength="600"></textarea></label>
 </details>
 <p class="ai-req-msg" role="status" aria-live="polite"></p>
+<div class="ai-row ai-keep"><small>적은 조건과 붙여 넣은 답은 이 기기에 남아서, 다른 앱에 다녀와도 이어서 할 수 있어요.</small><button type="button" class="btn" data-ai="reset">처음부터 다시</button></div>
 <p class="ai-privacy">전화번호·예약번호·여권·주소·API 키는 적지 마세요. 적으면 복사를 막아요. 조건은 이 기기 안에서만 글로 만들고 어디에도 보내지 않아요.</p>
 </section>
 <section class="ai-step ai-step2" aria-labelledby="ai-s2"><h3 id="ai-s2"><span>2</span>AI에게 조사 요청</h3>
@@ -1217,6 +1192,7 @@ def main():
         lmi = (t.get("landmark") or {}).get("art")
         if lmi and os.path.isfile(os.path.join(tdir, slug, lmi)):
             shutil.copy(os.path.join(tdir, slug, lmi), os.path.join(od, os.path.basename(lmi)))
+            extra_pre.append(f"trips/{slug}/{os.path.basename(lmi)}")
         sh_data = shops.load(slug)
         if sh_data:
             for ctx in sh_data.get("map_context", []):

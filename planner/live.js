@@ -14,7 +14,7 @@ function tpNearOrder(a,b,mode){
   var C=JSON.parse(cfgEl.textContent), slug=C.trip;
   var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   var esc=function(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); };
-  var say=function(m){window.TPNotify(m,3200);};
+  var say=function(m,ms){window.TPNotify(m,ms||3200);};
   var q=new URLSearchParams(location.search).get('now');
   var localNow=function(){ return q?new Date(q):new Date(new Date().toLocaleString('en-US',{timeZone:C.timezone||'Asia/Tokyo'})); };
   var ymd=function(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
@@ -75,6 +75,7 @@ function tpNearOrder(a,b,mode){
   // 위치는 이 휴대폰 안에서만 쓰고 저장·전송하지 않는다 (지도를 그릴 때 구글 지도에 좌표가 넘어가는 것만 예외)
   var nearUl=document.querySelector('ul.near'), nearWhere=document.querySelector('.near-where'), nearArea='', nearRef=null, nf=[], nowArea='', watch=null, nearPick=null;
   var nq=document.querySelector('.near-q'), ns=document.querySelector('.near-sort'), no=document.querySelector('.near-open-only'), nc=document.querySelector('.near-count'), compare=document.querySelector('.near-compare'), cmpList=document.querySelector('.near-compare-list'), swapContext=document.querySelector('.near-swap-context'), selected=[], gpsGeneration=0;
+  var nearMore=document.querySelector('.near-more');
   var source=C.near||[], areaFilter=document.querySelector('.near-area-filter');
   var AR=C.areas||{}, NAV=C.map==='naver', NAK='tp-narea-'+slug, NA=LS.get(NAK,{}); // 위치 모르는 후보: 여행자가 고른 동네 (이 휴대폰에만)
   var areaOf=function(x){ return x.a||NA[x.n]||''; };
@@ -90,7 +91,7 @@ function tpNearOrder(a,b,mode){
   function saveLocalCoords(){try{localStorage.setItem(CK,JSON.stringify(localCoords));return true;}catch(e){say('좌표를 저장하지 못했습니다. 기기 저장 공간을 확인해 주세요.');return false;}}
   function openCoordEditor(id){
     var x=source[id];if(!x||!coordForm)return;
-    coordEditId=id;coordForm.hidden=false;coordForm.querySelector('.near-coord-name').textContent=x.n;
+    coordEditId=id;if(nearMore)nearMore.open=true;coordForm.hidden=false;coordForm.querySelector('.near-coord-name').textContent=x.n;
     var provenance=coordForm.querySelector('.near-coord-source'), meta=x.xy_source;provenance.replaceChildren();provenance.hidden=!meta;
     if(meta){provenance.append(document.createTextNode((meta.label||'좌표 출처')+' · '+(meta.checked||'')+' · 장소 대표 위치(출입구 아님) '));try{var u=new URL(meta.url);if(u.protocol==='https:'){var link=document.createElement('a');link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='출처 확인';provenance.appendChild(link);}}catch(e){}}
     var xy=coordsFor(x);coordForm.elements.lat.value=xy?xy[0]:'';coordForm.elements.lng.value=xy?xy[1]:'';coordForm.elements.verified.checked=false;
@@ -228,8 +229,8 @@ function tpNearOrder(a,b,mode){
     var ref=nearRef||(area&&AR[area])||null;
     nearWhere.textContent=(nearRef?'내 위치 기준':area?area+(nearArea?'':' (지금 일정)')+' 기준':'권역별')+' · 지금 '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+(swapFor?' · 고른 곳으로 일정 한 줄을 바꿔요':'');
     var rows=source.map(function(x,id){
-      var states=(x.ow||[]).map(function(w){return openState(w,m);}); var st=states.length?(states.indexOf('open')>=0?'open':states.indexOf('closing')>=0?'closing':states.indexOf('soon')>=0?'soon':states.indexOf('closed')>=0?'closed':'unk'):openState(x.o,m), xa=areaOf(x), d=ref&&AR[xa]?km(ref,AR[xa]):null;
-      return {id:id,x:x,st:st,d:d,score:(st==='open'||st==='closing'?0:st==='soon'?1:2)*1000+(d===null?500:d)}; });
+      var states=(x.ow||[]).map(function(w){return openState(w,m);}); var st=states.length?(states.indexOf('open')>=0?'open':states.indexOf('closing')>=0?'closing':states.indexOf('soon')>=0?'soon':states.indexOf('closed')>=0?'closed':'unk'):openState(x.o,m), xa=areaOf(x), xy=coordsFor(x), to=xy||AR[xa], d=ref&&to?km(ref,to):null;
+      return {id:id,x:x,st:st,d:d,exact:!!xy,score:(st==='open'||st==='closing'?0:st==='soon'?1:2)*1000+(d===null?500:d)}; });
     var terms=(nq?nq.value:'').normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
     var list=rows.filter(function(r){var x=r.x,txt=[x.n,x.c,x.g,areaOf(x),x.m].join(' ').normalize('NFKC').toLowerCase();return tpNearCategory(nf,kind(x))&&(!no||!no.checked||r.st==='open'||r.st==='closing')&&terms.every(function(w){return txt.indexOf(w)>=0;});});
     if(areaFilter){
@@ -250,7 +251,7 @@ function tpNearOrder(a,b,mode){
     var focused=document.activeElement,focusRow=focused&&focused.closest('li[data-reflow-key]'),focusKey=focusRow&&focusRow.dataset.reflowKey,focusIndex=focusRow?Array.from(focusRow.querySelectorAll('button,a,select')).indexOf(focused):-1;
     nearUl.innerHTML=list.slice(0,nearLimit).map(function(r,i){ var x=r.x, s=ST[r.st], on=nearPick&&!nearPick.kw&&nearPick.id===r.id;
       return '<li data-reflow-key="'+r.id+'" class="'+s[0]+(on?' on':'')+'"><div class="nr-b"><b>'+esc(x.n)+'</b><small>'+esc([x.c,x.r&&'★ '+x.r,x.m].filter(Boolean).join(' · '))+'</small>'
-        +'<span class="nr-m"><i class="nst '+s[0]+'">'+s[1]+'</i>'+(x.h?esc(x.h):x.o?esc(x.o.replace('-','~'))+' 어림':'영업시간 확인 필요')+(x.vw?' · 추천 방문 '+esc(x.vw):'')+(areaOf(x)?' · '+esc(areaOf(x))+(x.a?'':' <button type="button" class="nr-ar" data-nar="'+i+'">바꾸기</button>')+(r.d===null?'':(' · 동네 중심까지 직선 '+(r.d<0.3?'300m 이내':r.d<1?Math.round(r.d*10)*100+'m':r.d.toFixed(1)+'km'))):' · <label class="nr-ar">동네 정하기 <select data-nsel="'+i+'"><option value="">모름</option>'+Object.keys(AR).map(function(k){return '<option>'+esc(k)+'</option>'}).join('')+'</select></label>')+'</span></div>'
+        +'<span class="nr-m"><i class="nst '+s[0]+'">'+s[1]+'</i>'+(x.h?esc(x.h):x.o?esc(x.o.replace('-','~'))+' 어림':'영업시간 확인 필요')+(x.vw?' · 추천 방문 '+esc(x.vw):'')+(areaOf(x)?' · '+esc(areaOf(x))+(x.a?'':' <button type="button" class="nr-ar" data-nar="'+i+'">바꾸기</button>')+(r.d===null?'':(' · '+(r.exact?'':'동네 중심까지 ')+'직선 '+(r.d<0.3?'300m 이내':r.d<1?Math.round(r.d*10)*100+'m':r.d.toFixed(1)+'km'))):' · <label class="nr-ar">동네 정하기 <select data-nsel="'+i+'"><option value="">모름</option>'+Object.keys(AR).map(function(k){return '<option>'+esc(k)+'</option>'}).join('')+'</select></label>')+'</span></div>'
         +'<div class="nr-a"><button type="button" class="btn" data-ncoord="'+r.id+'">'+(coordsFor(x)?esc(coordLabel(x))+' · 수정':'좌표 등록')+'</button><button type="button" class="btn near-compare-toggle" data-ncmp="'+r.id+'" aria-pressed="'+(selected.indexOf(r.id)>=0)+'">'+(selected.indexOf(r.id)>=0?'비교 선택 ✓':'비교 추가')+'</button>'+('<button type="button" class="btn'+(on?' primary':'')+'" aria-pressed="'+!!on+'" data-nshow="'+i+'">지도에서 보기</button>')+'<a class="btn" href="'+walkTo(x.q)+'" target="_blank" rel="noopener">길찾기</a>'+'<button type="button" class="btn" data-ed="place" data-name="'+esc(x.n)+'" data-q="'+esc(x.q||x.n)+'" data-cat="'+esc(x.c||'')+'" data-note="'+esc(x.h||'')+'" data-day="">일정에 추가</button>'+(swapFor?'<button type="button" class="btn primary" data-swapto="'+esc(x.n)+'">이걸로 바꾸기</button>':'')+'</div></li>'; }).join('')
       ||'<li class="empty">고른 종류의 후보가 없어요.</li>';
     if(list.length>nearLimit){var more=document.createElement('li');more.className='ux-near-more';var btn=document.createElement('button');btn.type='button';btn.className='btn ux-more';btn.dataset.nearMore='1';btn.textContent='후보 더 보기 ('+nearLimit+'/'+list.length+'곳)';more.appendChild(btn);nearUl.appendChild(more);}
@@ -258,17 +259,24 @@ function tpNearOrder(a,b,mode){
     nearUl._list=list; paintMap();paintCluster();finish();
     if(focusKey!=null&&focusIndex>=0&&focusRow&&!focusRow.isConnected){var replacement=Array.from(nearUl.querySelectorAll('li[data-reflow-key]')).find(function(el){return el.dataset.reflowKey===focusKey;});var target=replacement&&replacement.querySelectorAll('button,a,select')[focusIndex];if(target)target.focus({preventScroll:true});}
   }
-  function gotPos(p){ var first=!nearRef; nearRef=[p.coords.latitude,p.coords.longitude]; nearRef.acc=p.coords.accuracy; nearRef.at=Date.now(); renderNear(); if(first) say('내 위치에서 가까운 순이에요.'); }
+  // 여행지에서 먼 곳(출발 전 집 등)이면 내 위치 기준이 뜻이 없어서 동네 기준을 그대로 둔다
+  function farKm(at){ var ds=Object.keys(AR).map(function(k){return km(at,AR[k]);}); var m=ds.length?Math.min.apply(null,ds):0; return m>50?Math.round(m):0; }
+  function gotPos(p){ var first=!nearRef, far=farKm([p.coords.latitude,p.coords.longitude]);
+    if(far){ gpsGeneration++; stopWatch(); nearRef=null; nearPick=null; renderNear(); say('지금 여행지에서 약 '+fmtKm(far)+'km 떨어져 있어요. 도착하면 다시 눌러 주세요. 지금은 '+baseName()+'으로 보여 줄게요.',5000); return; }
+    nearRef=[p.coords.latitude,p.coords.longitude]; nearRef.acc=p.coords.accuracy; nearRef.at=Date.now(); renderNear(); if(first) say('내 위치에서 가까운 순이에요.'); }
+  function fmtKm(n){ return String(n).replace(/\B(?=(\d{3})+$)/g,','); }
+  function baseName(){ var a=nearArea||(!swapFor&&nowArea)||''; return a?a+' 기준':'권역별'; }
+  function focusSearch(){ var el=nearMore&&!nearMore.open?nearMore.querySelector('summary'):nq; if(el) el.focus(); }
   function stopWatch(){ if(watch!==null&&navigator.geolocation){ navigator.geolocation.clearWatch(watch); } watch=null; }
   document.addEventListener('click',function(ev){
     var o=ev.target.closest('[data-open="tool-near"]'); if(o&&!o.closest('.plan-ctl')){ nearLimit=60;swapFor=null; nearArea=o.dataset.area||''; if(nearRef&&Date.now()-nearRef.at>600000){ nearRef=null; nearPick=null; } resetNear(o.dataset.kind||'all'); selected=[]; setTimeout(renderNear,0); }
     var more=ev.target.closest('[data-near-more]');if(more&&nearUl&&nearUl.contains(more)){var old=nearLimit;nearLimit+=60;renderNear();var next=nearUl.children[old];if(next){var target=next.querySelector('button,a');if(target)target.focus();else next.scrollIntoView({block:'nearest'});}return;}
     var f=ev.target.closest('[data-nf]'); if(f){ nearLimit=60;setNf(f.dataset.nf,true); renderNear(); }
-    if(ev.target.closest('.near-reset')){resetNear('all');renderNear();if(nq)nq.focus();return;}
+    if(ev.target.closest('.near-reset')){resetNear('all');renderNear();focusSearch();return;}
     var cp=ev.target.closest('[data-ncmp]'), rm=ev.target.closest('[data-ncmp-remove]');
     if(cp||rm){var id=Number(cp?cp.dataset.ncmp:rm.dataset.ncmpRemove),at=selected.indexOf(id);if(at>=0)selected.splice(at,1);else if(cp&&selected.length<3&&source[id])selected.push(id);else if(cp){say('비교는 3곳까지 선택할 수 있어요.');return;}
-      renderNear();var focus=nearUl.querySelector('[data-ncmp="'+id+'"]')||document.querySelector('.near-clear');if(focus&&!focus.closest('[hidden]'))focus.focus({preventScroll:true});else if(nq)nq.focus();return;}
-    if(ev.target.closest('.near-clear')){selected=[];renderNear();if(nq)nq.focus();return;}
+      renderNear();var focus=nearUl.querySelector('[data-ncmp="'+id+'"]')||document.querySelector('.near-clear');if(focus&&!focus.closest('[hidden]'))focus.focus({preventScroll:true});else focusSearch();return;}
+    if(ev.target.closest('.near-clear')){selected=[];renderNear();focusSearch();return;}
     var na=ev.target.closest('[data-nar]'); if(na&&nearUl._list){ delete NA[nearUl._list[+na.dataset.nar].x.n]; LS.set(NAK,NA); renderNear(); return; }
     var coord=ev.target.closest('[data-ncoord]');if(coord){openCoordEditor(Number(coord.dataset.ncoord));return;}
     if(ev.target.closest('[data-ncoord-cancel]')&&coordForm){coordForm.hidden=true;return;}
@@ -282,16 +290,16 @@ function tpNearOrder(a,b,mode){
       if(idx>=0&&row){nearPick={id:row.id,n:row.x.n,q:row.x.q};nearLimit=Math.max(nearLimit,next+1);renderNear();}return;
     }
     if(ev.target.closest('[data-nlocate]')&&nearPick&&nearUl._list){var idx=nearUl._list.findIndex(function(r){return r.id===nearPick.id;});if(idx>=0){nearLimit=Math.max(nearLimit,idx+1);renderNear();var target=nearUl.querySelector('[data-nshow="'+idx+'"]');if(target){target.scrollIntoView({block:'nearest'});target.focus({preventScroll:true});}}return;}
-    if(ev.target.closest('[data-nclose]')){nearPick=null;nearRef=null;gpsGeneration++;stopWatch();renderNear();if(nq)nq.focus();return;}
+    if(ev.target.closest('[data-nclose]')){nearPick=null;nearRef=null;gpsGeneration++;stopWatch();renderNear();focusSearch();return;}
     var size=ev.target.closest('[data-nsize]');if(size&&nd){setNearSize(size.dataset.nsize);return;}
     var kw=ev.target.closest('[data-nkw]'); if(kw&&nearRef){ nearPick=nearPick&&nearPick.kw===kw.dataset.nkw?null:{kw:kw.dataset.nkw,label:kw.textContent}; paintMap(); }
     if(ev.target.closest('.nm-me')){ nearPick=null; renderNear(); }
     if(ev.target.closest('.near-gps')){ if(!navigator.geolocation){ say('이 브라우저는 위치를 쓸 수 없어요.'); return; }
       say('위치를 찾는 중이에요…'); stopWatch();var generation=++gpsGeneration;
-      navigator.geolocation.getCurrentPosition(function(p){ if(generation!==gpsGeneration||!nd||!nd.open)return;gotPos(p);
+      navigator.geolocation.getCurrentPosition(function(p){ if(generation!==gpsGeneration||!nd||!nd.open)return;gotPos(p); if(!nearRef)return;
           // 창을 연 동안엔 걸어가면서 위치를 새로 받는다 (닫으면 멈춤)
           watch=navigator.geolocation.watchPosition(function(q){ if(generation===gpsGeneration&&nd&&nd.open&&(!nearRef||km(nearRef,[q.coords.latitude,q.coords.longitude])>0.05)) gotPos(q); },function(){},{enableHighAccuracy:true,maximumAge:30000}); },
-        function(){ if(generation!==gpsGeneration||!nd||!nd.open)return;say('위치를 못 가져왔어요. 설정에서 이 사이트 위치 허용을 켜 주세요. 지금은 '+(nowArea?nowArea+' 기준':'권역 기준')+'으로 보여 줄게요.'); },{enableHighAccuracy:true,timeout:10000,maximumAge:120000}); }
+        function(er){ if(generation!==gpsGeneration||!nd||!nd.open)return;say((er&&er.code===1?'위치가 꺼져 있어요. 휴대폰 설정에서 이 사이트의 위치 허용을 켜 주세요.':'지금은 위치가 안 잡혀요. 지하나 건물 안이면 밖에서 다시 눌러 주세요.')+' 지금은 '+baseName()+'으로 보여 줄게요.',5000); },{enableHighAccuracy:true,timeout:10000,maximumAge:120000}); }
     var s=ev.target.closest('[data-swapto]'); if(s&&swapFor){ var original=blockFor(swapFor);if(!original)return;
       var caution=original.alert||(original.fl||[]).indexOf('rsv')>=0;
       var targetId=swapFor, targetName=s.dataset.swapto, previousName=PL.w[targetId]||original.place;
