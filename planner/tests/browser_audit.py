@@ -163,6 +163,85 @@ def check_phases(page, base):
     expect(page.locator(".wrapup [data-wu=les]")).to_have_class(re.compile(r"\bon\b"))
 
 
+def check_compact(page, base):
+    """겹치거나 긴 화면: 원래 일정·날짜별 기록·상품 설명은 접혀 있고, 공금 넣는 칸이 먼저 온다."""
+    trip = base + "trips/2027-03-fukuoka/"
+    page.goto(trip)
+    expect(page.locator("#original .oprep")).to_be_hidden()
+    page.locator("#original > details > summary").click()
+    expect(page.locator("#original .oprep")).to_be_visible()
+    page.goto("about:blank")
+    page.goto(trip + "#money")
+    field = page.locator("#money [data-pool-in=card]")
+    expect(field).to_be_visible()
+    assert field.bounding_box()["y"] < page.locator("#money .spend-dashboard").bounding_box()["y"]
+    fold = page.locator("#money .spend-fold")
+    expect(fold.locator(".spend-days")).to_be_hidden()
+    fold.locator("summary").click()
+    field.fill("500000")
+    page.locator("#money [data-pool-save=card]").click()
+    page.locator("#money [data-open=tool-ex]").click()
+    page.locator(".exf [name=what]").fill("라멘")
+    page.locator(".exf [name=amt]").fill("1000")
+    page.locator(".exf [data-payer=지훈]").click()
+    page.locator(".exf [type=submit]").click()
+    page.keyboard.press("Escape")
+    expect(page.locator("#money .spend-settlement")).to_contain_text("지윤 → 지훈")
+    expect(fold).to_have_attribute("open", "")  # 다시 그려도 펼친 상태가 남는다
+    page.goto(trip + "shopping/")
+    card = page.locator("article.shop").first
+    expect(card.locator(".shop-add")).to_be_visible()
+    expect(card.locator(".shop-buy")).to_be_hidden()
+    card.locator(".shop-more summary").click()
+    expect(card.locator(".shop-buy")).to_be_visible()
+    card.locator(".shop-add").click()
+    expect(page.locator(".ss-n")).to_have_text("1개")
+    # '살 곳'은 담은 물건에만 보이고 카드 밖으로 나가지 않는다
+    expect(page.locator(".shop-at:visible")).to_have_count(1)
+    box, edge = card.locator(".shop-at select").bounding_box(), card.bounding_box()
+    assert box["x"] + box["width"] <= edge["x"] + edge["width"], (box, edge)
+
+
+def check_convenience(page, base):
+    """여행 중 편의 기능: 귀국편 안내, 내 위치로 찾기, 새 여행 만들기 이어서 하기."""
+    trip = base + "trips/2027-03-fukuoka/"
+    card = page.locator(".nowcard")
+    page.goto(trip + "?now=2027-03-03T14:30")
+    expect(card).to_contain_text("지금 공항에 있어야 해요")
+    page.goto(trip + "?now=2027-03-03T15:40")  # 비행기가 뜬 뒤
+    expect(card).to_contain_text("귀국편")
+    expect(card).not_to_contain_text("공항에 있어야")
+    expect(card.locator(".nc-near")).to_have_count(0)  # 이동 중엔 대안을 권하지 않는다
+    page.goto(trip + "?now=2027-03-01T13:30#brief")  # 앞 검사가 예산 탭을 남겨 둔다
+    page.context.grant_permissions(["geolocation"])
+    page.context.set_geolocation({"latitude": 33.5898, "longitude": 130.4207})
+    card.locator(".nc-near").click()
+    near = page.locator("#tool-near")
+    expect(near.locator(".near-q")).to_be_hidden()  # 검색·필터는 접혀 있고 후보가 먼저 보인다
+    near.locator(".near-gps").click()
+    expect(near.locator(".near-where")).to_contain_text("내 위치 기준")
+    expect(near.locator("ul.near li").first).to_contain_text("하카타역")
+    page.context.set_geolocation({"latitude": 37.5665, "longitude": 126.978})  # 여행지에서 먼 곳
+    expect(page.locator(".toast:visible")).to_contain_text("떨어져 있어요")
+    expect(near.locator(".near-where")).to_contain_text("텐진 기준")
+    near.locator(".near-more > summary").click()
+    expect(near.locator(".near-q")).to_be_visible()
+    page.context.clear_permissions()
+    page.goto(base)
+    page.locator("[data-open=howto]").first.click()
+    page.locator("#aitrip [name=place]").fill("강릉")
+    page.locator("#aitrip [name=travelers]").fill("010-1234-5678")  # 전화번호는 남기지 않는다
+    page.locator("#aitrip .ai-paste").fill("{}")
+    page.wait_for_function("(localStorage.getItem('tp-ai-form')||'').includes('강릉')")
+    page.reload()
+    page.locator("[data-open=howto]").first.click()
+    expect(page.locator("#aitrip [name=place]")).to_have_value("강릉")
+    expect(page.locator("#aitrip [name=travelers]")).to_have_value("")
+    expect(page.locator("#aitrip .ai-paste")).to_have_value("{}")
+    page.locator("#aitrip [data-ai=reset]").click()
+    expect(page.locator("#aitrip [name=place]")).to_have_value("")
+
+
 def check_plan_share(browser, base):
     """고친 일정이 '일행과 공유' 링크로 다른 휴대폰에 날짜별로 옮겨 간다."""
     trip = base + "trips/2027-03-fukuoka/"
@@ -286,6 +365,8 @@ def main():
                     assert (SITE / url.split("/travel-planner/")[-1]).is_file(), url
                 exercise(page, base)
                 check_phases(page, base)
+                check_compact(page, base)
+                check_convenience(page, base)
                 assert not errors, errors
                 ctx.close()
                 print(width, scheme, "passed", flush=True)
