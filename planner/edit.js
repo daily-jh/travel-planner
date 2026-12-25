@@ -305,6 +305,40 @@
     var before=snap(); (IDS[d]||[]).forEach(function(id){ delete S.e[id]; delete S.x[id]; delete S.p[id]; });
     delete S.a[d]; delete S.o[d]; delete S.v[d]; commit(before,d+'일차를 원래 일정으로 돌렸어요');
   }
+  // ---------------------------------------------------------------- AI 답 반영 (ask.js): [{do:add|edit|del, id, was, day, time, …}]
+  // read는 고칠 수 있는지와 사람이 읽을 말을 돌려주고, apply는 고른 것만 한 번에 넣는다(실행 취소도 한 번).
+  function sortDay(d){ // 시각 순으로 다시 놓는다. 시각 없는 줄은 앞 줄을 따라가고, 새벽 4시 전은 그날 밤으로 본다
+    var key=-1, list=items(d).map(function(it,i){ var s=pt(it.v.time).s; if(s!=null) key=s<240?s+1440:s; return {id:it.id,k:key,i:i}; });
+    S.o[d]=list.sort(function(a,b){ return a.k-b.k||a.i-b.i; }).map(function(x){ return x.id; }); }
+  function sameName(a,b){ var n=function(x){ return String(x||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,''); }; a=n(a); b=n(b); return !!a&&!!b&&(a.indexOf(b)>=0||b.indexOf(a)>=0); }
+  window.TPPlanAI={
+    read:function(changes){ return changes.slice(0,60).map(function(c){
+      c=c&&typeof c==='object'?c:{}; var out={ok:false,on:false,kind:c['do'],v:{}}, v=out.v;
+      FIELDS.forEach(function(f){ if(typeof c[f]==='string') v[f]=clean(c[f],LIM[f]); }); if(v.type&&TYPES.indexOf(v.type)<0) delete v.type;
+      if(v.time){ var r=tpAiRange(v.time); if(r.none||r.bad){ out.title=v.place||'일정'; out.why='시간을 읽지 못했어요: '+v.time; return out; } v.time=fmt(r.s,r.e); }
+      if(c['do']==='add'){ out.day=+c.day; out.title=v.place||'이름 없는 일정';
+        if(!days[out.day-1]) out.why='며칠차인지 없어요'; else if(!v.place) out.why='장소 이름이 없어요'; else { out.ok=out.on=true; out.what=(v.time||'시간 미정')+(v.what?' · '+v.what:''); }
+        return out; }
+      var id=String(c.id||''); if(/^\d+-\d+$/.test(id)) id='blk-'+id; out.id=id; out.day=dayOf(id);
+      var cur=(BASE[id]&&!S.x[id])||(isEx(id)&&exRow(id))?value(id):null; out.title=(cur&&cur.place)||String(c.was||'일정');
+      if(c['do']!=='edit'&&c['do']!=='del'){ out.why='무엇을 할지 알 수 없어요'; return out; }
+      if(!cur){ out.why='지금 일정에 없어요'; return out; }
+      if(c.was!=null&&!sameName(c.was,cur.place)){ out.why='그 사이 일정이 바뀌어 맞지 않아요 (답에는 ‘'+clean(c.was,40)+'’)'; return out; }
+      if(c['do']==='edit'){ FIELDS.forEach(function(f){ if(v[f]===cur[f]||(f==='place'&&!v[f])) delete v[f]; });
+        if(!Object.keys(v).length){ out.why='이미 그렇게 되어 있어요'; return out; }
+        out.what=[v.time!=null?(cur.time||'시간 미정')+' → '+(v.time||'시간 미정'):'',v.place?'→ '+v.place:'',v.what,v.move,v.note,v.type].filter(Boolean).join(' · '); }
+      else out.what=cur.time||'시간 미정';
+      out.ok=true; out.on=!pinned(id); if(!out.on) out.note='예약·고정된 일정이라 꺼 두었어요. 실제 예약은 바뀌지 않아요'; return out; }); },
+    apply:function(list){ var before=snap(), hit={}, first=null;
+      list.forEach(function(x){ var d=x.day, id=x.id; if(!x.ok) return; hit[d]=hit[d]||x.kind!=='edit'||x.v.time!=null;
+        if(x.kind==='add'){ S.n+=1; id='ex-'+d+'-'+S.n; (S.a[d]=S.a[d]||[]).push({id:id,q:x.v.place,time:x.v.time||'',type:x.v.type||'활동',place:x.v.place,what:x.v.what||'',move:x.v.move||'',note:x.v.note||''}); }
+        else if(x.kind==='del'){ if(isEx(id)){ S.a[d]=S.a[d].filter(function(r){ return r.id!==id; }); if(!S.a[d].length) delete S.a[d]; } else { S.x[id]=1; delete S.e[id]; } delete S.p[id]; if(S.o[d]) S.o[d]=S.o[d].filter(function(o){ return o!==id; }); return; }
+        else if(isEx(id)){ var r=exRow(id); Object.keys(x.v).forEach(function(f){ r[f]=x.v[f]; }); if(x.v.place) r.q=x.v.place; }
+        else { var rec=S.e[id]||{}; Object.keys(x.v).forEach(function(f){ if(x.v[f]===BASE[id][f]) delete rec[f]; else rec[f]=x.v[f]; }); if(Object.keys(rec).length) S.e[id]=rec; else delete S.e[id]; }
+        first=first||{day:d,id:id}; });
+      Object.keys(hit).forEach(function(d){ if(hit[d]) sortDay(+d); });
+      return commit(before,'일정 '+list.length+'건을 반영했어요',first); }
+  };
   function slotType(slot,text){ var m={'아침':'아침','점심':'점심','저녁':'저녁','밤':'밤'}; if(/→|이동|출발|도착/.test(text)&&!m[slot]) return '이동'; return m[slot]||'활동'; }
   function setCourse(d,k){
     var before=snap(), vs=days[d-1].variants||[];

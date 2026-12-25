@@ -2014,6 +2014,12 @@ function tpTripStatus(start,end,held,today){
   // 첫 화면 검색 결과: 여행 안의 일정·장소·후보. 누르면 그 여행 페이지에서 바로 그 팝업이 열린다
   var box=document.querySelector('.gs-hits'), clear=document.querySelector('.gs-clear'), more=false, KIND=['일정','장소','후보'];
   function esc(x){return String(x||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  // 검색창에 쓴 말을 그대로 AI에게 묻기: 여행 중이거나 가장 가까운 여행(없으면 마지막 여행)의 질문 칸으로 넘긴다
+  function askRow(hid){
+    var c=cards.filter(function(x){return hid.indexOf(slugOf(x))<0;}), by=function(x){return x.dataset.tripStart;},
+      soon=c.filter(function(x){return /^(active|upcoming)$/.test(x.dataset.tripStatus);}).sort(function(a,b){return by(a)<by(b)?-1:1;})[0], t=soon||c.slice().sort(function(a,b){return by(a)<by(b)?1:-1;})[0];
+    return t?'<a class="gs-ask" href="trips/'+encodeURIComponent(slugOf(t))+'/?open=tool-ask"><em class="gs-kind">AI</em><span class="gs-t"><b>‘'+esc(q.value.trim())+'’ AI에게 묻기</b><small>'+esc(title(t))+' 일정을 담아 ChatGPT·Claude로</small></span><span class="gs-go" aria-hidden="true">›</span></a>':'';
+  }
   function hits(terms,hid){
     if(clear)clear.hidden=!q.value;
     if(!box)return;
@@ -2026,15 +2032,16 @@ function tpTripStatus(start,end,held,today){
       var sc=name.indexOf(terms[0])===0?0:name.indexOf(terms[0])>0?1:2; list.push([sc,it[1],it]);
     });
     list.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
-    if(!list.length){box.hidden=false;box.innerHTML='<p class="gs-none">여행 안 일정·장소에는 맞는 게 없어요.</p>';return;}
+    if(!list.length){box.hidden=false;box.innerHTML=askRow(hid)+'<p class="gs-none">여행 안 일정·장소에는 맞는 게 없어요.</p>';return;}
     var lim=more?40:6, base=(document.querySelector('base')||{}).href||'';
-    box.innerHTML='<p class="gs-k">여행 안 일정·장소 '+list.length+'곳</p><ul>'+list.slice(0,lim).map(function(x){var it=x[2], tr=SIDX.trips[it[0]]||[];
+    box.innerHTML=askRow(hid)+'<p class="gs-k">여행 안 일정·장소 '+list.length+'곳</p><ul>'+list.slice(0,lim).map(function(x){var it=x[2], tr=SIDX.trips[it[0]]||[];
       var href='trips/'+encodeURIComponent(tr[0])+'/?'+(it[5]?'open='+encodeURIComponent(it[5]):'find='+encodeURIComponent(it[2]));
       return '<li><a href="'+href+'"><em class="gs-kind k'+it[1]+'">'+KIND[it[1]]+'</em><span class="gs-t"><b>'+esc(it[2])+'</b><small>'+esc(tr[1])+(it[3]?' · '+esc(it[3]):'')+'</small></span><span class="gs-go" aria-hidden="true">›</span></a></li>';}).join('')+'</ul>'
       +(list.length>lim?'<button type="button" class="gs-more">'+(list.length-lim)+'곳 더 보기</button>':'');
     box.hidden=false;
   }
-  if(box)box.addEventListener('click',function(ev){if(ev.target.closest('.gs-more')){more=true;paint();}});
+  if(box)box.addEventListener('click',function(ev){if(ev.target.closest('.gs-more')){more=true;paint();}
+    if(ev.target.closest('.gs-ask'))try{sessionStorage.setItem('tp-ask-q',q.value.trim());}catch(_){}});
   if(clear)clear.addEventListener('click',function(){q.value='';more=false;paint();q.focus();});
   var gsNow=window.TPNow(); gsNow.setHours(0,0,0,0);
   [].slice.call(document.querySelectorAll('[data-gs]')).forEach(function(b){ if(b.dataset.gsEnd&&new Date(b.dataset.gsEnd+'T00:00:00')<gsNow) b.hidden=true;b.addEventListener('click',function(){q.value=b.dataset.gs;more=false;paint();q.focus();});});
