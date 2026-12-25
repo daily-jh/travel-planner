@@ -33,7 +33,7 @@ def asset_ver(*paths):
 
 
 _P = os.path.dirname(os.path.abspath(__file__))
-ASSET_V = {"css": asset_ver(*(os.path.join(_P, f) for f in ("style.css", "themes.json", "extras.py", "guide.py", "together.py", "seat.py", "shops.py", "ask.css"))),
+ASSET_V = {"css": asset_ver(*(os.path.join(_P, f) for f in ("style.css", "themes.json", "extras.py", "guide.py", "together.py", "seat.py", "shops.py", "ask.css", "cover.css"))),
            "js": asset_ver(*(os.path.join(_P, f) for f in ("edit.js", "app.js", "live.js", "deadlines.js", "guide.js", "together.js", "seat.js", "day-adjust.js", "aitrip.js", "shops.js", "ask.js")))}
 
 
@@ -461,15 +461,23 @@ def render_trip(slug, t):
     else:
         links.append(f'<button class="btn share" type="button" data-title="{e(t.get("short", t["title"]))} 여행 일정">일행에게 공유</button>')
     title_html = re.sub(r"\*(.+?)\*", r"<em>\1</em>", e(t["title"]))
+    # 표지에는 대표 단추와 공유만 두고 나머지 링크·사실은 접는 줄로 (planner/cover.css)
+    share = links.pop()
+    main_link = next((l for l in links if 'class="btn primary"' in l), None)
+    if main_link:
+        links.remove(main_link)
+    facts = "".join(f'<div><dt>{e(k)}</dt><dd>{rich(v)}</dd></div>' for k, v in t.get("facts", []))
+    rows = (f'<details class="cv-row"><summary>여행 정보</summary><dl class="cv-facts">{facts}</dl></details>' if facts else "") + (
+        f'<details class="cv-row"><summary>바로가기 <small>{len(links)}</small></summary><div class="cv-links">{"".join(links)}</div></details>' if links else "")
     w(f'''<header class="hero"><div class="wrap">
 <div class="topbar">{brand("../../")}<a class="back" href="../../">여행 목록</a><button type="button" class="find-btn" data-open="find" aria-label="이 여행에서 찾기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="help" data-open="welcome" aria-label="사용법">?</button>{THEME_BTN}</div>
+{journey_cover(slug, t)}
 <div class="eyebrow">{e(t.get("eyebrow", ""))} · {(date_label if nights or held else f"{start:%Y.%m.%d}")} · {stay_label(nights)}</div>
 <h1 style="view-transition-name:trip-title-{slug.encode().hex()}">{title_html}</h1>
 <p>{rich(t.get("intro", ""))}</p>
-<div class="facts">{"".join(f'<span>{e(k)} <b>{rich(v)}</b></span>' for k, v in t.get("facts", []))}</div>
 {countdown}
-{journey_cover(slug, t)}
-<div class="cta">{"".join(links)}</div>
+<div class="cta">{main_link or ""}{share}</div>
+<div class="cv-rows">{rows}</div>
 </div><canvas class="petals" aria-hidden="true"></canvas><div class="kenjo" aria-hidden="true"></div></header>''')
     if held:
         pass  # 보류 여행은 실시간 여행 표시를 숨긴다.
@@ -1133,13 +1141,11 @@ def render_home(trips):
     suggest = "".join(f'<button type="button" data-gs="{e(w_)}"' + (f' data-gs-end="{e(names[w_])}"' if w_ in names else "") + f'>{e(w_)}</button>' for w_ in dict.fromkeys(words))
     body = f'''<header class="hero home-hero"><div class="wrap">
 <div class="topbar">{brand("")}{THEME_BTN}</div>
-<div class="eyebrow">TRAVEL PLANNER</div>
-<h1>우리 여행을 <em>한곳에</em></h1>
-<p>동선, 지도, 예약, 비용을 한곳에서 봐요.</p>
+<a class="next-trip" href="./" hidden><span class="nt-art" aria-hidden="true"></span><span class="nt-txt"><small class="nt-k"></small><b class="nt-t"></b><span class="nt-w"></span></span><span class="nt-go" aria-hidden="true">›</span></a>
+<h1>우리 여행을 한곳에</h1>
 <div class="gsearch" role="search"><label class="gs-box"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="sr-only">여행·장소 찾기</span><input type="search" class="trip-q" placeholder="여행지, 장소, 음식으로 찾기" autocomplete="off" enterkeyhint="search" aria-controls="gs-hits" aria-describedby="gs-hint"><button type="button" class="gs-clear" aria-label="검색어 지우기" hidden>✕</button></label>
 <div class="gs-suggest" id="gs-hint">{suggest}</div>
 <div class="gs-hits" id="gs-hits" role="region" aria-live="polite" aria-label="장소·일정 검색 결과" hidden></div></div>
-<a class="next-trip" href="./" hidden><span class="nt-art" aria-hidden="true"></span><span class="nt-txt"><small class="nt-k"></small><b class="nt-t"></b><span class="nt-w"></span></span><span class="nt-go" aria-hidden="true">›</span></a>
 <div class="cta"><button class="btn" type="button" data-open="howto">＋ 새 여행 만들기</button><button class="btn share" type="button" data-title="{SITE_NAME}">일행에게 공유</button></div>
 </div><div class="kenjo" aria-hidden="true"></div></header>
 <main class="wrap">
@@ -1165,7 +1171,7 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     open(os.path.join(OUT, "assets", "app.js"), "w", encoding="utf-8").write(
         "\n".join(open(os.path.join(here, f), encoding="utf-8").read() for f in ("edit.js", "app.js", "live.js", "deadlines.js", "guide.js", "together.js", "seat.js", "day-adjust.js", "aitrip.js", "shops.js", "ask.js")))
-    open(os.path.join(OUT, "assets", "style.css"), "w", encoding="utf-8").write(extras.mirror_dark(extras.theme_css() + "\n".join(open(os.path.join(here, f), encoding="utf-8").read() for f in ("style.css", "ask.css"))))
+    open(os.path.join(OUT, "assets", "style.css"), "w", encoding="utf-8").write(extras.mirror_dark(extras.theme_css() + "\n".join(open(os.path.join(here, f), encoding="utf-8").read() for f in ("style.css", "ask.css", "cover.css"))))
     for f in ("favicon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og-home.png"):
         shutil.copy(os.path.join(here, "brand", f), os.path.join(OUT, "assets", f))
     with open(os.path.join(OUT, "assets", "app.js"), "a", encoding="utf-8") as fp:  # 여행자 편의 스크립트는 맨 뒤에

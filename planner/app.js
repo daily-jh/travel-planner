@@ -81,7 +81,7 @@ window.TPNotify=(function(){
   function apply(v){
     var root=document.documentElement; if(v==='auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',v);
     var dark=v==='dark'||(v==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches), meta=document.querySelector('meta[name="theme-color"]');
-    if(meta){ if(!meta.dataset.light) meta.dataset.light=meta.content; meta.content=dark?'#000000':meta.dataset.light; }
+    if(meta){ var cover=document.querySelector('.home-hero,header.hero[data-view]'); /* 표지와 상태 막대 색을 맞춘다 (cover.css) */ if(!meta.dataset.light) meta.dataset.light=cover?'#ffffff':meta.content; meta.content=dark?(cover?'#1c1c1e':'#000000'):meta.dataset.light; }
     document.querySelectorAll('.theme-btn').forEach(function(b){ b.innerHTML=icon[v]; b.setAttribute('aria-label',label[v]); b.title=label[v]; b.dataset.mode=v; });
     document.dispatchEvent(new CustomEvent('tp-theme',{detail:{mode:v,dark:dark}}));
   }
