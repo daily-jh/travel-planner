@@ -61,7 +61,7 @@ def tiles(t):
     if n and len(trav) > 1:
         x.append(("t-ch", "tool-ch", "⚖", "함께 고르기", f'<small class="ch-mini">택1 {n}곳 · 각자 고르기</small>'))
     if trav:
-        x.append(("t-mem", "tool-mem", "✦", "돌아보기", '<small class="mem-mini">저녁 질문 · 날마다 한 장</small>'))
+        x.append(("t-mem", "tool-mem", "☾", "돌아보기", '<small class="mem-mini">저녁 질문 · 날마다 한 장</small>'))
     return x
 
 
