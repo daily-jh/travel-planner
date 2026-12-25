@@ -116,14 +116,14 @@ def cut_sheet():
     """네컷 사진: 사진관 스티커 사진처럼 네 칸 프레임. 여행지 그림·흰색·검정 프레임 (그림은 app.js 가 canvas 로)."""
     return B.sheet("tool-cut", "네컷 사진", "칸을 고르고 사진을 골라 넣어요", '''<div class="cut">
 <div class="cut-frames" role="group" aria-label="프레임" data-noswipe></div>
-<div class="cut-opts"><div class="seg cut-lay" role="group" aria-label="모양"><button type="button" data-lay="strip" aria-pressed="true">세로 네컷</button><button type="button" data-lay="grid" aria-pressed="false">2×2</button></div>
+<div class="cut-opts"><div class="seg cut-lay" role="group" aria-label="모양"><button type="button" data-lay="strip" aria-pressed="true">세로 네컷</button><button type="button" data-lay="grid" aria-pressed="false">2×2</button><button type="button" data-lay="mini" aria-pressed="false">미니</button></div>
 <button type="button" class="cut-stk" data-stk aria-pressed="true">낙서 스티커</button></div>
 <div class="cut-stage" data-noswipe><canvas width="900" height="2700" aria-label="네컷 사진 미리보기. 칸을 눌러 고르고, 사진을 끌어 위치를 맞춰요"></canvas></div>
 <div class="cut-bar" hidden><span class="cut-n"></span><button type="button" data-slot="outz" aria-label="작게">−</button><button type="button" data-slot="in" aria-label="크게">+</button><button type="button" data-slot="fit">맞춤</button><button type="button" data-slot="up" aria-label="앞 칸과 자리 바꾸기">↑</button><button type="button" data-slot="down" aria-label="뒤 칸과 자리 바꾸기">↓</button><button type="button" data-slot="clear">비우기</button></div>
 <p class="lead cut-note"></p>
 <div class="cut-tray" data-noswipe role="group" aria-label="넣을 사진"></div>
 <input type="file" accept="image/*" multiple hidden class="cut-in">
-<div class="row"><button type="button" class="btn primary" data-cut="save">이미지 저장</button><button type="button" class="btn" data-cut="share">공유</button><button type="button" class="btn" data-cut="auto">빈 칸 채우기</button></div>
+<div class="row"><button type="button" class="btn primary" data-cut="save">이미지 저장</button><button type="button" class="btn" data-cut="share">공유</button><button type="button" class="btn" data-cut="sheet" hidden>4장 인쇄용</button><button type="button" class="btn" data-cut="auto">빈 칸 채우기</button></div>
 </div>''')
 
 
