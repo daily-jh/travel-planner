@@ -2606,3 +2606,4 @@ li.dl .dl-left,li.dl .dl-when small{white-space:normal;word-break:keep-all;overf
 .shop-more[open]>div{margin-top:10px}
 .shop-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--sp-2)}
 @media (prefers-reduced-motion:reduce){.orig-fold>summary::after,.spend-fold>summary::after{transition:none}}
+.cut .row [hidden]{display:none}

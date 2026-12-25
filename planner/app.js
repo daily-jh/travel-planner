@@ -1691,9 +1691,11 @@ function tpEqualSettlement(summary,names,scale){
     var my=++gen, strip=lay==='strip', f=FR[frame], W=strip?900:1200, m=48, g=f.gp?f.gp[strip?0:1]:24, sw, sh=strip?520:720, r=rng(11+seed), lw=W/300;
     var mx=f.mx?W*f.mx[strip?0:1]:m, y0=m+(f.hd?W*f.hd[strip?0:1]:0);
     sw=strip?W-2*mx:(W-2*mx-g)/2;
-    var photosH=y0+(strip?4*sh+3*g:2*sh+g);
     // 아래 칸 높이: 흰색·검정 등은 이름·날짜만이라 짧게, 여행지는 손그림이 크게 보이도록 넉넉히
     var fh=frame==='trip'&&art?(strip?(sw/1.5)*.82+150:sw/1.5*.95+g):f.fh?f.fh[strip?0:1]:(strip?210:170);
+    // 미니 네컷: 지갑 사진 크기(2×3인치) 카드. 2×2 칸을 세로 2:3 카드에 맞춰 칸 높이를 줄인다
+    if(lay==='mini') sh=Math.max(320,(W*1.5-y0-2*g-fh-m*.5)/2);
+    var photosH=y0+(strip?4*sh+3*g:2*sh+g);
     var H=Math.round(photosH+g+fh+m*.5); cv.width=W; cv.height=H;
     if(f.bg==='grad'){ var gr=ctx.createLinearGradient(0,0,W*.4,H); gr.addColorStop(0,PRI); gr.addColorStop(1,'#0b0f1c'); ctx.fillStyle=gr; ctx.fillRect(0,0,W,H);
       var rg=ctx.createRadialGradient(W*.9,H*.04,0,W*.9,H*.04,W*.9); rg.addColorStop(0,ACC+'88'); rg.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=rg; ctx.fillRect(0,0,W,H); }
@@ -1738,7 +1740,11 @@ function tpEqualSettlement(summary,names,scale){
     note.textContent=!pool.length?'\'사진 추가\'로 사진을 고른 뒤, 칸을 고르고 아래 사진을 눌러 넣어요.':(n<4?(cur+1)+'번 칸이 골라져 있어요. 아래 사진을 누르면 이 칸에 들어가요.':'사진을 끌어서 위치를, 두 손가락으로 크기를 맞춰요. 들어간 사진을 다른 칸에서 누르면 자리가 바뀌어요.');
     var s0=slots[cur]; bar.hidden=!s0; if(s0) bar.querySelector('.cut-n').textContent=(cur+1)+'번 칸';
   }
-  var name=function(){ return slug+'-네컷-'+FR[frame].t.replace(/\s/g,'')+'.jpg'; };
+  var name=function(sheet){ return slug+'-'+(lay==='mini'?'미니':'')+'네컷-'+FR[frame].t.replace(/\s/g,'')+(sheet?'-4장':'')+'.jpg'; };
+  // 미니 4장 인쇄용: 4×6인치(1200×1800) 한 장에 미니 카드 넷, 잘라서 나눠 갖기 좋게 자르는 선만 옅게
+  function sheet4(){ var c=document.createElement('canvas'), x=c.getContext('2d'); c.width=1200; c.height=1800; x.fillStyle='#fff'; x.fillRect(0,0,1200,1800);
+    for(var k=0;k<4;k++) x.drawImage(cv,(k%2)*600,Math.floor(k/2)*900,600,900);
+    x.strokeStyle='rgba(0,0,0,.18)'; x.lineWidth=2; x.setLineDash([10,10]); x.beginPath(); x.moveTo(600,0); x.lineTo(600,1800); x.moveTo(0,900); x.lineTo(1200,900); x.stroke(); return c; }
   function press(sel1,b){ root.querySelectorAll(sel1).forEach(function(x){ x.setAttribute('aria-pressed',x===b); }); }
   function out(){ exporting=true; draw(); return new Promise(function(ok){ cv.toBlob(function(b){ exporting=false; draw(); ok(b); },'image/jpeg',.94); }); }
   function slotAt(ev){ var b=cv.getBoundingClientRect(), x=(ev.clientX-b.left)*cv.width/b.width, y=(ev.clientY-b.top)*cv.height/b.height, hit=-1;
@@ -1761,7 +1767,7 @@ function tpEqualSettlement(summary,names,scale){
   cv.addEventListener('wheel',function(ev){ var h=slotAt(ev), s=slots[h.k]; if(!s) return; ev.preventDefault(); s.z*=ev.deltaY<0?1.08:1/1.08; clampS(s); cur=h.k; draw(); },{passive:false});
   root.addEventListener('click',function(ev){
     var f=ev.target.closest('[data-frame]'); if(f){ frame=f.dataset.frame; press('[data-frame]',f); draw(); return; }
-    var l=ev.target.closest('[data-lay]'); if(l){ lay=l.dataset.lay; press('[data-lay]',l); draw(); return; }
+    var l=ev.target.closest('[data-lay]'); if(l){ lay=l.dataset.lay; press('[data-lay]',l); var sb4=root.querySelector('[data-cut="sheet"]'); if(sb4) sb4.hidden=lay!=='mini'; draw(); return; }
     var st=ev.target.closest('[data-stk]'); if(st){ stk=!stk; st.setAttribute('aria-pressed',stk); draw(); return; }
     var pb=ev.target.closest('[data-pool]'); if(pb){ put(pool[+pb.dataset.pool],cur); return; }
     var sb=ev.target.closest('[data-slot]'); if(sb){ var s=slots[cur], op=sb.dataset.slot;
@@ -1773,6 +1779,8 @@ function tpEqualSettlement(summary,names,scale){
     var a=ev.target.closest('[data-cut]'); if(!a) return;
     if(a.dataset.cut==='pick'){ fin.click(); return; }
     if(a.dataset.cut==='auto'){ var free=pool.filter(function(p){return !used(p)}); [0,1,2,3].forEach(function(k){ if(!slots[k]&&free.length){ var p=free.shift(); slots[k]={p:p,img:p.img,fx:.5,fy:.5,z:1}; } }); paintTray(); draw(); return; }
+    if(a.dataset.cut==='sheet'){ exporting=true; draw(); var sh4=sheet4(); exporting=false; draw();
+      return sh4.toBlob(function(bb){ if(!bb) return; var u=URL.createObjectURL(bb), k=document.createElement('a'); k.href=u; k.download=name(1); document.body.appendChild(k); k.click(); k.remove(); setTimeout(function(){URL.revokeObjectURL(u)},4000); },'image/jpeg',.94); }
     out().then(function(bb){ if(!bb) return; var file=new File([bb],name(),{type:'image/jpeg'});
       if(a.dataset.cut==='share'&&navigator.canShare&&navigator.canShare({files:[file]})) return navigator.share({files:[file],title:NAME+' 네컷'}).catch(function(){});
       var u=URL.createObjectURL(bb), k=document.createElement('a'); k.href=u; k.download=name(); document.body.appendChild(k); k.click(); k.remove(); setTimeout(function(){URL.revokeObjectURL(u)},4000); });
