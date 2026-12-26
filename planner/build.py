@@ -34,7 +34,7 @@ def asset_ver(*paths):
 
 _P = os.path.dirname(os.path.abspath(__file__))
 ASSET_V = {"css": asset_ver(*(os.path.join(_P, f) for f in ("style.css", "themes.json", "extras.py", "guide.py", "together.py", "seat.py", "shops.py", "ask.css", "cover.css"))),
-           "js": asset_ver(*(os.path.join(_P, f) for f in ("edit.js", "app.js", "live.js", "deadlines.js", "guide.js", "together.js", "seat.js", "day-adjust.js", "aitrip.js", "shops.js", "ask.js")))}
+           "js": asset_ver(*(os.path.join(_P, f) for f in ("sync.js", "edit.js", "app.js", "live.js", "deadlines.js", "guide.js", "together.js", "seat.js", "day-adjust.js", "aitrip.js", "shops.js", "ask.js")))}
 
 
 def fb(subject, label="의견 보내기"):
@@ -669,7 +669,12 @@ def render_trip(slug, t):
             '<button type="button" class="btn" data-backup="export">여행 기록 백업</button>'
             '<label class="btn">백업 복원 <input type="file" accept=".json,application/json" data-backup="import" aria-label="여행 기록 백업 파일 선택"></label>'
             '<p class="lead">백업에는 이 기기의 지출·선택·체크·좌석 등을 담아요. 사진과 바우처는 각 도구에서 따로 관리해 주세요.</p>'
-            f'<button class="btn share" type="button" data-title="{e(t.get("short", t["title"]))} 여행 일정">일정 링크만 보내기</button></div>'))
+            f'<button class="btn share" type="button" data-title="{e(t.get("short", t["title"]))} 여행 일정">일정 링크만 보내기</button></div>'
+            '<div class="srv" data-srv><h4>내 기기끼리 서버에 저장</h4><p class="lead srv-state" role="status" aria-live="polite"></p>'
+            '<form class="srv-form" hidden><input name="url" type="url" inputmode="url" autocomplete="off" placeholder="서버 주소 (https://….ts.net:8443)" aria-label="서버 주소" required>'
+            '<input name="key" type="password" autocomplete="off" placeholder="저장 키" aria-label="저장 키" required><button class="btn primary" type="submit">연결</button></form>'
+            '<div class="row srv-on" hidden><button type="button" class="btn" data-srv-act="now">지금 맞추기</button><button type="button" class="btn" data-srv-act="off">연결 끊기</button></div>'
+            '<p class="lead">사진·바우처는 올라가지 않아요. 서버는 Tailscale이 켜진 내 기기에서만 닿아요.</p></div>'))
     w(sheet("find", "이 여행에서 찾기", "장소·일정·도구·준비물을 한 번에", '<label class="search"><input class="find-q" type="search" placeholder="예: 라멘, 면세, 택시, 3일차" aria-label="찾을 말" autocomplete="off" enterkeyhint="search"></label><label class="find-kind-label">검색 분류<select class="find-kind"><option value="">전체</option><option>일정</option><option>장소</option><option>후보</option><option>플랜 B</option><option>도구</option><option>준비</option><option>화면</option><option>날짜</option><option>보기</option></select></label><p class="find-count" role="status" aria-live="polite"></p><ul class="find-r" aria-label="검색 결과"></ul>'))
     w(sheet("sync-in", "기록을 받았어요", "", '<div class="sync-body"></div><div class="row"><button type="button" class="btn primary" data-sync="merge">내 기록과 합치기</button><button type="button" class="btn" data-close>나중에</button></div>'))
     w('<dialog class="photoview" aria-label="사진 보기"><img alt=""><div class="pv-bar"><button type="button" data-pv="del">삭제</button><button type="button" data-pv="close">닫기</button></div></dialog>')
@@ -1170,7 +1175,7 @@ def main():
     os.makedirs(os.path.join(OUT, "assets"))
     here = os.path.dirname(os.path.abspath(__file__))
     open(os.path.join(OUT, "assets", "app.js"), "w", encoding="utf-8").write(
-        "\n".join(open(os.path.join(here, f), encoding="utf-8").read() for f in ("edit.js", "app.js", "live.js", "deadlines.js", "guide.js", "together.js", "seat.js", "day-adjust.js", "aitrip.js", "shops.js", "ask.js")))
+        "\n".join(open(os.path.join(here, f), encoding="utf-8").read() for f in ("sync.js", "edit.js", "app.js", "live.js", "deadlines.js", "guide.js", "together.js", "seat.js", "day-adjust.js", "aitrip.js", "shops.js", "ask.js")))
     open(os.path.join(OUT, "assets", "style.css"), "w", encoding="utf-8").write(extras.mirror_dark(extras.theme_css() + "\n".join(open(os.path.join(here, f), encoding="utf-8").read() for f in ("style.css", "ask.css", "cover.css"))))
     for f in ("favicon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og-home.png"):
         shutil.copy(os.path.join(here, "brand", f), os.path.join(OUT, "assets", f))

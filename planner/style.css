@@ -2607,3 +2607,10 @@ li.dl .dl-left,li.dl .dl-when small{white-space:normal;word-break:keep-all;overf
 .shop-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--sp-2)}
 @media (prefers-reduced-motion:reduce){.orig-fold>summary::after,.spend-fold>summary::after{transition:none}}
 .cut .row [hidden]{display:none}
+/* 서버 저장 (sync.js) */
+.srv{margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line, rgba(0,0,0,.1));display:grid;gap:8px}
+.srv h4{margin:0;font-size:15px}
+.srv .lead{margin:0}
+.srv-state.warn{color:var(--warn, #b4541a)}
+.srv-form{display:grid;gap:8px}
+.srv-form input{width:100%;box-sizing:border-box}
