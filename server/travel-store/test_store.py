@@ -104,6 +104,38 @@ class StoreServer(unittest.TestCase):
     def test_login_only_without_login_fails_closed(self):
         self.assertFalse(store.Guard("", "", login_only=True).ready())
 
+    def test_site_token_lets_companions_in_once_my_device_registered_it(self):
+        self.tearDown()
+        site_file = os.path.join(self.dir, "site-token.json")
+        self.guard = store.Guard("", "me@example.com", login_only=True, site_file=site_file)
+        self.srv = ThreadingHTTPServer(("127.0.0.1", 0), store.make_handler(store.Store(self.dir), self.guard, ORIGIN))
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        tok = "a" * 64
+        funnel = {"Tailscale-Funnel-Request": "?1", "X-Site-Token": tok}
+        # 등록 전에는 일행이 못 들어온다
+        self.assertEqual(self.call("GET", "/api/state", key=None, headers=funnel)[0], 403)
+        # 일행이 스스로 등록할 수는 없다 (funnel 로 온 계정 머리는 믿지 않음)
+        self.call("GET", "/api/state", key=None, headers={**funnel, "Tailscale-User-Login": "me@example.com"})
+        self.assertFalse(os.path.exists(site_file))
+        # 내 기기가 연결하면 등록된다
+        self.assertEqual(self.call("GET", "/api/state", key=None, headers={"Tailscale-User-Login": "me@example.com", "X-Site-Token": tok})[0], 200)
+        self.assertTrue(os.path.exists(site_file))
+        self.assertEqual(self.call("POST", "/api/push", {"items": {"tp-pool-x": {"v": "1", "t": 5}}}, key=None, headers=funnel)[0], 200)
+        self.assertEqual(self.call("GET", "/api/state", key=None, headers={**funnel, "X-Site-Token": "b" * 64})[0], 401)
+        self.assertEqual(self.call("GET", "/api/state", key=None, headers={"Tailscale-Funnel-Request": "?1"})[0], 401)
+        # 서버를 다시 켜도 등록은 남고, 사이트 비밀번호가 바뀌면 내 기기가 새 토큰으로 바꾼다
+        g2 = store.Guard("", "me@example.com", login_only=True, site_file=site_file)
+        self.assertEqual(g2.check({"Tailscale-Funnel-Request": "?1", "X-Site-Token": tok})[0], True)
+        g2.register_site({"Tailscale-User-Login": "me@example.com", "X-Site-Token": "c" * 64})
+        self.assertEqual(g2.check({"Tailscale-Funnel-Request": "?1", "X-Site-Token": tok})[0], False)
+        self.assertEqual(g2.check({"Tailscale-Funnel-Request": "?1", "X-Site-Token": "c" * 64})[0], True)
+
+    def test_strangers_cannot_lock_out_my_own_devices(self):
+        g = store.Guard("", "me@example.com", login_only=True)
+        g.fails = [__import__("time").time()] * store.FAIL_LIMIT
+        self.assertEqual(g.check({"Tailscale-User-Login": "me@example.com"}), (True, "login"))
+        self.assertEqual(g.check({"Tailscale-Funnel-Request": "?1", "X-Site-Token": "a" * 64})[1], "locked")
+
     def test_repeated_wrong_keys_lock_out(self):
         self.guard.fails = [__import__("time").time()] * store.FAIL_LIMIT
         self.assertEqual(self.call("GET", "/api/state")[0], 403)

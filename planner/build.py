@@ -307,6 +307,11 @@ def head_meta(title, depth, og):
     return "\n".join(m) + "\n"
 
 
+# 서버 저장(sync.js) 주소. 저장소에 쓰지 않고 배포 때 저장소 변수 TRAVEL_STORE_URL 로 받는다 (페이지는 비밀번호로 잠긴다)
+_STORE = os.environ.get("TRAVEL_STORE_URL", "").strip().rstrip("/")
+STORE_META = (f'<meta name="tp-store" content="{html.escape(_STORE)}">\n'
+              if re.fullmatch(r"https://[A-Za-z0-9.-]+(?::\d{1,5})?", _STORE) else "")
+
 # 화면 테마(자동·밝게·어둡게) 선택을 그리기 전에 적용해 깜빡임을 막는다. 버튼과 전환은 app.js.
 THEME_BOOT = ('<script>try{var t=localStorage.getItem("tp-theme");if(t==="light"||t==="dark")'
               'document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>\n')
@@ -320,7 +325,7 @@ def page(title, body, depth, theme="hakata", font_themes=None, og=None):
     return (f'<!doctype html>\n<html lang="ko">\n<meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             + head_meta(title, depth, og)
-            + ('<meta name="feedback" content="on">' if FEEDBACK else "") + THEME_BOOT + f'<title>{e(title)}</title>\n{fonts(font_themes or [theme])}\n<link rel="stylesheet" href="{up}assets/style.css?v={ASSET_V['css']}">\n'
+            + ('<meta name="feedback" content="on">' if FEEDBACK else "") + STORE_META + THEME_BOOT + f'<title>{e(title)}</title>\n{fonts(font_themes or [theme])}\n<link rel="stylesheet" href="{up}assets/style.css?v={ASSET_V['css']}">\n'
             f'<body class="theme-{e(theme)}">\n{body}\n<div class="toast" role="status" aria-live="polite" hidden></div><a class="totop" href="#" aria-label="맨 위로">↑</a>\n<script src="{up}assets/app.js?v={ASSET_V['js']}"></script>\n</body>\n</html>\n')
 
 
@@ -674,7 +679,7 @@ def render_trip(slug, t):
             '<form class="srv-form" hidden><input name="url" type="url" inputmode="url" autocomplete="off" placeholder="서버 주소 (https://….ts.net:8443)" aria-label="서버 주소" required>'
             '<input name="key" type="password" autocomplete="off" placeholder="저장 키 (Tailscale 계정으로 연결되면 비워 두기)" aria-label="저장 키"><button class="btn primary" type="submit">연결</button></form>'
             '<div class="row srv-on" hidden><button type="button" class="btn" data-srv-act="now">지금 맞추기</button><button type="button" class="btn" data-srv-act="off">연결 끊기</button></div>'
-            '<p class="lead">사진·바우처는 올라가지 않아요. 서버는 Tailscale이 켜진 내 기기에서만 닿아요.</p></div>'))
+            '<p class="lead">사진·바우처와 기기별 설정은 올라가지 않아요. 여행 사이트 비밀번호로 연 일행도 같은 값을 봐요.</p></div>'))
     w(sheet("find", "이 여행에서 찾기", "장소·일정·도구·준비물을 한 번에", '<label class="search"><input class="find-q" type="search" placeholder="예: 라멘, 면세, 택시, 3일차" aria-label="찾을 말" autocomplete="off" enterkeyhint="search"></label><label class="find-kind-label">검색 분류<select class="find-kind"><option value="">전체</option><option>일정</option><option>장소</option><option>후보</option><option>플랜 B</option><option>도구</option><option>준비</option><option>화면</option><option>날짜</option><option>보기</option></select></label><p class="find-count" role="status" aria-live="polite"></p><ul class="find-r" aria-label="검색 결과"></ul>'))
     w(sheet("sync-in", "기록을 받았어요", "", '<div class="sync-body"></div><div class="row"><button type="button" class="btn primary" data-sync="merge">내 기록과 합치기</button><button type="button" class="btn" data-close>나중에</button></div>'))
     w('<dialog class="photoview" aria-label="사진 보기"><img alt=""><div class="pv-bar"><button type="button" data-pv="del">삭제</button><button type="button" data-pv="close">닫기</button></div></dialog>')
