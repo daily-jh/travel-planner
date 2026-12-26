@@ -2,11 +2,15 @@
 // 연결 전에는 아무 일도 하지 않는다. 연결하면
 //  - 처음 한 번: 이 기기에만 있던 기록을 서버로 올리고, 서버에도 있는 항목은 서버 값을 쓰되 이 기기 값은 tp-sync-before 에 따로 둔다.
 //  - 그 뒤: 기록이 바뀔 때마다(1.5초 모아) 올리고, 열 때·다시 볼 때 내려받는다. 항목마다 나중에 고친 쪽이 남는다.
-// 연결 주소·키·시각표(tp-sync-…), 사이트 비밀번호, 바우처, 지도 캐시는 올리지 않는다.
+// 연결 주소·키·시각표(tp-sync-…), 사이트 비밀번호, 바우처, 지도 캐시, 기기마다 다른 값(나는 누구·테마 등)은 올리지 않는다.
+// 사이트 비밀번호로 연 기기는 비밀번호에서 만든 사이트 토큰을 함께 보낸다. 일행(Tailscale 없음)은 이 토큰으로 들어온다.
+// 배포 때 서버 주소(meta tp-store)가 들어 있으면 처음 열 때 저절로 연결한다. '연결 끊기'를 누른 기기는 다시 붙지 않는다.
+// 같은 항목을 두 기기가 동시에 고쳤으면 목록은 id 로, 묶음은 칸별로 합친다.
 // 앱의 다른 스크립트보다 먼저 실려야 저장을 놓치지 않는다 (build.py 가 맨 앞에 붙인다).
 (function(){
   var CFG='tp-sync-cfg', META='tp-sync-meta', BEFORE='tp-sync-before', LOADED=Date.now();
-  var SKIP=/^tp-(?:sync-|site-key$|vault|near-coord-|narea-|nmap-missing|dl-painted|welcome-|skeleton|toast|confirm)/;
+  var SKIP=/^tp-(?:sync-|site-key$|vault|near-coord-|narea-|nmap-missing|dl-painted|welcome-|skeleton|toast|confirm|me$|theme$|slow$|phfav$|ask-|hidden-trips$|shop-sort$|adjust-)/;
+  var OFF='tp-sync-off', metaUrl=(document.querySelector('meta[name="tp-store"]')||{}).content||'';
   var store; try{ store=window.localStorage; }catch(e){ return; }
   if(!store||!window.Storage||!window.fetch) return;
   var P=Storage.prototype, rawSet=P.setItem, rawRemove=P.removeItem, rawClear=P.clear;
@@ -15,7 +19,18 @@
   function drop(k){ try{ rawRemove.call(store,k); }catch(e){} }
   function json(k,d){ try{ var v=get(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
   function syncable(k){ return typeof k==='string'&&/^tp-[A-Za-z0-9_.:/%@+=-]{1,200}$/.test(k)&&!SKIP.test(k); }
-  function cfg(){ var c=json(CFG,null); return c&&c.url?c:null; }
+  function cfg(){ var c=json(CFG,null); if(c&&c.url) return c;
+    if(metaUrl&&!get(OFF)&&/^https:\/\/[A-Za-z0-9.-]+(?::\d{1,5})?$/.test(metaUrl)){ c={url:metaUrl,auto:1}; put(CFG,JSON.stringify(c)); return c; }
+    return null; }
+  // 사이트 비밀번호로 연 기기의 사이트 토큰 (비밀번호에서 나온 열쇠를 한 번 더 해시한 값)
+  var tokenP=null;
+  function siteToken(){
+    if(tokenP) return tokenP;
+    var raw=null; try{ raw=localStorage.getItem('tp-site-key')||sessionStorage.getItem('tp-site-key'); }catch(e){}
+    if(!raw||!window.crypto||!crypto.subtle) return Promise.resolve('');
+    return tokenP=crypto.subtle.digest('SHA-256',new TextEncoder().encode('travel-store/v1:'+raw)).then(function(b){
+      return Array.prototype.map.call(new Uint8Array(b),function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); },function(){ return ''; });
+  }
   var meta=json(META,{}); meta.t=meta.t||{}; meta.d=meta.d||{};
   function saveMeta(){ put(META,JSON.stringify(meta)); }
   var busy=null, timer=null, last={state:'off',at:0,msg:''}, writesSinceLoad=0;
@@ -28,26 +43,53 @@
 
   function later(ms){ if(!cfg()) return; clearTimeout(timer); timer=setTimeout(run,ms||1500); }
   function base(c){ return String(c.url).replace(/\/+$/,''); }
-  function call(c,path,body,keep){
+  function call(c,path,body,keep){ return siteToken().then(function(tok){ return send(c,path,body,keep,tok); }); }
+  function send(c,path,body,keep,tok){
     var o={method:body?'POST':'GET',headers:{},cache:'no-store',mode:'cors',credentials:'omit'};
     if(c.key) o.headers['Authorization']='Bearer '+c.key;
+    if(tok) o.headers['X-Site-Token']=tok;
     if(body){ o.headers['Content-Type']='application/json'; o.body=JSON.stringify(body); if(keep&&o.body.length<60000) o.keepalive=true; }
     var ac=window.AbortController?new AbortController():null, stop=null; if(ac){ o.signal=ac.signal; stop=setTimeout(function(){ ac.abort(); },12000); }
     var end=function(){ clearTimeout(stop); };
     return fetch(base(c)+path,o).then(function(r){ end();
-      if(r.status===401) throw new Error('key'); if(r.status===403) throw new Error('denied');
+      if(r.status===401) return r.json().catch(function(){ return {}; }).then(function(b){ throw new Error(b&&b.error==='site'?'site':'key'); });
+      if(r.status===403) throw new Error('denied');
       if(!r.ok) throw new Error('http '+r.status); return r.json(); },function(e){ end(); throw e; });
   }
-  function why(e){ var m=e&&e.message||''; return m==='key'?'저장 키가 맞지 않아요. 서버가 Tailscale 계정만으로 연결되게 되어 있으면 키 칸은 비워 두세요.':m==='denied'?'서버가 이 기기를 막았어요. 이 기기의 Tailscale 계정이 서버와 같은지 확인해 주세요.':m.indexOf('http')===0?'서버가 응답하지 못했어요('+m.slice(5)+').':'서버에 닿지 않아요. Tailscale이 켜져 있는지 확인해 주세요.'; }
+  function why(e){ var m=e&&e.message||''; return m==='site'?'사이트 비밀번호가 바뀌었을 수 있어요. 서버 주인 기기에서 여행 페이지를 한 번 열면 새 비밀번호로 맞춰져요.':m==='key'?'저장 키가 맞지 않아요. 서버가 Tailscale 계정만으로 연결되게 되어 있으면 키 칸은 비워 두세요.':m==='denied'?'서버가 이 기기를 막았어요. 이 기기의 Tailscale 계정이 서버와 같은지 확인해 주세요.':m.indexOf('http')===0?'서버가 응답하지 못했어요('+m.slice(5)+').':'서버에 닿지 않아요. Tailscale이 켜져 있는지 확인해 주세요.'; }
   function status(s,msg){ last={state:s,at:Date.now(),msg:msg||''}; document.dispatchEvent(new CustomEvent('tp-sync',{detail:last})); }
   function dirty(){ return Object.keys(meta.d).filter(syncable); }
 
+  // 두 값 합치기: id 가 있는 목록은 id 로, 묶음은 칸별로. 같은 칸이 다르면 keepServer 가 아니면 이 기기 값. 합칠 수 없으면 null
+  function plain(x){ return x&&typeof x==='object'&&!Array.isArray(x); }
+  function blend(a,b,sv){
+    if(Array.isArray(a)&&Array.isArray(b)){
+      var ids=a.concat(b).every(function(x){ return plain(x)&&typeof x.id==='string'; });
+      if(ids){ var seen={}, out=[]; b.forEach(function(x){ seen[x.id]=out.length; out.push(x); });
+        a.forEach(function(x){ if(Object.prototype.hasOwnProperty.call(seen,x.id)){ if(!sv) out[seen[x.id]]=x; } else out.push(x); }); return out; }
+      if(a.concat(b).every(function(x){ return x===null||typeof x!=='object'; })){ var u=b.slice(); a.forEach(function(x){ if(u.indexOf(x)<0) u.push(x); }); return u; }
+      return sv?b:a;
+    }
+    if(plain(a)&&plain(b)){ var o={}; Object.keys(b).forEach(function(k){ o[k]=b[k]; });
+      Object.keys(a).forEach(function(k){ o[k]=Object.prototype.hasOwnProperty.call(b,k)?blend(a[k],b[k],sv):a[k]; }); return o; }
+    return sv?b:a;
+  }
+  function mergeText(local,server,sv){
+    try{ var a=JSON.parse(local), b=JSON.parse(server); if(a===null||b===null||typeof a!=='object'||typeof b!=='object') return null; return JSON.stringify(blend(a,b,sv)); }catch(e){ return null; }
+  }
+  function keepBefore(k,v){ var bk=json(BEFORE,{at:'',items:{}}); bk.items=bk.items||{}; bk.at=new Date().toISOString(); bk.items[k]=v; put(BEFORE,JSON.stringify(bk)); }
   // 서버 값을 이 기기에 들인다. 바뀐 항목 수를 돌려준다
   function absorb(items){
     var n=0;
     Object.keys(items||{}).forEach(function(k){
       var it=items[k]; if(!syncable(k)||!it||typeof it.t!=='number') return;
       var mine=meta.t[k]||0;
+      if(meta.d[k]&&it.t>mine){   // 이 기기에서도 아직 못 올린 수정이 있다: 합쳐서 다시 올린다
+        var cur0=get(k), both=cur0!==null&&it.v!==null?mergeText(cur0,it.v):null;
+        if(both===null){ if(cur0!==null&&cur0!==it.v) keepBefore(k,cur0); both=it.v; }
+        if(both!==cur0){ if(both===null) drop(k); else put(k,both); n++; }
+        meta.t[k]=Math.max(Date.now(),it.t+1); meta.d[k]=1; return;
+      }
       if(it.t>mine||(it.t===mine&&!meta.d[k]&&get(k)!==it.v)){
         var cur=get(k);
         if(it.v===null){ if(cur!==null){ drop(k); n++; } } else if(cur!==it.v){ if(!put(k,it.v)) return; n++; }
@@ -56,14 +98,17 @@
     });
     saveMeta(); return n;
   }
-  // 처음 연결: 서버와 겹치는 항목은 이 기기 값을 따로 남기고, 이 기기에만 있는 항목은 올릴 목록에 넣는다
+  // 처음 연결: 이 기기에만 있는 항목은 올리고, 서버와 다른 항목은 합쳐서 올린다. 같은 칸이 다르면 서버 값 (합치기 전 이 기기 값은 따로 보관)
   function firstJoin(items){
     var kept={}, now=Date.now();
     Object.keys(store).forEach(function(k){
-      if(!syncable(k)||meta.t[k]) return;
+      if(!syncable(k)) return;
       var v=get(k), s=items[k];
-      if(!s){ meta.t[k]=now; meta.d[k]=1; }
-      else if(s.v!==v) kept[k]=v;
+      if(!s){ if(!meta.t[k]){ meta.t[k]=now; meta.d[k]=1; } return; }
+      if(s.v===v||meta.t[k]) return;
+      var both=s.v===null?null:mergeText(v,s.v,true);
+      kept[k]=v;
+      if(both!==null){ put(k,both); meta.t[k]=Math.max(now,s.t+1); meta.d[k]=1; }
     });
     if(Object.keys(kept).length) put(BEFORE,JSON.stringify({at:new Date().toISOString(),items:kept}));
     saveMeta(); return Object.keys(kept).length;
@@ -87,7 +132,7 @@
         changed+=absorb(r.items);
       });
     }).then(function(){
-      status('ok',kept?'이 기기와 서버에 다른 값이 있던 '+kept+'개 항목은 서버 값을 쓰고, 이 기기 값은 따로 보관했어요.':'');
+      status('ok',kept?'이 기기와 서버에 다른 값이 있던 '+kept+'개 항목은 서로 합쳤고, 합치기 전 이 기기 값은 따로 보관했어요.':'');
       if(changed&&!opts.quiet) fresh(changed);
       if(dirty().length) later(300);
     },function(e){ status('error',why(e)); }).then(function(){ busy=null; }));
@@ -108,9 +153,9 @@
       key=key.replace(/\s+/g,'');
       if(key&&key.length<16) return Promise.reject(new Error('저장 키를 끝까지 붙여 넣어 주세요.'));
       var c={url:url}; if(key) c.key=key;
-      return call(c,'/api/state').then(function(){ put(CFG,JSON.stringify(c)); return run(); },function(e){ throw new Error(why(e)); });
+      return call(c,'/api/state').then(function(){ drop(OFF); put(CFG,JSON.stringify(c)); return run(); },function(e){ throw new Error(why(e)); });
     },
-    disconnect:function(){ drop(CFG); status('off'); },
+    disconnect:function(){ drop(CFG); put(OFF,'1'); status('off'); },
     now:function(){ return run(); }
   };
 

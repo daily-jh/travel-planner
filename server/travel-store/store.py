@@ -9,6 +9,10 @@
 - TRAVEL_ALLOWED_LOGIN 을 정하면 tailscale serve 가 붙이는 Tailscale-User-Login 도 같아야 한다.
 - TRAVEL_LOGIN_ONLY=1 이면 그 Tailscale 계정만 맞아도 키 없이 받는다 (대시보드와 같은 방식).
   키를 기기마다 옮겨 적지 않아도 된다. 키를 함께 보내면 키도 맞아야 한다.
+- 일행(Tailscale 없음)은 tailscale funnel 로 들어온다. 이때는 여행 플래너 공용 비밀번호로 만든
+  사이트 토큰(X-Site-Token)이 맞아야 한다. 서버에는 토큰의 SHA-256 만 두고(site-token.json),
+  토큰은 허용 Tailscale 계정의 요청만 등록·교체할 수 있다. 사이트 비밀번호를 바꾸면 토큰도 바뀐다.
+- funnel 로 들어온 요청(Tailscale-Funnel-Request)은 Tailscale 계정 머리를 믿지 않는다.
 - CORS 는 여행 플래너 주소(TRAVEL_ORIGIN, 기본 https://daily-jh.github.io) 하나만 허용한다.
 - 항목마다 마지막으로 고친 시각(t, 밀리초)을 두고, 더 늦게 고친 쪽이 남는다. 지운 항목은 v=null 로 남긴다.
 
@@ -113,41 +117,84 @@ def valid_item(k, it) -> bool:
     return isinstance(t, int) and not isinstance(t, bool) and 0 < t < 10 ** 14
 
 
-class Guard:
-    """저장 키·Tailscale 계정 확인과 틀린 키 반복 차단."""
+HEX64 = re.compile(r"[0-9a-f]{64}")
 
-    def __init__(self, key_sha256: str, login: str = "", login_only: bool = False):
+
+class Guard:
+    """저장 키·Tailscale 계정·사이트 토큰 확인과 틀린 값 반복 차단."""
+
+    def __init__(self, key_sha256: str, login: str = "", login_only: bool = False, site_file: str | None = None):
         self.digest = (key_sha256 or "").strip().lower()
         self.login = (login or "").strip().lower()
         self.login_only = bool(login_only and self.login)
+        self.site_file = site_file
+        self.site = ""
+        if site_file and os.path.exists(site_file):
+            try:
+                with open(site_file, encoding="utf-8") as f:
+                    v = str(json.load(f).get("sha256", "")).lower()
+                self.site = v if HEX64.fullmatch(v) else ""
+            except (OSError, ValueError):
+                self.site = ""
         self.fails: list[float] = []
         self.lock = threading.Lock()
 
     def ready(self) -> bool:
-        return self.login_only or bool(re.fullmatch(r"[0-9a-f]{64}", self.digest))
+        return self.login_only or bool(HEX64.fullmatch(self.digest)) or bool(self.site)
+
+    def login_ok(self, headers) -> bool:
+        if not self.login or headers.get("Tailscale-Funnel-Request"):
+            return False
+        return (headers.get("Tailscale-User-Login") or "").strip().lower() == self.login
+
+    def fail(self, why: str) -> tuple[bool, str]:
+        with self.lock:
+            self.fails.append(time.time())
+        return False, why
 
     def check(self, headers) -> tuple[bool, str]:
         if not self.ready():
             return False, "not configured"
-        with self.lock:
-            cut = time.time() - FAIL_WINDOW
-            self.fails = [x for x in self.fails if x > cut]
-            if len(self.fails) >= FAIL_LIMIT:
-                return False, "locked"
-        if self.login and (headers.get("Tailscale-User-Login") or "").strip().lower() != self.login:
-            return False, "login"
+        mine = self.login_ok(headers)
+        if not mine:   # 내 Tailscale 기기는 남이 틀린 값을 보내 생긴 잠금에 걸리지 않는다
+            with self.lock:
+                cut = time.time() - FAIL_WINDOW
+                self.fails = [x for x in self.fails if x > cut]
+                if len(self.fails) >= FAIL_LIMIT:
+                    return False, "locked"
         auth = headers.get("Authorization") or ""
-        tok = auth[7:].strip() if auth.startswith("Bearer ") else ""
-        if self.login_only and not auth:
-            return True, "ok"
-        if not re.fullmatch(r"[0-9a-f]{64}", self.digest):
-            return False, "key"
-        got = hashlib.sha256(tok.encode()).hexdigest()
-        if tok and hmac.compare_digest(got, self.digest):
-            return True, "ok"
+        if auth:   # 저장 키를 보냈으면 키가 맞아야 한다 (계정 확인이 켜져 있으면 계정도)
+            tok = auth[7:].strip() if auth.startswith("Bearer ") else ""
+            if self.login and not mine:
+                return False, "login"
+            if tok and HEX64.fullmatch(self.digest) and hmac.compare_digest(hashlib.sha256(tok.encode()).hexdigest(), self.digest):
+                return True, "key"
+            return self.fail("key")
+        if mine and self.login_only:
+            return True, "login"
+        site = (headers.get("X-Site-Token") or "").strip()
+        if site and self.site:
+            if hmac.compare_digest(hashlib.sha256(site.encode()).hexdigest(), self.site):
+                return True, "site"
+            return self.fail("site")
+        if self.login and not mine and not self.site:
+            return False, "login"
+        return self.fail("site" if self.site else "key")
+
+    def register_site(self, headers) -> None:
+        """내 Tailscale 기기가 보낸 사이트 토큰을 일행용으로 등록(바뀌었으면 교체)한다."""
+        site = (headers.get("X-Site-Token") or "").strip()
+        if not (self.site_file and self.login_ok(headers) and re.fullmatch(r"[0-9a-f]{64}", site)):
+            return
+        digest = hashlib.sha256(site.encode()).hexdigest()
         with self.lock:
-            self.fails.append(time.time())
-        return False, "key"
+            if digest == self.site:
+                return
+            tmp = self.site_file + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump({"sha256": digest, "set": now_ms()}, f)
+            os.replace(tmp, self.site_file)
+            self.site = digest
 
 
 def make_handler(store: Store, guard: Guard, origin: str):
@@ -179,7 +226,7 @@ def make_handler(store: Store, guard: Guard, origin: str):
             if (self.headers.get("Origin") or "") == origin:
                 self.cors()
                 self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-                self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+                self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Site-Token")
                 self.send_header("Access-Control-Max-Age", "600")
                 if self.headers.get("Access-Control-Request-Private-Network"):
                     self.send_header("Access-Control-Allow-Private-Network", "true")
@@ -193,10 +240,11 @@ def make_handler(store: Store, guard: Guard, origin: str):
                 return False
             ok, why = guard.check(self.headers)
             if not ok:
-                if why == "key":
+                if why in ("key", "site"):
                     time.sleep(0.5)
                 self.reply(403 if why in ("not configured", "login", "locked") else 401, {"error": why})
                 return False
+            guard.register_site(self.headers)
             return True
 
         def do_GET(self):
@@ -240,7 +288,7 @@ def main(argv=None):
     ap.add_argument("--port", type=int, default=8766)
     a = ap.parse_args(argv)
     guard = Guard(os.environ.get("TRAVEL_KEY_SHA256", ""), os.environ.get("TRAVEL_ALLOWED_LOGIN", ""),
-                  os.environ.get("TRAVEL_LOGIN_ONLY", "") == "1")
+                  os.environ.get("TRAVEL_LOGIN_ONLY", "") == "1", os.path.join(a.data, "site-token.json"))
     origin = os.environ.get("TRAVEL_ORIGIN", "https://daily-jh.github.io").rstrip("/")
     if not guard.ready():
         print("travel-store: 저장 키도 Tailscale 계정 확인도 없어서 모든 요청을 거부합니다.", file=sys.stderr)

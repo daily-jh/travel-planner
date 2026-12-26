@@ -26,6 +26,9 @@ jobs:
       - run: pip install segno==1.6.6 openpyxl==3.1.5 cryptography==44.0.0
       - run: python planner/check_trip.py
       - run: python planner/build.py
+        env:
+          # 서버 저장 주소 (저장소 변수, 비어 있으면 자동 연결 없음). 페이지는 아래에서 비밀번호로 잠긴다
+          TRAVEL_STORE_URL: ${{ vars.TRAVEL_STORE_URL }}
       # 엑셀·PDF는 실패해도 사이트 배포는 계속한다 (책자 화면에서 바로 인쇄할 수 있음)
       - name: 엑셀 일정표
         run: python planner/export.py

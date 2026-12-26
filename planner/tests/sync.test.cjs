@@ -10,7 +10,7 @@ const {spawn} = require('node:child_process');
 const KEY = 'sync-test-key-0123456789abcdef';
 const source = fs.readFileSync(path.join(__dirname, '..', 'sync.js'), 'utf8');
 
-function device(fetchImpl) {
+function device(fetchImpl, extra = {}) {
   class Storage {
     getItem(k) { return Object.prototype.hasOwnProperty.call(this, k) ? this[k] : null; }
     setItem(k, v) { this[k] = String(v); }
@@ -20,8 +20,9 @@ function device(fetchImpl) {
   const localStorage = new Storage(), sessionStorage = new Storage();
   const ctx = {
     Storage, localStorage, sessionStorage, fetch: fetchImpl, AbortController, JSON, Date, setTimeout, clearTimeout, Promise, Object, String, Error,
+    TextEncoder, crypto: globalThis.crypto, Uint8Array, Array,
     CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } },
-    document: {querySelector: () => null, addEventListener() {}, dispatchEvent() {}, visibilityState: 'visible'},
+    document: {querySelector: q => (extra.meta && q.includes('tp-store') ? {content: extra.meta} : null), addEventListener() {}, dispatchEvent() {}, visibilityState: 'visible'},
     location: {reloads: 0, reload() { this.reloads++; }},
   };
   ctx.window = ctx; ctx.addEventListener = () => {};
@@ -106,4 +107,52 @@ test('connects with only the Tailscale account when the store allows it', async 
   assert.equal(d.status().state, 'ok');
   const state = await (await viaTailscale(url + '/api/state', {headers: {}})).json();
   assert.equal(state.items['tp-pool-trip'].v, '{"card":120000}');
+});
+
+test('a companion without Tailscale joins with the site password, and edits made at the same time are merged', async t => {
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'ts-'));
+  const port = 20000 + Math.floor(Math.random() * 20000);
+  const srv = spawn('python3', [path.join(__dirname, '..', '..', 'server', 'travel-store', 'store.py'), '--data', dir, '--port', String(port)],
+    {env: {...process.env, TRAVEL_ALLOWED_LOGIN: 'me@example.com', TRAVEL_LOGIN_ONLY: '1'}, stdio: 'ignore'});
+  t.after(() => srv.kill());
+  const url = 'http://127.0.0.1:' + port, ADDR = 'https://toss-server.test.ts.net:8443';
+  for (let i = 0; i < 50; i++) { try { await fetch(url + '/api/health'); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
+  const mine = (u, o) => fetch(u.replace(ADDR, url), {...o, headers: {...o.headers, 'Tailscale-User-Login': 'me@example.com'}});
+  const funnel = (u, o) => fetch(u.replace(ADDR, url), {...o, headers: {...o.headers, 'Tailscale-Funnel-Request': '?1'}});
+
+  // 지훈: 사이트 비밀번호로 연 기기, Tailscale 로 연결 → 사이트 토큰 등록
+  const J = device(mine, {meta: ADDR});
+  J.ctx.localStorage.setItem('tp-site-key', 'c2l0ZS1rZXk=');
+  J.ctx.localStorage.setItem('tp-me', '지훈');
+  J.ctx.localStorage.setItem('tp-exp-trip', JSON.stringify([{id: 'a', amt: 1000}]));
+  const j = J.boot();
+  await j.now();
+  assert.equal(j.status().state, 'ok');
+  assert.equal(j.status().url, ADDR);
+
+  // 지윤: Tailscale 없음, 같은 사이트 비밀번호, 아무것도 안 넣고 처음 열기만 함
+  const Y = device(funnel, {meta: ADDR});
+  Y.ctx.localStorage.setItem('tp-site-key', 'c2l0ZS1rZXk=');
+  Y.ctx.localStorage.setItem('tp-me', '지윤');
+  Y.ctx.localStorage.setItem('tp-exp-trip', JSON.stringify([{id: 'b', amt: 2000}]));
+  const y = Y.boot();
+  await y.now();
+  assert.equal(y.status().state, 'ok');
+  assert.equal(Y.ctx.localStorage.getItem('tp-me'), '지윤');
+  assert.deepEqual(JSON.parse(Y.ctx.localStorage.getItem('tp-exp-trip')).map(x => x.id).sort(), ['a', 'b']);
+  await j.now();
+  assert.deepEqual(JSON.parse(J.ctx.localStorage.getItem('tp-exp-trip')).map(x => x.id).sort(), ['a', 'b']);
+  assert.equal(J.ctx.localStorage.getItem('tp-me'), '지훈');
+
+  // 비밀번호가 다른(옛) 기기는 못 들어온다
+  const X = device(funnel, {meta: ADDR});
+  X.ctx.localStorage.setItem('tp-site-key', 'b2xkLWtleQ==');
+  const x = X.boot();
+  await x.now();
+  assert.equal(x.status().state, 'error');
+  assert.match(x.status().msg, /사이트 비밀번호/);
+
+  // 연결을 끊은 기기는 저절로 다시 붙지 않는다
+  y.disconnect();
+  assert.equal(y.status().on, false);
 });
