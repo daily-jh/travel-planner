@@ -1,0 +1,90 @@
+// 서버 저장(sync.js)을 실제 저장소 서버(server/travel-store/store.py)와 두 기기로 맞춰 본다.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+const crypto = require('node:crypto');
+const {spawn} = require('node:child_process');
+
+const KEY = 'sync-test-key-0123456789abcdef';
+const source = fs.readFileSync(path.join(__dirname, '..', 'sync.js'), 'utf8');
+
+function device(fetchImpl) {
+  class Storage {
+    getItem(k) { return Object.prototype.hasOwnProperty.call(this, k) ? this[k] : null; }
+    setItem(k, v) { this[k] = String(v); }
+    removeItem(k) { delete this[k]; }
+    clear() { Object.keys(this).forEach(k => delete this[k]); }
+  }
+  const localStorage = new Storage(), sessionStorage = new Storage();
+  const ctx = {
+    Storage, localStorage, sessionStorage, fetch: fetchImpl, AbortController, JSON, Date, setTimeout, clearTimeout, Promise, Object, String, Error,
+    CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } },
+    document: {querySelector: () => null, addEventListener() {}, dispatchEvent() {}, visibilityState: 'visible'},
+    location: {reloads: 0, reload() { this.reloads++; }},
+  };
+  ctx.window = ctx; ctx.addEventListener = () => {};
+  vm.createContext(ctx);
+  return {ctx, boot() { vm.runInContext(source, ctx); return ctx.TPSync; }};
+}
+
+test('two devices share budget and records through the store, keeping both sides safe', async t => {
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'ts-'));
+  const port = 20000 + Math.floor(Math.random() * 20000);
+  const srv = spawn('python3', [path.join(__dirname, '..', '..', 'server', 'travel-store', 'store.py'), '--data', dir, '--port', String(port)],
+    {env: {...process.env, TRAVEL_KEY_SHA256: crypto.createHash('sha256').update(KEY).digest('hex')}, stdio: 'ignore'});
+  t.after(() => srv.kill());
+  const url = 'http://127.0.0.1:' + port;
+  for (let i = 0; i < 50; i++) { try { await fetch(url + '/api/health'); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
+  // 연결 주소는 https 만 받으므로 시험에서는 https 주소를 로컬 서버로 돌린다
+  const viaLocal = (u, o) => fetch(u.replace('https://toss-server.test.ts.net:8443', url), o);
+
+  const A = device(viaLocal);
+  A.ctx.localStorage.setItem('tp-pool-trip', '{"card":300000,"cash":20000}');
+  A.ctx.localStorage.setItem('tp-exp-trip', '[{"id":"e1","amt":1000}]');
+  A.ctx.localStorage.setItem('tp-site-key', 'secret');
+  const a = A.boot();
+  await assert.rejects(a.connect('https://toss-server.test.ts.net:8443', 'wrong-key-0123456789'), /저장 키/);
+  await a.connect('https://toss-server.test.ts.net:8443', KEY);
+  let state = await (await fetch(url + '/api/state', {headers: {Authorization: 'Bearer ' + KEY}})).json();
+  assert.equal(state.items['tp-pool-trip'].v, '{"card":300000,"cash":20000}');
+  assert.equal(state.items['tp-site-key'], undefined);
+  assert.equal(Object.keys(state.items).some(k => k.startsWith('tp-sync-')), false);
+
+  const B = device(viaLocal);
+  B.ctx.localStorage.setItem('tp-pool-trip', '{"card":1}');
+  B.ctx.localStorage.setItem('tp-ck-trip', '{"passport":true}');
+  const b = B.boot();
+  await b.connect('https://toss-server.test.ts.net:8443', KEY);
+  assert.equal(B.ctx.localStorage.getItem('tp-pool-trip'), '{"card":300000,"cash":20000}');
+  assert.equal(JSON.parse(B.ctx.localStorage.getItem('tp-sync-before')).items['tp-pool-trip'], '{"card":1}');
+  assert.equal(B.ctx.localStorage.getItem('tp-exp-trip'), '[{"id":"e1","amt":1000}]');
+
+  await a.now();
+  assert.equal(A.ctx.localStorage.getItem('tp-ck-trip'), '{"passport":true}');
+
+  await new Promise(r => setTimeout(r, 5));
+  A.ctx.localStorage.setItem('tp-pool-trip', '{"card":500000}');
+  A.ctx.localStorage.removeItem('tp-ck-trip');
+  await a.now();
+  await b.now();
+  assert.equal(B.ctx.localStorage.getItem('tp-pool-trip'), '{"card":500000}');
+  assert.equal(B.ctx.localStorage.getItem('tp-ck-trip'), null);
+  assert.equal(B.ctx.localStorage.getItem('tp-site-key'), null);
+
+  // 서버가 꺼져 있을 때 고친 값은 남아 있다가 다시 닿으면 올라간다
+  const C = device(() => Promise.reject(new TypeError('offline')));
+  C.ctx.localStorage.setItem('tp-sync-cfg', JSON.stringify({url: 'https://toss-server.test.ts.net:8443', key: KEY, joined: 1}));
+  const c = C.boot();
+  C.ctx.localStorage.setItem('tp-pool-trip', '{"card":7}');
+  await c.now();
+  assert.equal(c.status().state, 'error');
+  assert.ok(c.status().pending >= 1);
+  C.ctx.fetch = viaLocal;
+  // fetch 는 부를 때 찾으므로 바꾼 뒤 다시 맞춘다
+  await c.now();
+  assert.equal(c.status().state, 'ok');
+  await b.now();
+  assert.equal(B.ctx.localStorage.getItem('tp-pool-trip'), '{"card":7}');
+});

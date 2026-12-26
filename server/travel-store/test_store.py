@@ -1,0 +1,100 @@
+import hashlib
+import http.client
+import json
+import os
+import sys
+import tempfile
+import threading
+import unittest
+from http.server import ThreadingHTTPServer
+
+sys.path.insert(0, os.path.dirname(__file__))
+import store  # noqa: E402
+
+KEY = "test-key-0123456789"
+ORIGIN = "https://daily-jh.github.io"
+
+
+class StoreServer(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.login = ""
+        self.start()
+
+    def start(self, login=""):
+        self.guard = store.Guard(hashlib.sha256(KEY.encode()).hexdigest(), login)
+        self.srv = ThreadingHTTPServer(("127.0.0.1", 0), store.make_handler(store.Store(self.dir), self.guard, ORIGIN))
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+
+    def tearDown(self):
+        self.srv.shutdown()
+        self.srv.server_close()
+
+    def call(self, method, path, body=None, key=KEY, headers=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.srv.server_address[1], timeout=5)
+        h = {"Origin": ORIGIN}
+        if key:
+            h["Authorization"] = "Bearer " + key
+        if body is not None:
+            h["Content-Type"] = "application/json"
+        h.update(headers or {})
+        c.request(method, path, body=None if body is None else json.dumps(body), headers=h)
+        r = c.getresponse()
+        raw = r.read()
+        return r.status, dict(r.getheaders()), (json.loads(raw) if raw else None)
+
+    def test_rejects_without_key_and_with_wrong_key(self):
+        self.assertEqual(self.call("GET", "/api/state", key=None)[0], 401)
+        self.assertEqual(self.call("GET", "/api/state", key="nope")[0], 401)
+        self.assertEqual(self.call("GET", "/api/health", key=None)[0], 200)
+
+    def test_fails_closed_without_configured_key(self):
+        self.tearDown()
+        self.srv = ThreadingHTTPServer(("127.0.0.1", 0), store.make_handler(store.Store(self.dir), store.Guard(""), ORIGIN))
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self.assertEqual(self.call("GET", "/api/state")[0], 403)
+
+    def test_other_origin_is_refused(self):
+        self.assertEqual(self.call("GET", "/api/state", headers={"Origin": "https://evil.example"})[0], 403)
+
+    def test_tailscale_login_must_match_when_set(self):
+        self.tearDown()
+        self.start(login="me@example.com")
+        self.assertEqual(self.call("GET", "/api/state")[0], 403)
+        self.assertEqual(self.call("GET", "/api/state", headers={"Tailscale-User-Login": "Me@Example.com"})[0], 200)
+
+    def test_push_keeps_newer_values_and_tombstones_and_survives_restart(self):
+        s, _, b = self.call("POST", "/api/push", {"items": {"tp-pool-a": {"v": '{"card":300000}', "t": 100}, "tp-exp-a": {"v": "[]", "t": 100}}})
+        self.assertEqual((s, b["took"]), (200, 2))
+        s, _, b = self.call("POST", "/api/push", {"items": {"tp-pool-a": {"v": '{"card":1}', "t": 50}, "tp-exp-a": {"v": None, "t": 200}}})
+        self.assertEqual(b["took"], 1)
+        self.assertEqual(b["items"]["tp-pool-a"]["v"], '{"card":300000}')
+        self.assertIsNone(b["items"]["tp-exp-a"]["v"])
+        self.tearDown()
+        self.start()
+        s, h, b = self.call("GET", "/api/state")
+        self.assertEqual(b["items"]["tp-pool-a"], {"v": '{"card":300000}', "t": 100})
+        self.assertEqual(h.get("Access-Control-Allow-Origin"), ORIGIN)
+
+    def test_bad_items_are_refused(self):
+        for items in ({"other": {"v": "x", "t": 1}}, {"tp-site-key": {"v": "x", "t": 1}}, {"tp-sync-cfg": {"v": "x", "t": 1}},
+                      {"tp-a": {"v": 3, "t": 1}}, {"tp-a": {"v": "x", "t": "1"}}, {"tp-a": {"v": "x", "t": 1, "z": 1}}):
+            self.assertEqual(self.call("POST", "/api/push", {"items": items})[0], 400, items)
+
+    def test_clock_far_ahead_is_capped(self):
+        _, _, b = self.call("POST", "/api/push", {"items": {"tp-a": {"v": "x", "t": 99999999999999 - 1}}})
+        self.assertLess(b["items"]["tp-a"]["t"], store.now_ms() + store.SKEW_MS + 1000)
+
+    def test_preflight_allows_private_network(self):
+        s, h, _ = self.call("OPTIONS", "/api/push", key=None, headers={"Access-Control-Request-Method": "POST", "Access-Control-Request-Private-Network": "true"})
+        self.assertEqual(s, 204)
+        self.assertEqual(h.get("Access-Control-Allow-Private-Network"), "true")
+        self.assertIn("Authorization", h.get("Access-Control-Allow-Headers", ""))
+
+    def test_repeated_wrong_keys_lock_out(self):
+        self.guard.fails = [__import__("time").time()] * store.FAIL_LIMIT
+        self.assertEqual(self.call("GET", "/api/state")[0], 403)
+
+
+if __name__ == "__main__":
+    unittest.main()
