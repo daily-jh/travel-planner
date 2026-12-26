@@ -307,8 +307,9 @@ def head_meta(title, depth, og):
     return "\n".join(m) + "\n"
 
 
-# 서버 저장(sync.js) 주소. 저장소에 쓰지 않고 배포 때 저장소 변수 TRAVEL_STORE_URL 로 받는다 (페이지는 비밀번호로 잠긴다)
-_STORE = os.environ.get("TRAVEL_STORE_URL", "").strip().rstrip("/")
+# 서버 저장(sync.js) 주소. 배포 때 저장소 변수 TRAVEL_STORE_URL 이 있으면 그것, 없으면 site.json 의 store_url.
+# (ts.net 주소는 인증서 공개 기록에 이미 나와 숨길 수 없다. 서버는 사이트 비밀번호 토큰으로 막는다)
+_STORE = (os.environ.get("TRAVEL_STORE_URL", "").strip() or str(SITE.get("store_url", ""))).rstrip("/")
 STORE_META = (f'<meta name="tp-store" content="{html.escape(_STORE)}">\n'
               if re.fullmatch(r"https://[A-Za-z0-9.-]+(?::\d{1,5})?", _STORE) else "")
 
