@@ -2614,3 +2614,4 @@ li.dl .dl-left,li.dl .dl-when small{white-space:normal;word-break:keep-all;overf
 .srv-state.warn{color:var(--warn, #b4541a)}
 .srv-form{display:grid;gap:8px}
 .srv-form input{width:100%;box-sizing:border-box}
+.srv [hidden]{display:none!important}
