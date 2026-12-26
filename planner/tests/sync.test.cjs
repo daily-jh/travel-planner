@@ -88,3 +88,22 @@ test('two devices share budget and records through the store, keeping both sides
   await b.now();
   assert.equal(B.ctx.localStorage.getItem('tp-pool-trip'), '{"card":7}');
 });
+
+test('connects with only the Tailscale account when the store allows it', async t => {
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'ts-'));
+  const port = 20000 + Math.floor(Math.random() * 20000);
+  const srv = spawn('python3', [path.join(__dirname, '..', '..', 'server', 'travel-store', 'store.py'), '--data', dir, '--port', String(port)],
+    {env: {...process.env, TRAVEL_ALLOWED_LOGIN: 'me@example.com', TRAVEL_LOGIN_ONLY: '1'}, stdio: 'ignore'});
+  t.after(() => srv.kill());
+  const url = 'http://127.0.0.1:' + port;
+  for (let i = 0; i < 50; i++) { try { await fetch(url + '/api/health'); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
+  // tailscale serve 가 붙이는 계정 머리를 시험에서 대신 붙인다
+  const viaTailscale = (u, o) => fetch(u.replace('https://toss-server.test.ts.net:8443', url), {...o, headers: {...o.headers, 'Tailscale-User-Login': 'me@example.com'}});
+  const D = device(viaTailscale);
+  D.ctx.localStorage.setItem('tp-pool-trip', '{"card":120000}');
+  const d = D.boot();
+  await d.connect('https://toss-server.test.ts.net:8443', '');
+  assert.equal(d.status().state, 'ok');
+  const state = await (await viaTailscale(url + '/api/state', {headers: {}})).json();
+  assert.equal(state.items['tp-pool-trip'].v, '{"card":120000}');
+});

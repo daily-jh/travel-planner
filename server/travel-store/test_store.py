@@ -91,6 +91,19 @@ class StoreServer(unittest.TestCase):
         self.assertEqual(h.get("Access-Control-Allow-Private-Network"), "true")
         self.assertIn("Authorization", h.get("Access-Control-Allow-Headers", ""))
 
+    def test_login_only_mode_needs_no_key_but_still_needs_the_account(self):
+        self.tearDown()
+        self.guard = store.Guard("", "me@example.com", login_only=True)
+        self.srv = ThreadingHTTPServer(("127.0.0.1", 0), store.make_handler(store.Store(self.dir), self.guard, ORIGIN))
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self.assertEqual(self.call("GET", "/api/state", key=None)[0], 403)
+        self.assertEqual(self.call("GET", "/api/state", key=None, headers={"Tailscale-User-Login": "other@example.com"})[0], 403)
+        self.assertEqual(self.call("GET", "/api/state", key=None, headers={"Tailscale-User-Login": "me@example.com"})[0], 200)
+        self.assertEqual(self.call("GET", "/api/state", key="wrong-key", headers={"Tailscale-User-Login": "me@example.com"})[0], 401)
+
+    def test_login_only_without_login_fails_closed(self):
+        self.assertFalse(store.Guard("", "", login_only=True).ready())
+
     def test_repeated_wrong_keys_lock_out(self):
         self.guard.fails = [__import__("time").time()] * store.FAIL_LIMIT
         self.assertEqual(self.call("GET", "/api/state")[0], 403)

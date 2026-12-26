@@ -7,6 +7,8 @@
 - 모든 /api/state, /api/push 요청은 저장 키(Authorization: Bearer …)가 맞아야 한다.
   서버에는 키 자체가 아니라 SHA-256 값만 둔다 (TRAVEL_KEY_SHA256).
 - TRAVEL_ALLOWED_LOGIN 을 정하면 tailscale serve 가 붙이는 Tailscale-User-Login 도 같아야 한다.
+- TRAVEL_LOGIN_ONLY=1 이면 그 Tailscale 계정만 맞아도 키 없이 받는다 (대시보드와 같은 방식).
+  키를 기기마다 옮겨 적지 않아도 된다. 키를 함께 보내면 키도 맞아야 한다.
 - CORS 는 여행 플래너 주소(TRAVEL_ORIGIN, 기본 https://daily-jh.github.io) 하나만 허용한다.
 - 항목마다 마지막으로 고친 시각(t, 밀리초)을 두고, 더 늦게 고친 쪽이 남는다. 지운 항목은 v=null 로 남긴다.
 
@@ -114,14 +116,15 @@ def valid_item(k, it) -> bool:
 class Guard:
     """저장 키·Tailscale 계정 확인과 틀린 키 반복 차단."""
 
-    def __init__(self, key_sha256: str, login: str = ""):
+    def __init__(self, key_sha256: str, login: str = "", login_only: bool = False):
         self.digest = (key_sha256 or "").strip().lower()
         self.login = (login or "").strip().lower()
+        self.login_only = bool(login_only and self.login)
         self.fails: list[float] = []
         self.lock = threading.Lock()
 
     def ready(self) -> bool:
-        return bool(re.fullmatch(r"[0-9a-f]{64}", self.digest))
+        return self.login_only or bool(re.fullmatch(r"[0-9a-f]{64}", self.digest))
 
     def check(self, headers) -> tuple[bool, str]:
         if not self.ready():
@@ -135,6 +138,10 @@ class Guard:
             return False, "login"
         auth = headers.get("Authorization") or ""
         tok = auth[7:].strip() if auth.startswith("Bearer ") else ""
+        if self.login_only and not auth:
+            return True, "ok"
+        if not re.fullmatch(r"[0-9a-f]{64}", self.digest):
+            return False, "key"
         got = hashlib.sha256(tok.encode()).hexdigest()
         if tok and hmac.compare_digest(got, self.digest):
             return True, "ok"
@@ -232,10 +239,11 @@ def main(argv=None):
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8766)
     a = ap.parse_args(argv)
-    guard = Guard(os.environ.get("TRAVEL_KEY_SHA256", ""), os.environ.get("TRAVEL_ALLOWED_LOGIN", ""))
+    guard = Guard(os.environ.get("TRAVEL_KEY_SHA256", ""), os.environ.get("TRAVEL_ALLOWED_LOGIN", ""),
+                  os.environ.get("TRAVEL_LOGIN_ONLY", "") == "1")
     origin = os.environ.get("TRAVEL_ORIGIN", "https://daily-jh.github.io").rstrip("/")
     if not guard.ready():
-        print("travel-store: TRAVEL_KEY_SHA256 이 없어서 모든 요청을 거부합니다.", file=sys.stderr)
+        print("travel-store: 저장 키도 Tailscale 계정 확인도 없어서 모든 요청을 거부합니다.", file=sys.stderr)
     srv = ThreadingHTTPServer((a.host, a.port), make_handler(Store(a.data), guard, origin))
     srv.serve_forever()
 

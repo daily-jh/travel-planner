@@ -672,7 +672,7 @@ def render_trip(slug, t):
             f'<button class="btn share" type="button" data-title="{e(t.get("short", t["title"]))} 여행 일정">일정 링크만 보내기</button></div>'
             '<div class="srv" data-srv><h4>내 기기끼리 서버에 저장</h4><p class="lead srv-state" role="status" aria-live="polite"></p>'
             '<form class="srv-form" hidden><input name="url" type="url" inputmode="url" autocomplete="off" placeholder="서버 주소 (https://….ts.net:8443)" aria-label="서버 주소" required>'
-            '<input name="key" type="password" autocomplete="off" placeholder="저장 키" aria-label="저장 키" required><button class="btn primary" type="submit">연결</button></form>'
+            '<input name="key" type="password" autocomplete="off" placeholder="저장 키 (Tailscale 계정으로 연결되면 비워 두기)" aria-label="저장 키"><button class="btn primary" type="submit">연결</button></form>'
             '<div class="row srv-on" hidden><button type="button" class="btn" data-srv-act="now">지금 맞추기</button><button type="button" class="btn" data-srv-act="off">연결 끊기</button></div>'
             '<p class="lead">사진·바우처는 올라가지 않아요. 서버는 Tailscale이 켜진 내 기기에서만 닿아요.</p></div>'))
     w(sheet("find", "이 여행에서 찾기", "장소·일정·도구·준비물을 한 번에", '<label class="search"><input class="find-q" type="search" placeholder="예: 라멘, 면세, 택시, 3일차" aria-label="찾을 말" autocomplete="off" enterkeyhint="search"></label><label class="find-kind-label">검색 분류<select class="find-kind"><option value="">전체</option><option>일정</option><option>장소</option><option>후보</option><option>플랜 B</option><option>도구</option><option>준비</option><option>화면</option><option>날짜</option><option>보기</option></select></label><p class="find-count" role="status" aria-live="polite"></p><ul class="find-r" aria-label="검색 결과"></ul>'))

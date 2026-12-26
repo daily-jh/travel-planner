@@ -47,6 +47,11 @@ if [ "$NEWKEY" = 1 ] || ! sudo test -s "$ETC/store.env" || ! sudo grep -qE '^TRA
 else
   echo "   기존 키를 그대로 씁니다. (새 키: --new-key)"
 fi
+# Tailscale 계정 확인이 있으면 키 없이도 그 계정 기기에서는 연결된다 (끄려면 TRAVEL_LOGIN_ONLY=0)
+if sudo grep -qE '^TRAVEL_ALLOWED_LOGIN=.+' "$ETC/store.env" && ! sudo grep -q '^TRAVEL_LOGIN_ONLY=' "$ETC/store.env"; then
+  echo 'TRAVEL_LOGIN_ONLY=1' | sudo tee -a "$ETC/store.env" >/dev/null
+fi
+sudo grep -q '^TRAVEL_LOGIN_ONLY=1' "$ETC/store.env" && echo "   Tailscale 계정만으로 연결: 켜짐 (저장 키 없이 서버 주소만 넣으면 돼요)"
 
 echo "== 5/6 systemd 서비스"
 sudo tee /etc/systemd/system/travel-store.service >/dev/null <<UNIT
@@ -127,7 +132,7 @@ echo "키 없는 요청 → $code (401이어야 정상)"
 [ -n "$URL" ] && echo "서버 주소: $URL"
 if [ -n "$KEY" ]; then
   echo
-  echo "저장 키 (지금 한 번만 보여요. 여행 플래너 '일행과 공유' → '내 기기끼리 서버에 저장'에 붙여 넣으세요):"
+  echo "저장 키 (지금 한 번만 보여요. Tailscale 계정만으로 연결되면 쓸 일이 없어요):"
   echo "  $KEY"
 fi
 echo

@@ -15,7 +15,7 @@
   function drop(k){ try{ rawRemove.call(store,k); }catch(e){} }
   function json(k,d){ try{ var v=get(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
   function syncable(k){ return typeof k==='string'&&/^tp-[A-Za-z0-9_.:/%@+=-]{1,200}$/.test(k)&&!SKIP.test(k); }
-  function cfg(){ var c=json(CFG,null); return c&&c.url&&c.key?c:null; }
+  function cfg(){ var c=json(CFG,null); return c&&c.url?c:null; }
   var meta=json(META,{}); meta.t=meta.t||{}; meta.d=meta.d||{};
   function saveMeta(){ put(META,JSON.stringify(meta)); }
   var busy=null, timer=null, last={state:'off',at:0,msg:''}, writesSinceLoad=0;
@@ -29,7 +29,8 @@
   function later(ms){ if(!cfg()) return; clearTimeout(timer); timer=setTimeout(run,ms||1500); }
   function base(c){ return String(c.url).replace(/\/+$/,''); }
   function call(c,path,body,keep){
-    var o={method:body?'POST':'GET',headers:{'Authorization':'Bearer '+c.key},cache:'no-store',mode:'cors',credentials:'omit'};
+    var o={method:body?'POST':'GET',headers:{},cache:'no-store',mode:'cors',credentials:'omit'};
+    if(c.key) o.headers['Authorization']='Bearer '+c.key;
     if(body){ o.headers['Content-Type']='application/json'; o.body=JSON.stringify(body); if(keep&&o.body.length<60000) o.keepalive=true; }
     var ac=window.AbortController?new AbortController():null, stop=null; if(ac){ o.signal=ac.signal; stop=setTimeout(function(){ ac.abort(); },12000); }
     var end=function(){ clearTimeout(stop); };
@@ -37,7 +38,7 @@
       if(r.status===401) throw new Error('key'); if(r.status===403) throw new Error('denied');
       if(!r.ok) throw new Error('http '+r.status); return r.json(); },function(e){ end(); throw e; });
   }
-  function why(e){ var m=e&&e.message||''; return m==='key'?'저장 키가 맞지 않아요.':m==='denied'?'서버가 이 기기를 막았어요. 서버 설정을 확인해 주세요.':m.indexOf('http')===0?'서버가 응답하지 못했어요('+m.slice(5)+').':'서버에 닿지 않아요. Tailscale이 켜져 있는지 확인해 주세요.'; }
+  function why(e){ var m=e&&e.message||''; return m==='key'?'저장 키가 맞지 않아요. 서버가 Tailscale 계정만으로 연결되게 되어 있으면 키 칸은 비워 두세요.':m==='denied'?'서버가 이 기기를 막았어요. 이 기기의 Tailscale 계정이 서버와 같은지 확인해 주세요.':m.indexOf('http')===0?'서버가 응답하지 못했어요('+m.slice(5)+').':'서버에 닿지 않아요. Tailscale이 켜져 있는지 확인해 주세요.'; }
   function status(s,msg){ last={state:s,at:Date.now(),msg:msg||''}; document.dispatchEvent(new CustomEvent('tp-sync',{detail:last})); }
   function dirty(){ return Object.keys(meta.d).filter(syncable); }
 
@@ -104,8 +105,9 @@
     connect:function(url,key){
       url=String(url||'').trim().replace(/\/+$/,''); key=String(key||'').trim();
       if(!/^https:\/\/[A-Za-z0-9.-]+(?::\d{1,5})?$/.test(url)) return Promise.reject(new Error('주소는 https://…ts.net:8443 처럼 써 주세요.'));
-      if(key.length<16) return Promise.reject(new Error('저장 키를 끝까지 붙여 넣어 주세요.'));
-      var c={url:url,key:key};
+      key=key.replace(/\s+/g,'');
+      if(key&&key.length<16) return Promise.reject(new Error('저장 키를 끝까지 붙여 넣어 주세요.'));
+      var c={url:url}; if(key) c.key=key;
       return call(c,'/api/state').then(function(){ put(CFG,JSON.stringify(c)); return run(); },function(e){ throw new Error(why(e)); });
     },
     disconnect:function(){ drop(CFG); status('off'); },
