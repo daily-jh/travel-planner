@@ -121,6 +121,7 @@ function tpRouteStep(current,delta,count){
     function mark(i,label){
       current=i;
       links.forEach(function(a,j){a.classList.toggle('on',j===i);if(j===i)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+      var row=links[i]&&links[i].closest('ol'); if(row&&row.scrollWidth>row.clientWidth) row.scrollLeft+=links[i].getBoundingClientRect().left-row.getBoundingClientRect().left-18; // 휴대폰: 한 줄 칩에서 고른 곳이 보이게
       pos.textContent=(i<0?'별도 장소':(i+1)+' / '+links.length)+' · '+label;
       step.querySelector('[data-route-step="-1"]').disabled=i===0;
       step.querySelector('[data-route-step="1"]').disabled=i===links.length-1;
