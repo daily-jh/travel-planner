@@ -227,3 +227,79 @@ details.day>summary:focus-visible{border-radius:0}
 details.day.today>summary b::after{border-radius:2px;background:var(--acc-soft);color:var(--acc-ink)}
 @media (min-width:760px){.days{column-gap:24px}}
 @media (prefers-reduced-motion:reduce){.tool,details.day>summary::before,details.day>summary::after{transition:none}}
+
+/* ===== 바탕·색·촘촘함 다듬기 (2026-12-27, 예전 디자인과 나란히 비교한 뒤) =====
+   예전이 나았던 점: 묶음이 또렷했고, 날짜마다 색이 있었고, 첫 화면에 더 많이 보였다.
+   그래서 바탕은 흰색 하나, 묶음은 옅은 면(--soft) 하나로 모든 탭에 똑같이 쓰고, 날짜 색은 넓은 면으로 되살린다. */
+:root{--soft:#f5f5f3}
+[class*="theme-"]{--bg:#fff;--r-card:4px;--r-ctl:4px;--r-md:4px;--elev-1:none;--shadow:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--soft:#1c1c1e} :root:not([data-theme="light"]) [class*="theme-"]{--bg:#000}
+ :root:not([data-theme="light"]) :is(.home-hero,header.hero[data-view]){background:var(--bg)}}
+main :is(.card,.gchip,.pchip,.tool-finder,.orig-fold>summary,.dls .dl){background:var(--soft);border-color:transparent;border-radius:4px;box-shadow:none}
+main :is(.pw,.spend-progress,.prep-metric,.btot>div,.olines,.pool-need){border-radius:4px}
+main .card :is(input:not([type="checkbox"]):not([type="radio"]),select),.tool-finder :is(input,select){background-color:var(--bg);border-radius:4px}
+main .gchip.hot{box-shadow:inset 3px 0 0 var(--acc-ink)}
+.ask-in{border-radius:4px;box-shadow:none;border-color:var(--ink)}
+.ask-go{border-radius:4px}
+.home-hero .wrap{padding-bottom:16px}
+
+/* 여행 표지: 대표 단추 글이 두 줄로 꺾이지 않게 */
+header.hero[data-view] .cta>.btn{padding-inline:10px}
+header.hero[data-view] .cta>.btn.primary{flex:1 1 auto}
+header.hero[data-view] .cta>.btn:not(.primary){flex:none;padding-inline:16px}
+header.hero[data-view] .cta>.btn:only-child{flex:1 1 auto}
+header.hero[data-view] .wrap{padding-bottom:12px}
+.cv-row>summary{min-height:48px}
+
+/* 예약 알림: 상자 단추 셋 대신 글자 링크 한 줄. 끝낼 때 누르는 '했어요'만 단추 */
+:is(.dlhome,#brief .dlcard) .dl-act{align-items:center;gap:0 16px;margin-top:2px}
+:is(.dlhome,#brief .dlcard) .dl-act a{padding:0;border-radius:0;box-shadow:none;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--label3)}
+:is(.dlhome,#brief .dlcard) .dl-done{min-height:44px;padding:0 12px;background-clip:padding-box}
+:is(.dlhome,#brief .dlcard) li.dl{padding:14px 0 8px}
+
+/* 날짜 색을 넓은 면으로: 일정 탭 머리와 펼친 날짜 */
+.daypane .dayhead{margin:0 -16px 16px;padding:20px 16px 18px;background:color-mix(in srgb,var(--accent) 11%,var(--bg))}
+.daypane .dayhead .t{color:var(--accent-ink,var(--ink))}
+.daypane .dayhead .s{color:color-mix(in srgb,var(--ink) 80%,transparent)}
+.days>details.day{overflow:visible}
+.days>details.day>summary.dh{margin-inline:-16px;padding-inline:16px 56px}
+.days>details.day>summary.dh::before,.days>details.day>summary.dh::after{right:20px}
+.days>details.day[open]>summary.dh{background:color-mix(in srgb,var(--accent) 11%,var(--bg))}
+.days>details.day[open]>table{margin-top:14px}
+/* 펼친 날짜 아래 색 단추 네 개 → 한 줄씩 읽는 링크 */
+main .days details.day .day-go{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin:0;padding:0;border:none;border-top:1px solid var(--sep);border-radius:0;background:none;color:var(--ink);font-weight:600;text-align:left}
+main .days details.day .day-go::after{content:"›";font-size:var(--fs-t3);line-height:1;color:var(--label2)}
+main .days details.day .day-go:hover{background:var(--fill)}
+
+/* 일정 보드의 이동 줄: 굵은 점선 상자로 둘러싸이던 것 → 윗줄만 */
+.pbd-item.mv{border-width:1px 0 0;border-color:var(--sep)}
+
+/* 여행 도구: 아이콘을 왼쪽에 두어 길이를 절반 가까이, 묶음마다 다른 옅은 색으로 찾기 쉽게 */
+#tools .tool{display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:10px;row-gap:0;min-height:68px;padding:10px 0}
+#tools .tool .ti{grid-row:1/-1;width:36px;height:36px;margin:0}
+#tools .tool b{align-self:end;font-size:var(--fs-sub);line-height:1.3}
+#tools .tool small{align-self:start;line-height:1.3}
+#tools .tgrp[data-g="local"] .tool:not(.t-sos) .ti{background:var(--acc-soft);color:var(--acc-ink)}
+#tools .tgrp[data-g="share"] .tool .ti{background:var(--soft);color:var(--ink)}
+.tq-row .tool{background:var(--soft)}
+
+/* 여행 중 '지금' 카드: 번지는 그림자 대신 또렷한 테두리 */
+.nowcard{border-radius:4px!important;box-shadow:inset 0 0 0 2px var(--acc-ink)!important}
+.nowcard>*,main .search input{border-radius:4px}
+.quick .qk{border-radius:4px;background:var(--soft);box-shadow:none}
+
+/* 하루 동선 칩과 지도 */
+.route-workspace .route-list li a{background:var(--bg);border-radius:4px}
+.route-workspace .route-list li a.on{background:var(--accent-ink,var(--pri-ink));color:var(--on-accent)}
+.route-preview .mapbox{border-radius:4px}
+@media (max-width:759px){
+ /* 들를 곳을 한 줄로 넘겨 보게 해서 지도와 시간표가 더 빨리 나오게 */
+ .route-workspace .route-list ol{flex-wrap:nowrap;margin-inline:-18px;padding:0 18px 2px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+ .route-workspace .route-list ol::-webkit-scrollbar{display:none}
+ .route-workspace .route-list li a{white-space:nowrap}
+ .route-preview .mapbox:not(.idle) iframe{height:300px}
+}
+@media (min-width:760px){
+ .daypane .dayhead,.days>details.day>summary.dh{margin-inline:0}
+ .days>details.day>summary.dh{padding-left:16px}
+}
