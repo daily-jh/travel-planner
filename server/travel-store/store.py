@@ -34,13 +34,16 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 KEY_RE = re.compile(r"^tp-[A-Za-z0-9_.:/%@+=-]{1,200}$")
+# 기기마다 달라야 하는 값(나는 누구·테마 등). 예전 사이트가 올린 것도 지우고, 새로 와도 받지 않는다 (sync.js 의 SKIP 과 같게)
+DEVICE_ONLY = re.compile(r"^tp-(?:me|theme|slow|phfav|hidden-trips|shop-sort)$|^tp-(?:ask-|adjust-)")
 MAX_BODY = 2 * 1024 * 1024          # 한 번에 받는 요청
 MAX_VALUE = 512 * 1024              # 항목 하나
 MAX_TOTAL = 8 * 1024 * 1024         # 저장소 전체
 MAX_ITEMS = 2000
 SKEW_MS = 5 * 60 * 1000             # 기기 시계가 이만큼 앞서 있으면 서버 시각으로 맞춘다
-FAIL_WINDOW = 600                   # 키가 틀린 요청이 10분에 20번이면 10분 동안 모두 거부
+FAIL_WINDOW = 600                   # 같은 곳에서 틀린 값이 10분에 20번이면 그곳은 10분 동안 거부
 FAIL_LIMIT = 20
+FAIL_LIMIT_ALL = 300                # 모든 곳을 합쳐 10분에 300번이면 바깥(funnel) 요청을 잠시 모두 거부
 BACKUP_KEEP = 14
 
 
@@ -54,38 +57,44 @@ class Store:
         self.path = os.path.join(folder, "state.json")
         self.lock = threading.Lock()
         self.items: dict[str, dict] = {}
+        self.seq = 0
         if os.path.exists(self.path):
             with open(self.path, encoding="utf-8") as f:
                 data = json.load(f)
+            self.seq = int(data.get("seq") or 0)
             for k, it in (data.get("items") or {}).items():
-                if valid_item(k, it):
-                    self.items[k] = {"v": it["v"], "t": int(it["t"])}
+                if isinstance(it, dict) and valid_item(k, {"v": it.get("v"), "t": it.get("t")}) and not DEVICE_ONLY.match(k):
+                    self.items[k] = {"v": it["v"], "t": int(it["t"]), "s": int(it.get("s") or 0)}
 
-    def snapshot(self) -> dict:
+    def snapshot(self, since: int = 0) -> tuple[dict, int]:
+        """since 보다 나중에 바뀐 항목만 (0 이면 전부). 바뀔 때마다 늘어나는 번호(seq)도 함께."""
         with self.lock:
-            return {k: dict(v) for k, v in self.items.items()}
+            return {k: dict(v) for k, v in self.items.items() if v.get("s", 0) > since}, self.seq
 
     def merge(self, incoming: dict) -> tuple[int, dict]:
         """더 늦게 고친 항목만 받아들인다. (받아들인 개수, 합친 뒤 전체)"""
         with self.lock:
             nxt = {k: dict(v) for k, v in self.items.items()}
-            took, cap = 0, now_ms() + SKEW_MS
+            took, cap, seq = 0, now_ms() + SKEW_MS, self.seq
             for k, it in incoming.items():
+                if DEVICE_ONLY.match(k):
+                    continue
                 t = min(int(it["t"]), cap)
                 old = nxt.get(k)
                 if old is None or t > old["t"] or (t == old["t"] and it["v"] != old["v"] and str(it["v"]) > str(old["v"])):
-                    nxt[k] = {"v": it["v"], "t": t}
+                    seq += 1
+                    nxt[k] = {"v": it["v"], "t": t, "s": seq}
                     took += 1
             if len(nxt) > MAX_ITEMS:
                 raise ValueError("too many items")
             if sum(len(k) + len(v["v"] or "") for k, v in nxt.items()) > MAX_TOTAL:
                 raise ValueError("store full")
             if took:
-                self._write(nxt)
-                self.items = nxt
+                self._write(nxt, seq)
+                self.items, self.seq = nxt, seq
             return took, {k: dict(v) for k, v in nxt.items()}
 
-    def _write(self, items: dict) -> None:
+    def _write(self, items: dict, seq: int) -> None:
         os.makedirs(self.folder, exist_ok=True)
         # 하루 한 번 이전 상태를 backups/ 에 남긴다 (14개까지)
         if os.path.exists(self.path):
@@ -100,7 +109,7 @@ class Store:
                     os.remove(os.path.join(bdir, n))
         tmp = self.path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
-            json.dump({"v": 1, "saved": now_ms(), "items": items}, f, ensure_ascii=False, separators=(",", ":"))
+            json.dump({"v": 1, "saved": now_ms(), "seq": seq, "items": items}, f, ensure_ascii=False, separators=(",", ":"))
             f.flush()
             os.fsync(f.fileno())
         os.replace(tmp, self.path)
@@ -136,7 +145,7 @@ class Guard:
                 self.site = v if HEX64.fullmatch(v) else ""
             except (OSError, ValueError):
                 self.site = ""
-        self.fails: list[float] = []
+        self.fails: dict[str, list[float]] = {}
         self.lock = threading.Lock()
 
     def ready(self) -> bool:
@@ -147,21 +156,33 @@ class Guard:
             return False
         return (headers.get("Tailscale-User-Login") or "").strip().lower() == self.login
 
-    def fail(self, why: str) -> tuple[bool, str]:
+    @staticmethod
+    def place(headers) -> str:
+        # tailscale serve/funnel 이 붙이는 접속 주소. 서버는 127.0.0.1 에만 열려 있어 이 머리는 tailscale 이 쓴 것
+        return ((headers.get("X-Forwarded-For") or "").split(",")[0].strip() or "local")[:64]
+
+    def fail(self, why: str, headers=None) -> tuple[bool, str]:
         with self.lock:
-            self.fails.append(time.time())
+            self.fails.setdefault(self.place(headers or {}), []).append(time.time())
         return False, why
+
+    def locked(self, headers) -> bool:
+        with self.lock:
+            cut = time.time() - FAIL_WINDOW
+            for k in list(self.fails):
+                self.fails[k] = [x for x in self.fails[k] if x > cut]
+                if not self.fails[k]:
+                    del self.fails[k]
+            mine = len(self.fails.get(self.place(headers), []))
+            total = sum(len(v) for v in self.fails.values())
+            return mine >= FAIL_LIMIT or total >= FAIL_LIMIT_ALL
 
     def check(self, headers) -> tuple[bool, str]:
         if not self.ready():
             return False, "not configured"
         mine = self.login_ok(headers)
-        if not mine:   # 내 Tailscale 기기는 남이 틀린 값을 보내 생긴 잠금에 걸리지 않는다
-            with self.lock:
-                cut = time.time() - FAIL_WINDOW
-                self.fails = [x for x in self.fails if x > cut]
-                if len(self.fails) >= FAIL_LIMIT:
-                    return False, "locked"
+        if not mine and self.locked(headers):   # 내 Tailscale 기기는 남이 틀린 값을 보내 생긴 잠금에 걸리지 않는다
+            return False, "locked"
         auth = headers.get("Authorization") or ""
         if auth:   # 저장 키를 보냈으면 키가 맞아야 한다 (계정 확인이 켜져 있으면 계정도)
             tok = auth[7:].strip() if auth.startswith("Bearer ") else ""
@@ -169,17 +190,17 @@ class Guard:
                 return False, "login"
             if tok and HEX64.fullmatch(self.digest) and hmac.compare_digest(hashlib.sha256(tok.encode()).hexdigest(), self.digest):
                 return True, "key"
-            return self.fail("key")
+            return self.fail("key", headers)
         if mine and self.login_only:
             return True, "login"
         site = (headers.get("X-Site-Token") or "").strip()
         if site and self.site:
             if hmac.compare_digest(hashlib.sha256(site.encode()).hexdigest(), self.site):
                 return True, "site"
-            return self.fail("site")
+            return self.fail("site", headers)
         if self.login and not mine and not self.site:
             return False, "login"
-        return self.fail("site" if self.site else "key")
+        return self.fail("site" if self.site else "key", headers)
 
     def register_site(self, headers) -> None:
         """내 Tailscale 기기가 보낸 사이트 토큰을 일행용으로 등록(바뀌었으면 교체)한다."""
@@ -250,10 +271,18 @@ def make_handler(store: Store, guard: Guard, origin: str):
         def do_GET(self):
             if self.path == "/api/health":
                 return self.reply(200, {"ok": True, "ready": guard.ready()})
-            if self.path != "/api/state":
+            path, _, query = self.path.partition("?")
+            if path != "/api/state":
                 return self.reply(404, {"error": "not found"})
+            since = 0
+            m = re.fullmatch(r"since=(\d{1,15})", query)
+            if query and not m:
+                return self.reply(400, {"error": "query"})
+            if m:
+                since = int(m.group(1))
             if self.allowed():
-                self.reply(200, {"items": store.snapshot(), "now": now_ms()})
+                items, seq = store.snapshot(since)
+                self.reply(200, {"items": items, "seq": seq, "since": since, "now": now_ms()})
 
         def do_POST(self):
             if self.path != "/api/push":
