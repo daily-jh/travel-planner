@@ -19,7 +19,7 @@ function device(fetchImpl, extra = {}) {
   }
   const localStorage = new Storage(), sessionStorage = new Storage();
   const ctx = {
-    Storage, localStorage, sessionStorage, fetch: fetchImpl, AbortController, JSON, Date, setTimeout, clearTimeout, Promise, Object, String, Error,
+    Storage, localStorage, sessionStorage, fetch: fetchImpl, AbortController, JSON, Date, setTimeout, clearTimeout, setInterval: () => 0, Promise, Object, String, Error,
     TextEncoder, crypto: globalThis.crypto, Uint8Array, Array,
     CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } },
     document: {querySelector: q => (extra.meta && q.includes('tp-store') ? {content: extra.meta} : null), addEventListener() {}, dispatchEvent() {}, visibilityState: 'visible'},
@@ -155,4 +155,36 @@ test('a companion without Tailscale joins with the site password, and edits made
   // 연결을 끊은 기기는 저절로 다시 붙지 않는다
   y.disconnect();
   assert.equal(y.status().on, false);
+});
+
+test('a deleted expense stays deleted when two devices merge, and a device fetches only what changed', async t => {
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'ts-'));
+  const port = 20000 + Math.floor(Math.random() * 20000);
+  const srv = spawn('python3', [path.join(__dirname, '..', '..', 'server', 'travel-store', 'store.py'), '--data', dir, '--port', String(port)],
+    {env: {...process.env, TRAVEL_ALLOWED_LOGIN: 'me@example.com', TRAVEL_LOGIN_ONLY: '1'}, stdio: 'ignore'});
+  t.after(() => srv.kill());
+  const url = 'http://127.0.0.1:' + port, ADDR = 'https://toss-server.test.ts.net:8443';
+  for (let i = 0; i < 50; i++) { try { await fetch(url + '/api/health'); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
+  const seen = [];
+  const mine = (u, o) => { seen.push(u); return fetch(u.replace(ADDR, url), {...o, headers: {...o.headers, 'Tailscale-User-Login': 'me@example.com'}}); };
+  const A = device(mine, {meta: ADDR});
+  A.ctx.localStorage.setItem('tp-exp-trip', JSON.stringify([{id: 'a', amt: 1}, {id: 'b', amt: 2}]));
+  const a = A.boot(); await a.now();
+  const B = device(mine, {meta: ADDR});
+  const b = B.boot(); await b.now();
+  // B 가 오프라인에서 b 를 지우는 동안 A 는 c 를 더한다
+  const offline = B.ctx.fetch; B.ctx.fetch = () => Promise.reject(new TypeError('offline'));
+  B.ctx.localStorage.setItem('tp-exp-trip', JSON.stringify([{id: 'a', amt: 1}]));
+  B.ctx.localStorage.setItem('tp-exdel-trip', JSON.stringify(['b']));
+  await b.now();
+  await new Promise(r => setTimeout(r, 5));
+  A.ctx.localStorage.setItem('tp-exp-trip', JSON.stringify([{id: 'a', amt: 1}, {id: 'b', amt: 2}, {id: 'c', amt: 3}]));
+  await a.now();
+  B.ctx.fetch = offline;
+  await b.now();
+  assert.deepEqual(JSON.parse(B.ctx.localStorage.getItem('tp-exp-trip')).map(x => x.id).sort(), ['a', 'c']);
+  seen.length = 0;
+  await a.now();
+  assert.ok(seen.some(u => /\/api\/state\?since=\d+$/.test(u)), 'a joined device asks only for newer changes');
+  assert.deepEqual(JSON.parse(A.ctx.localStorage.getItem('tp-exp-trip')).map(x => x.id).sort(), ['a', 'c']);
 });

@@ -73,7 +73,7 @@ class StoreServer(unittest.TestCase):
         self.tearDown()
         self.start()
         s, h, b = self.call("GET", "/api/state")
-        self.assertEqual(b["items"]["tp-pool-a"], {"v": '{"card":300000}', "t": 100})
+        self.assertEqual({k: b["items"]["tp-pool-a"][k] for k in ("v", "t")}, {"v": '{"card":300000}', "t": 100})
         self.assertEqual(h.get("Access-Control-Allow-Origin"), ORIGIN)
 
     def test_bad_items_are_refused(self):
@@ -132,12 +132,47 @@ class StoreServer(unittest.TestCase):
 
     def test_strangers_cannot_lock_out_my_own_devices(self):
         g = store.Guard("", "me@example.com", login_only=True)
-        g.fails = [__import__("time").time()] * store.FAIL_LIMIT
+        g.fails = {"local": [__import__("time").time()] * store.FAIL_LIMIT}
         self.assertEqual(g.check({"Tailscale-User-Login": "me@example.com"}), (True, "login"))
         self.assertEqual(g.check({"Tailscale-Funnel-Request": "?1", "X-Site-Token": "a" * 64})[1], "locked")
 
+    def test_since_returns_only_newer_changes(self):
+        _, _, b = self.call("POST", "/api/push", {"items": {"tp-a": {"v": "1", "t": 10}, "tp-b": {"v": "1", "t": 10}}})
+        _, _, st = self.call("GET", "/api/state")
+        seq = st["seq"]
+        self.call("POST", "/api/push", {"items": {"tp-b": {"v": "2", "t": 20}}})
+        _, _, st2 = self.call("GET", "/api/state?since=%d" % seq)
+        self.assertEqual(list(st2["items"]), ["tp-b"])
+        self.assertEqual(st2["seq"], seq + 1)
+        self.assertEqual(self.call("GET", "/api/state?since=abc")[0], 400)
+        # 다시 켜도 번호는 이어진다
+        self.tearDown(); self.start()
+        _, _, st3 = self.call("GET", "/api/state?since=%d" % seq)
+        self.assertEqual(list(st3["items"]), ["tp-b"])
+
+    def test_device_only_values_are_dropped_and_purged(self):
+        _, _, b = self.call("POST", "/api/push", {"items": {"tp-me": {"v": "지훈", "t": 10}, "tp-pool-x": {"v": "1", "t": 10}}})
+        self.assertNotIn("tp-me", b["items"])
+        with open(os.path.join(self.dir, "state.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        data["items"]["tp-theme"] = {"v": "dark", "t": 5}
+        with open(os.path.join(self.dir, "state.json"), "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        self.tearDown(); self.start()
+        _, _, st = self.call("GET", "/api/state")
+        self.assertEqual(sorted(st["items"]), ["tp-pool-x"])
+
+    def test_one_stranger_does_not_lock_out_another_place(self):
+        g = store.Guard("", "", site_file=None)
+        g.site = "0" * 64
+        bad = {"Tailscale-Funnel-Request": "?1", "X-Site-Token": "a" * 64, "X-Forwarded-For": "203.0.113.9"}
+        for _ in range(store.FAIL_LIMIT):
+            g.check(bad)
+        self.assertEqual(g.check(bad)[1], "locked")
+        self.assertEqual(g.check({**bad, "X-Forwarded-For": "198.51.100.7"})[1], "site")
+
     def test_repeated_wrong_keys_lock_out(self):
-        self.guard.fails = [__import__("time").time()] * store.FAIL_LIMIT
+        self.guard.fails = {"local": [__import__("time").time()] * store.FAIL_LIMIT}
         self.assertEqual(self.call("GET", "/api/state")[0], 403)
 
 

@@ -77,15 +77,23 @@
   function mergeText(local,server,sv){
     try{ var a=JSON.parse(local), b=JSON.parse(server); if(a===null||b===null||typeof a!=='object'||typeof b!=='object') return null; return JSON.stringify(blend(a,b,sv)); }catch(e){ return null; }
   }
+  // 지운 지출(tp-exdel-여행)은 합친 뒤에도 되살리지 않는다
+  function tomb(k,text,items){
+    if(text===null||k.indexOf('tp-exp-')!==0) return text;
+    var dk='tp-exdel-'+k.slice(7), gone={};
+    [get(dk),items&&items[dk]&&items[dk].v].forEach(function(raw){ try{ (JSON.parse(raw||'[]')||[]).forEach(function(id){ gone[id]=1; }); }catch(e){} });
+    if(!Object.keys(gone).length) return text;
+    try{ var a=JSON.parse(text); if(!Array.isArray(a)) return text; return JSON.stringify(a.filter(function(x){ return !(x&&gone[x.id]); })); }catch(e){ return text; }
+  }
   function keepBefore(k,v){ var bk=json(BEFORE,{at:'',items:{}}); bk.items=bk.items||{}; bk.at=new Date().toISOString(); bk.items[k]=v; put(BEFORE,JSON.stringify(bk)); }
   // 서버 값을 이 기기에 들인다. 바뀐 항목 수를 돌려준다
-  function absorb(items){
+  function absorb(items){ var all=items;
     var n=0;
     Object.keys(items||{}).forEach(function(k){
       var it=items[k]; if(!syncable(k)||!it||typeof it.t!=='number') return;
       var mine=meta.t[k]||0;
       if(meta.d[k]&&it.t>mine){   // 이 기기에서도 아직 못 올린 수정이 있다: 합쳐서 다시 올린다
-        var cur0=get(k), both=cur0!==null&&it.v!==null?mergeText(cur0,it.v):null;
+        var cur0=get(k), both=cur0!==null&&it.v!==null?tomb(k,mergeText(cur0,it.v),all):null;
         if(both===null){ if(cur0!==null&&cur0!==it.v) keepBefore(k,cur0); both=it.v; }
         if(both!==cur0){ if(both===null) drop(k); else put(k,both); n++; }
         meta.t[k]=Math.max(Date.now(),it.t+1); meta.d[k]=1; return;
@@ -106,7 +114,7 @@
       var v=get(k), s=items[k];
       if(!s){ if(!meta.t[k]){ meta.t[k]=now; meta.d[k]=1; } return; }
       if(s.v===v||meta.t[k]) return;
-      var both=s.v===null?null:mergeText(v,s.v,true);
+      var both=s.v===null?null:tomb(k,mergeText(v,s.v,true),items);
       kept[k]=v;
       if(both!==null){ put(k,both); meta.t[k]=Math.max(now,s.t+1); meta.d[k]=1; }
     });
@@ -122,9 +130,14 @@
     if(busy) return busy.then(function(){ return run(opts); });
     status('busy');
     var changed=0, kept=0;
-    return (busy=call(c,'/api/state').then(function(s){
+    // 한 번 맞춘 기기는 지난번 뒤로 바뀐 것만 받는다. 서버 번호가 줄었으면(서버를 새로 깐 경우) 전부 다시 받는다
+    var since=c.joined&&meta.seq?meta.seq:0;
+    var fetchState=function(n){ return call(c,'/api/state'+(n?'?since='+n:'')).then(function(s){
+      return n&&typeof s.seq==='number'&&s.seq<n?fetchState(0):s; }); };
+    return (busy=fetchState(since).then(function(s){
       if(!c.joined){ kept=firstJoin(s.items||{}); c.joined=Date.now(); put(CFG,JSON.stringify(c)); }
       changed+=absorb(s.items);
+      if(typeof s.seq==='number'){ meta.seq=s.seq; saveMeta(); }
       var body=payload(dirty()), keys=Object.keys(body.items); if(!keys.length){ saveMeta(); return null; }
       var sentAt={}; keys.forEach(function(k){ sentAt[k]=meta.t[k]; });
       return call(c,'/api/push',body,opts.keep).then(function(r){
@@ -164,6 +177,8 @@
     document.addEventListener('visibilitychange',function(){
       if(document.visibilityState==='visible') run({}); else if(dirty().length) run({keep:true,quiet:true}); });
     window.addEventListener('online',function(){ run(); });
+    // 화면을 열어 둔 동안에도 일행이 고친 것을 45초마다 받아 온다 (바뀐 것만 받아서 가볍다)
+    setInterval(function(){ if(document.visibilityState==='visible'&&cfg()&&!busy) run({}); },45000);
   }
 
   // 화면: '일행과 공유' 안 '서버에 저장' 칸
