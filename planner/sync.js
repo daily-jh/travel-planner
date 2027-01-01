@@ -133,7 +133,9 @@
     // 한 번 맞춘 기기는 지난번 뒤로 바뀐 것만 받는다. 서버 번호가 줄었으면(서버를 새로 깐 경우) 전부 다시 받는다
     var since=c.joined&&meta.seq?meta.seq:0;
     var fetchState=function(n){ return call(c,'/api/state'+(n?'?since='+n:'')).then(function(s){
-      return n&&typeof s.seq==='number'&&s.seq<n?fetchState(0):s; }); };
+      return n&&typeof s.seq==='number'&&s.seq<n?fetchState(0):s; },function(e){
+      // 아직 옛 서버면 since 를 모른다(404·400): 전부 받기로 돌아간다
+      if(n&&/^http (404|400)$/.test(e&&e.message||'')) return fetchState(0); throw e; }); };
     return (busy=fetchState(since).then(function(s){
       if(!c.joined){ kept=firstJoin(s.items||{}); c.joined=Date.now(); put(CFG,JSON.stringify(c)); }
       changed+=absorb(s.items);
