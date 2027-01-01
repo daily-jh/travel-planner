@@ -188,3 +188,22 @@ test('a deleted expense stays deleted when two devices merge, and a device fetch
   assert.ok(seen.some(u => /\/api\/state\?since=\d+$/.test(u)), 'a joined device asks only for newer changes');
   assert.deepEqual(JSON.parse(A.ctx.localStorage.getItem('tp-exp-trip')).map(x => x.id).sort(), ['a', 'c']);
 });
+
+test('a new page still syncs with an older store that does not know since', async () => {
+  let calls = 0;
+  const items = {'tp-pool-trip': {v: '{"card":9}', t: 5}};
+  const old = async (u, o) => {
+    calls++;
+    if (u.includes('?since=')) return new Response('{"error":"not found"}', {status: 404});
+    if (o.method === 'POST') return new Response(JSON.stringify({took: 0, items}), {status: 200});
+    return new Response(JSON.stringify({items, now: Date.now()}), {status: 200});
+  };
+  const D = device(old);
+  D.ctx.Response = Response;
+  D.ctx.localStorage.setItem('tp-sync-cfg', JSON.stringify({url: 'https://x.test.ts.net:8443', joined: 1}));
+  D.ctx.localStorage.setItem('tp-sync-meta', JSON.stringify({t: {}, d: {}, seq: 3}));
+  const d = D.boot();
+  await d.now();
+  assert.equal(d.status().state, 'ok');
+  assert.equal(D.ctx.localStorage.getItem('tp-pool-trip'), '{"card":9}');
+});
