@@ -1,0 +1,86 @@
+{
+  "city": "용인",
+  "checked": "2027-01-01",
+  "etiquette": [
+    {
+      "cat": "사찰 산책",
+      "items": [
+        {
+          "lv": "must",
+          "t": "법당 앞에서는 조용히",
+          "d": "기도하는 분을 향해 촬영하지 말고 실내 촬영 허용 여부를 확인하세요.",
+          "match": "와우정사"
+        }
+      ]
+    }
+  ],
+  "history": {
+    "lead": "용인 해곡동 연화산 자락에서 평화를 기원하는 사찰을 만나요.",
+    "eras": [
+      {
+        "y": "1970년",
+        "t": "와우정사 창건",
+        "d": "실향민인 해월삼장법사가 민족 화합을 염원하며 세운 사찰입니다.",
+        "places": [
+          "와우정사"
+        ]
+      }
+    ]
+  },
+  "culture": [
+    {
+      "t": "연못과 불두",
+      "d": "돌 위 금빛 불두와 연못이 입구에서 마주 보입니다.",
+      "try": "수면이 잔잔할 때 반영을 담아 보세요.",
+      "places": [
+        "와우정사"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "label": "정담원",
+      "url": "https://www.siksinhot.com/P/2016016"
+    },
+    {
+      "label": "구스커피",
+      "url": "https://www.diningcode.com/profile.php?rid=7o6J0nAmrQTt"
+    },
+    {
+      "label": "와우정사",
+      "url": "https://www.mediaguidekorea.com/places/127675"
+    },
+    {
+      "label": "도리도리 소품샵",
+      "url": "https://www.daangn.com/kr/local-profile/도리도리-소품샵-q5p2tenph4gb/"
+    },
+    {
+      "label": "동백호수공원",
+      "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=6e4a7c37-3620-4f37-b480-2db4e7414547"
+    },
+    {
+      "label": "경기도박물관",
+      "url": "https://www.ggcf.kr/pages/GyeonggiProvincialMuseum"
+    },
+    {
+      "label": "백남준아트센터",
+      "url": "https://www.ggcf.kr/pages/NamJunePaikArtCenter"
+    },
+    {
+      "label": "고기리막국수",
+      "url": "https://www.diningcode.com/profile.php?rid=IyEWFMiXd2nG"
+    },
+    {
+      "label": "커피20CM 동백점",
+      "url": "https://www.daangn.com/kr/local-profile/커피20cm-동백점-ke8wmar4wifq/"
+    },
+    {
+      "label": "이케아 기흥점",
+      "url": "https://www.ikea.com/kr/ko/stores/giheung/"
+    },
+    {
+      "label": "용담저수지",
+      "url": "https://ggtour.or.kr/travel-info/tourism-info/725db0f2-746a-11ee-b910-0242ac120002"
+    }
+  ]
+}

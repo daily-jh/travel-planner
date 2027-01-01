@@ -1,0 +1,834 @@
+{
+  "timezone": "Asia/Seoul",
+  "country": "한국",
+  "domestic": true,
+  "map": "naver",
+  "emergency": [
+    [
+      "경찰",
+      "112"
+    ],
+    [
+      "구급·소방",
+      "119"
+    ],
+    [
+      "관광안내",
+      "1330"
+    ]
+  ],
+  "emergency_link": "https://korean.visitkorea.or.kr/",
+  "calendar_extra": [],
+  "calendar_skip": {},
+  "include_unknown_hours": true,
+  "title": "용인, *연못에 비친 금빛 불두*",
+  "short": "용인",
+  "theme": "temple",
+  "eyebrow": "경기 용인 · 당일 드라이브",
+  "landmark": {
+    "name": "와우정사",
+    "art": "landmark.webp"
+  },
+  "frames": {
+    "motifs": [
+      "road"
+    ],
+    "route": [
+      [
+        "OS",
+        "오산"
+      ],
+      [
+        "YI",
+        "용인"
+      ]
+    ]
+  },
+  "travelers": [
+    {
+      "name": "여행자 1",
+      "tone": "pri"
+    },
+    {
+      "name": "여행자 2",
+      "tone": "acc"
+    }
+  ],
+  "start": "2027-01-01",
+  "end": "2027-01-01",
+  "schedule_status": "hold",
+  "intro": "오산 16단지에서 10시 반에 출발해 정담원에서 점심을 먹고 모현에서 핸드드립 한 잔. 와우정사 연못을 찍고 동백에서 작은 기념품을 골라요.",
+  "facts": [
+    [
+      "날짜",
+      "미정"
+    ],
+    [
+      "출발",
+      "오산 16단지 10:30"
+    ],
+    [
+      "이동",
+      "자가용"
+    ],
+    [
+      "귀가",
+      "19:10 전후"
+    ]
+  ],
+  "stay": [],
+  "stay_query": "",
+  "geo": {
+    "city": "용인",
+    "lat": 37.241,
+    "lon": 127.177
+  },
+  "areas": {
+    "오산": [
+      37.16,
+      127.06
+    ],
+    "동천": [
+      37.34,
+      127.07
+    ],
+    "모현": [
+      37.32,
+      127.16
+    ],
+    "해곡": [
+      37.19,
+      127.28
+    ],
+    "동백": [
+      37.278,
+      127.152
+    ],
+    "상갈": [
+      37.269,
+      127.108
+    ],
+    "고매": [
+      37.222,
+      127.114
+    ],
+    "원삼": [
+      37.16,
+      127.31
+    ]
+  },
+  "transport": [
+    [
+      "자가용",
+      "이동 시간은 주차를 포함한 계획치. 출발 전 내비로 확인하세요."
+    ],
+    [
+      "대중교통",
+      "오산역에서 1호선 수원역 환승 → 수인분당선 죽전역 → 정담원 택시. 와우정사까지는 택시로 이동하고 복귀 차량을 먼저 확인하세요. 카페와 동백은 생략 권장."
+    ]
+  ],
+  "pace": {
+    "columns": [
+      "일정",
+      "권역",
+      "강도",
+      "귀가"
+    ],
+    "rows": [
+      [
+        "당일",
+        "수지·처인·기흥",
+        "중",
+        "19:10"
+      ]
+    ]
+  },
+  "reservations": {
+    "required": [],
+    "recommended": [
+      [
+        "출발 전",
+        "정담원 점심 영업과 주차 문의. 현장 순번제 안내."
+      ]
+    ]
+  },
+  "deadlines": [],
+  "closures": [],
+  "before": {
+    "note": "날짜가 정해지면 확인",
+    "lists": [
+      [
+        "방문 전",
+        [
+          "정담원 영업과 대기",
+          "구스커피 원두 판매 여부",
+          "와우정사 노면과 일몰",
+          "도리도리 당일 운영"
+        ]
+      ]
+    ]
+  },
+  "budget": {
+    "title": "1인 계획 예산",
+    "unit": "₩",
+    "rows": [
+      [
+        "점심",
+        "한식",
+        20000,
+        35000,
+        "2~3.5만"
+      ],
+      [
+        "카페",
+        "커피",
+        6000,
+        10000,
+        "0.6~1만"
+      ]
+    ],
+    "total": [
+      "합계",
+      "식사와 음료",
+      26000,
+      45000,
+      "2.6~4.5만"
+    ],
+    "note": "메뉴판 가격 미확인. 지출 한도 예시입니다.",
+    "footnote": "2인 5.2~9만원. 차량비·쇼핑·저녁 별도."
+  },
+  "source": "2027년 1월 공개 관광·매장 안내 기준. 권역 좌표는 대략적인 중심이며 지도에서는 상호로 검색하세요. 실제 방문일 휴무와 가격은 재확인하세요.",
+  "candidates": [
+    {
+      "name": "정담원",
+      "query": "용인 정담원",
+      "area": "동천",
+      "category": "한식",
+      "hours": "당일 운영 확인",
+      "source_url": "https://www.siksinhot.com/P/2016016",
+      "visit_window": "11:40~13:00",
+      "group": "식당",
+      "near_kind": "eat",
+      "status": "sel",
+      "reason": "기본 일정",
+      "memo": "도착하면 먼저 현장 순번을 확인하세요. 13시를 넘기면 카페 체류를 줄여요."
+    },
+    {
+      "name": "구스커피",
+      "query": "용인 구스커피",
+      "area": "모현",
+      "category": "카페",
+      "hours": "11:50-18:00 · 변동 확인",
+      "source_url": "https://www.diningcode.com/profile.php?rid=7o6J0nAmrQTt",
+      "visit_window": "13:40~14:25",
+      "open": "11:50-18:00",
+      "group": "카페",
+      "near_kind": "cafe",
+      "status": "sel",
+      "reason": "기본 일정",
+      "memo": "로스터리 바에서 오늘의 드립 원두를 물어보세요. 집에서 내릴 원두라면 배전도와 로스팅 날짜도 기록해요."
+    },
+    {
+      "name": "와우정사",
+      "query": "용인 와우정사",
+      "area": "해곡",
+      "category": "사찰",
+      "hours": "06:00-18:00",
+      "source_url": "https://www.mediaguidekorea.com/places/127675",
+      "visit_window": "15:20~16:25",
+      "open": "06:00-18:00",
+      "group": "관광",
+      "near_kind": "visit",
+      "status": "sel",
+      "reason": "기본 일정",
+      "memo": "연못 건너편에서 불두와 반영을 한 프레임에 담고 돌탑 길을 따라 걸어요. 경사가 미끄러우면 연못에서 돌아오세요."
+    },
+    {
+      "name": "도리도리 소품샵",
+      "query": "용인 도리도리 소품샵",
+      "area": "동백",
+      "category": "소품샵",
+      "hours": "11:00-21:00 · 연중무휴 안내",
+      "source_url": "https://www.daangn.com/kr/local-profile/도리도리-소품샵-q5p2tenph4gb/",
+      "visit_window": "17:15~17:50",
+      "open": "11:00-21:00",
+      "group": "쇼핑",
+      "near_kind": "shop",
+      "status": "sel",
+      "reason": "기본 일정",
+      "memo": "캐릭터 문구와 팬시 소품을 구경하고 서로에게 줄 작은 선물을 하나씩 골라보세요."
+    },
+    {
+      "name": "동백호수공원",
+      "query": "용인 동백호수공원",
+      "area": "동백",
+      "category": "공원",
+      "hours": "연중무휴",
+      "source_url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=6e4a7c37-3620-4f37-b480-2db4e7414547",
+      "group": "관광",
+      "near_kind": "visit",
+      "status": "alt",
+      "reason": "대안",
+      "memo": "시간이 남으면 호수 가장자리만 20분 산책하세요."
+    },
+    {
+      "name": "경기도박물관",
+      "query": "용인 경기도박물관",
+      "area": "상갈",
+      "category": "전시",
+      "hours": "10:00-18:00 · 월요일 및 신정·설·추석 당일 휴관",
+      "source_url": "https://www.ggcf.kr/pages/GyeonggiProvincialMuseum",
+      "open": "10:00-18:00",
+      "group": "관광",
+      "near_kind": "visit",
+      "status": "alt",
+      "reason": "대안",
+      "memo": "비가 오면 경기 지역의 역사와 유물을 보는 실내 코스로 바꿔요."
+    },
+    {
+      "name": "백남준아트센터",
+      "query": "용인 백남준아트센터",
+      "area": "상갈",
+      "category": "전시",
+      "hours": "10:00-18:00 · 월요일 및 신정·설·추석 당일 휴관",
+      "source_url": "https://www.ggcf.kr/pages/NamJunePaikArtCenter",
+      "open": "10:00-18:00",
+      "group": "관광",
+      "near_kind": "visit",
+      "status": "alt",
+      "reason": "대안",
+      "memo": "미디어아트를 좋아한다면 박물관 대신 선택하세요. 전시 교체 기간 확인."
+    },
+    {
+      "name": "고기리막국수",
+      "query": "용인 고기리막국수",
+      "area": "동천",
+      "category": "한식",
+      "hours": "화요일 휴무 여부와 대기 확인",
+      "source_url": "https://www.diningcode.com/profile.php?rid=IyEWFMiXd2nG",
+      "group": "식당",
+      "near_kind": "eat",
+      "status": "alt",
+      "reason": "대안",
+      "memo": "정담원 휴무 시 들기름막국수. 대기가 짧을 때만 이동하세요."
+    },
+    {
+      "name": "커피20CM 동백점",
+      "query": "용인 커피20CM 동백점",
+      "area": "동백",
+      "category": "카페",
+      "hours": "09:00-22:00 · 설 당일 휴무 안내",
+      "source_url": "https://www.daangn.com/kr/local-profile/커피20cm-동백점-ke8wmar4wifq/",
+      "open": "09:00-22:00",
+      "group": "카페",
+      "near_kind": "cafe",
+      "status": "alt",
+      "reason": "대안",
+      "memo": "로스터리를 건너뛰었다면 호수 산책 전후 음료를 포장해요."
+    },
+    {
+      "name": "이케아 기흥점",
+      "query": "용인 이케아 기흥점",
+      "area": "고매",
+      "category": "소품샵",
+      "hours": "평일 11~20시 · 주말 확인",
+      "source_url": "https://www.ikea.com/kr/ko/stores/giheung/",
+      "group": "쇼핑",
+      "near_kind": "shop",
+      "status": "alt",
+      "reason": "대안",
+      "memo": "귀가 방향에서 주방 잡화와 홈카페용 잔을 골라요. 카드 결제 전용."
+    },
+    {
+      "name": "용담저수지",
+      "query": "용인 용담저수지",
+      "area": "원삼",
+      "category": "자연",
+      "hours": "08:00-21:00",
+      "source_url": "https://ggtour.or.kr/travel-info/tourism-info/725db0f2-746a-11ee-b910-0242ac120002",
+      "open": "08:00-21:00",
+      "group": "관광",
+      "near_kind": "visit",
+      "status": "alt",
+      "reason": "대안",
+      "memo": "와우정사 이후 동백 대신 선택. 해가 남아 있을 때만 물가 풍경을 찍어요."
+    }
+  ],
+  "links": [
+    {
+      "label": "정담원",
+      "query": "용인 정담원",
+      "primary": true
+    },
+    {
+      "label": "구스커피",
+      "query": "용인 구스커피",
+      "primary": false
+    },
+    {
+      "label": "와우정사",
+      "query": "용인 와우정사",
+      "primary": false
+    },
+    {
+      "label": "도리도리 소품샵",
+      "query": "용인 도리도리 소품샵",
+      "primary": false
+    }
+  ],
+  "days": [
+    {
+      "date": "2027-01-01",
+      "theme": "한 상과 한 잔, 와우정사 산책",
+      "color": "gold",
+      "summary": "정담원 → 구스커피 → 와우정사 → 동백",
+      "simple": [
+        {
+          "slot": "아침",
+          "time": "~10:30",
+          "text": "영업·날씨 확인"
+        },
+        {
+          "slot": "오전",
+          "time": "10:30",
+          "text": "오산 16단지 출발"
+        },
+        {
+          "slot": "점심",
+          "time": "11:40",
+          "text": "정담원"
+        },
+        {
+          "slot": "오후",
+          "time": "13:40",
+          "text": "구스커피 → 15:20 와우정사"
+        },
+        {
+          "slot": "저녁",
+          "time": "17:15",
+          "text": "도리도리 → 호수 산책"
+        },
+        {
+          "slot": "밤",
+          "time": "19:10",
+          "text": "오산 귀가 예상"
+        }
+      ],
+      "route": {
+        "mode": "driving",
+        "stops": [
+          {
+            "label": "오산 16단지",
+            "query": "오산 세교 16단지"
+          },
+          {
+            "label": "정담원",
+            "query": "용인 정담원"
+          },
+          {
+            "label": "구스커피",
+            "query": "용인 구스커피"
+          },
+          {
+            "label": "와우정사",
+            "query": "용인 와우정사"
+          },
+          {
+            "label": "도리도리 소품샵",
+            "query": "용인 도리도리 소품샵"
+          },
+          {
+            "label": "동백호수공원",
+            "query": "용인 동백호수공원"
+          },
+          {
+            "label": "오산 16단지",
+            "query": "오산 세교 16단지"
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "yi-00",
+          "time": "10:30–11:40",
+          "type": "이동",
+          "place": "오산 16단지 → 정담원",
+          "what": "용인시 수지구 동천로 339 2층",
+          "area": "동천",
+          "move": "자가용",
+          "note": "실시간 교통에 따라 조정"
+        },
+        {
+          "id": "yi-01",
+          "time": "11:40–13:00",
+          "type": "점심",
+          "place": "정담원",
+          "what": "도착하면 먼저 현장 순번을 확인하세요. 13시를 넘기면 카페 체류를 줄여요.",
+          "area": "동천",
+          "move": "주차 후 도보",
+          "note": "당일 운영 확인"
+        },
+        {
+          "id": "yi-02",
+          "time": "13:00–13:40",
+          "type": "이동",
+          "place": "정담원 → 구스커피",
+          "what": "용인시 처인구 모현읍 대지로485번길 3-12",
+          "area": "모현",
+          "move": "자가용",
+          "note": "실시간 교통에 따라 조정"
+        },
+        {
+          "id": "yi-03",
+          "time": "13:40–14:25",
+          "type": "카페",
+          "place": "구스커피",
+          "what": "로스터리 바에서 오늘의 드립 원두를 물어보세요. 집에서 내릴 원두라면 배전도와 로스팅 날짜도 기록해요.",
+          "area": "모현",
+          "move": "주차 후 도보",
+          "note": "11:50-18:00 · 변동 확인"
+        },
+        {
+          "id": "yi-04",
+          "time": "14:25–15:20",
+          "type": "이동",
+          "place": "구스커피 → 와우정사",
+          "what": "용인시 처인구 해곡로 25-15",
+          "area": "해곡",
+          "move": "자가용",
+          "note": "실시간 교통에 따라 조정"
+        },
+        {
+          "id": "yi-05",
+          "time": "15:20–16:25",
+          "type": "활동",
+          "place": "와우정사",
+          "what": "연못 건너편에서 불두와 반영을 한 프레임에 담고 돌탑 길을 따라 걸어요. 경사가 미끄러우면 연못에서 돌아오세요.",
+          "area": "해곡",
+          "move": "주차 후 도보",
+          "note": "06:00-18:00"
+        },
+        {
+          "id": "yi-06",
+          "time": "16:25–17:15",
+          "type": "이동",
+          "place": "와우정사 → 도리도리 소품샵",
+          "what": "용인시 기흥구 동백중앙로 283",
+          "area": "동백",
+          "move": "자가용",
+          "note": "실시간 교통에 따라 조정"
+        },
+        {
+          "id": "yi-07",
+          "time": "17:15–17:50",
+          "type": "쇼핑",
+          "place": "도리도리 소품샵",
+          "what": "캐릭터 문구와 팬시 소품을 구경하고 서로에게 줄 작은 선물을 하나씩 골라보세요.",
+          "area": "동백",
+          "move": "주차 후 도보",
+          "note": "11:00-21:00 · 연중무휴 안내"
+        },
+        {
+          "id": "yi-08",
+          "time": "17:50–18:15",
+          "type": "활동",
+          "place": "동백호수공원",
+          "what": "선택 산책. 어둡거나 피곤하면 생략",
+          "area": "동백",
+          "move": "주차 후 도보",
+          "note": "주차·도보 시간 포함"
+        },
+        {
+          "id": "yi-09",
+          "time": "18:15–19:10",
+          "type": "이동",
+          "place": "동백 → 오산 16단지",
+          "what": "저녁은 귀가 후",
+          "area": "오산",
+          "move": "자가용",
+          "note": "실시간 교통에 따라 조정"
+        }
+      ],
+      "alternatives": [
+        {
+          "when": "정담원 휴무",
+          "text": "고기리막국수 영업과 대기부터 확인"
+        },
+        {
+          "when": "모현에서 15시 이후 출발",
+          "text": "와우정사 연못 위주로 보고 호수 산책 생략"
+        }
+      ],
+      "places": [
+        {
+          "name": "정담원",
+          "query": "용인 정담원",
+          "area": "동천",
+          "category": "한식",
+          "hours": "당일 운영 확인",
+          "source_url": "https://www.siksinhot.com/P/2016016",
+          "visit_window": "11:40~13:00",
+          "local": "정담원",
+          "address": "용인시 수지구 동천로 339 2층",
+          "why": "도착하면 먼저 현장 순번을 확인하세요. 13시를 넘기면 카페 체류를 줄여요.",
+          "tip": "출발 전 문의하세요.",
+          "cost": "메뉴판 확인"
+        },
+        {
+          "name": "구스커피",
+          "query": "용인 구스커피",
+          "area": "모현",
+          "category": "카페",
+          "hours": "11:50-18:00 · 변동 확인",
+          "source_url": "https://www.diningcode.com/profile.php?rid=7o6J0nAmrQTt",
+          "visit_window": "13:40~14:25",
+          "open": "11:50-18:00",
+          "local": "구스커피",
+          "address": "용인시 처인구 모현읍 대지로485번길 3-12",
+          "why": "로스터리 바에서 오늘의 드립 원두를 물어보세요. 집에서 내릴 원두라면 배전도와 로스팅 날짜도 기록해요.",
+          "tip": "11:50-18:00 · 변동 확인",
+          "cost": "현장 확인"
+        },
+        {
+          "name": "와우정사",
+          "query": "용인 와우정사",
+          "area": "해곡",
+          "category": "사찰",
+          "hours": "06:00-18:00",
+          "source_url": "https://www.mediaguidekorea.com/places/127675",
+          "visit_window": "15:20~16:25",
+          "open": "06:00-18:00",
+          "local": "와우정사",
+          "address": "용인시 처인구 해곡로 25-15",
+          "why": "연못 건너편에서 불두와 반영을 한 프레임에 담고 돌탑 길을 따라 걸어요. 경사가 미끄러우면 연못에서 돌아오세요.",
+          "tip": "06:00-18:00",
+          "cost": "입장·주차 무료 안내"
+        },
+        {
+          "name": "도리도리 소품샵",
+          "query": "용인 도리도리 소품샵",
+          "area": "동백",
+          "category": "소품샵",
+          "hours": "11:00-21:00 · 연중무휴 안내",
+          "source_url": "https://www.daangn.com/kr/local-profile/도리도리-소품샵-q5p2tenph4gb/",
+          "visit_window": "17:15~17:50",
+          "open": "11:00-21:00",
+          "local": "도리도리 소품샵",
+          "address": "용인시 기흥구 동백중앙로 283",
+          "why": "캐릭터 문구와 팬시 소품을 구경하고 서로에게 줄 작은 선물을 하나씩 골라보세요.",
+          "tip": "11:00-21:00 · 연중무휴 안내",
+          "cost": "선택 구매"
+        },
+        {
+          "name": "동백호수공원",
+          "query": "용인 동백호수공원",
+          "area": "동백",
+          "category": "공원",
+          "hours": "연중무휴",
+          "source_url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=6e4a7c37-3620-4f37-b480-2db4e7414547",
+          "local": "동백호수공원",
+          "address": "용인시 기흥구 동백5로 12",
+          "why": "시간이 남으면 호수 가장자리만 20분 산책하세요.",
+          "tip": "연중무휴",
+          "cost": "무료"
+        }
+      ],
+      "plan_b": [
+        {
+          "label": "비·눈",
+          "title": "전시와 문구 쇼핑",
+          "when": "노면이 미끄럽고 박물관 개관일일 때",
+          "places": [
+            {
+              "name": "정담원",
+              "query": "용인 정담원",
+              "area": "동천",
+              "category": "한식",
+              "hours": "당일 운영 확인",
+              "source_url": "https://www.siksinhot.com/P/2016016",
+              "visit_window": "11:40~13:00",
+              "local": "정담원",
+              "address": "용인시 수지구 동천로 339 2층",
+              "why": "도착하면 먼저 현장 순번을 확인하세요. 13시를 넘기면 카페 체류를 줄여요.",
+              "tip": "출발 전 문의하세요.",
+              "cost": "메뉴판 확인"
+            },
+            {
+              "name": "구스커피",
+              "query": "용인 구스커피",
+              "area": "모현",
+              "category": "카페",
+              "hours": "11:50-18:00 · 변동 확인",
+              "source_url": "https://www.diningcode.com/profile.php?rid=7o6J0nAmrQTt",
+              "visit_window": "13:40~14:25",
+              "open": "11:50-18:00",
+              "local": "구스커피",
+              "address": "용인시 처인구 모현읍 대지로485번길 3-12",
+              "why": "로스터리 바에서 오늘의 드립 원두를 물어보세요. 집에서 내릴 원두라면 배전도와 로스팅 날짜도 기록해요.",
+              "tip": "11:50-18:00 · 변동 확인",
+              "cost": "현장 확인"
+            },
+            {
+              "name": "경기도박물관",
+              "query": "용인 경기도박물관",
+              "area": "상갈",
+              "category": "전시",
+              "hours": "10:00-18:00 · 월요일 및 신정·설·추석 당일 휴관",
+              "source_url": "https://www.ggcf.kr/pages/GyeonggiProvincialMuseum",
+              "open": "10:00-18:00",
+              "local": "경기도박물관",
+              "address": "용인시 기흥구 상갈로 6",
+              "why": "비가 오면 경기 지역의 역사와 유물을 보는 실내 코스로 바꿔요.",
+              "tip": "10:00-18:00 · 월요일 및 신정·설·추석 당일 휴관",
+              "cost": "무료"
+            },
+            {
+              "name": "도리도리 소품샵",
+              "query": "용인 도리도리 소품샵",
+              "area": "동백",
+              "category": "소품샵",
+              "hours": "11:00-21:00 · 연중무휴 안내",
+              "source_url": "https://www.daangn.com/kr/local-profile/도리도리-소품샵-q5p2tenph4gb/",
+              "visit_window": "17:15~17:50",
+              "open": "11:00-21:00",
+              "local": "도리도리 소품샵",
+              "address": "용인시 기흥구 동백중앙로 283",
+              "why": "캐릭터 문구와 팬시 소품을 구경하고 서로에게 줄 작은 선물을 하나씩 골라보세요.",
+              "tip": "11:00-21:00 · 연중무휴 안내",
+              "cost": "선택 구매"
+            }
+          ],
+          "simple": [
+            {
+              "slot": "아침",
+              "time": "~10:30",
+              "text": "영업·날씨 확인"
+            },
+            {
+              "slot": "오전",
+              "time": "10:30",
+              "text": "오산 16단지 출발"
+            },
+            {
+              "slot": "점심",
+              "time": "11:40",
+              "text": "정담원 → 13:00 출발"
+            },
+            {
+              "slot": "오후",
+              "time": "13:40",
+              "text": "구스커피 → 14:20 출발 → 15:10~16:25 경기도박물관"
+            },
+            {
+              "slot": "저녁",
+              "time": "17:00",
+              "text": "도리도리 → 17:40 귀가 출발"
+            },
+            {
+              "slot": "밤",
+              "time": "18:40",
+              "text": "오산 귀가 예상"
+            }
+          ]
+        },
+        {
+          "label": "대기·피로",
+          "title": "와우정사 먼저, 커피는 동백에서",
+          "when": "점심이 13:30 이후 끝날 때",
+          "places": [
+            {
+              "name": "정담원",
+              "query": "용인 정담원",
+              "area": "동천",
+              "category": "한식",
+              "hours": "당일 운영 확인",
+              "source_url": "https://www.siksinhot.com/P/2016016",
+              "visit_window": "11:40~13:00",
+              "local": "정담원",
+              "address": "용인시 수지구 동천로 339 2층",
+              "why": "도착하면 먼저 현장 순번을 확인하세요. 13시를 넘기면 카페 체류를 줄여요.",
+              "tip": "출발 전 문의하세요.",
+              "cost": "메뉴판 확인"
+            },
+            {
+              "name": "와우정사",
+              "query": "용인 와우정사",
+              "area": "해곡",
+              "category": "사찰",
+              "hours": "06:00-18:00",
+              "source_url": "https://www.mediaguidekorea.com/places/127675",
+              "visit_window": "15:20~16:25",
+              "open": "06:00-18:00",
+              "local": "와우정사",
+              "address": "용인시 처인구 해곡로 25-15",
+              "why": "연못 건너편에서 불두와 반영을 한 프레임에 담고 돌탑 길을 따라 걸어요. 경사가 미끄러우면 연못에서 돌아오세요.",
+              "tip": "06:00-18:00",
+              "cost": "입장·주차 무료 안내"
+            },
+            {
+              "name": "도리도리 소품샵",
+              "query": "용인 도리도리 소품샵",
+              "area": "동백",
+              "category": "소품샵",
+              "hours": "11:00-21:00 · 연중무휴 안내",
+              "source_url": "https://www.daangn.com/kr/local-profile/도리도리-소품샵-q5p2tenph4gb/",
+              "visit_window": "17:15~17:50",
+              "open": "11:00-21:00",
+              "local": "도리도리 소품샵",
+              "address": "용인시 기흥구 동백중앙로 283",
+              "why": "캐릭터 문구와 팬시 소품을 구경하고 서로에게 줄 작은 선물을 하나씩 골라보세요.",
+              "tip": "11:00-21:00 · 연중무휴 안내",
+              "cost": "선택 구매"
+            },
+            {
+              "name": "커피20CM 동백점",
+              "query": "용인 커피20CM 동백점",
+              "area": "동백",
+              "category": "카페",
+              "hours": "09:00-22:00 · 설 당일 휴무 안내",
+              "source_url": "https://www.daangn.com/kr/local-profile/커피20cm-동백점-ke8wmar4wifq/",
+              "open": "09:00-22:00",
+              "local": "커피20CM 동백점",
+              "address": "용인시 기흥구 동백5로 22",
+              "why": "로스터리를 건너뛰었다면 호수 산책 전후 음료를 포장해요.",
+              "tip": "09:00-22:00 · 설 당일 휴무 안내",
+              "cost": "가격 확인"
+            }
+          ],
+          "simple": [
+            {
+              "slot": "아침",
+              "time": "~10:30",
+              "text": "영업·날씨 확인"
+            },
+            {
+              "slot": "오전",
+              "time": "10:30",
+              "text": "오산 16단지 출발"
+            },
+            {
+              "slot": "점심",
+              "time": "11:40",
+              "text": "정담원 대기·식사"
+            },
+            {
+              "slot": "오후",
+              "time": "13:45",
+              "text": "바로 와우정사로 이동 → 15:05~16:00 연못과 불두"
+            },
+            {
+              "slot": "저녁",
+              "time": "16:50",
+              "text": "도리도리 → 17:25 커피20CM 포장 → 17:50 출발"
+            },
+            {
+              "slot": "밤",
+              "time": "18:50",
+              "text": "오산 귀가 예상"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
